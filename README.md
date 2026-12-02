@@ -1,170 +1,302 @@
 # Easeit 易思
 
-> Unlock social, ease it!
-> 面向轻度自闭谱系障碍（ASD）成人的日常必要社交模拟练习与沟通辅助工具
-> A simulation & communication-assistance tool for adults with mild ASD.
+> **Unlock social, ease it!**
+>
+> 面向轻度自闭谱系障碍（ASD）成人的 **日常必要社交模拟练习与沟通辅助工具**
+> *A simulation & communication-assistance tool for adults with mild ASD.*
+
+[![在线体验](https://img.shields.io/badge/在线体验-Easeit%20易思-3081EC?style=for-the-badge)](https://121.4.18.225/)
+[![在线体验](https://img.shields.io/badge/%E7%8E%B0%E5%9C%BA%E4%BD%93%E9%AA%8C-https%3A%2F%2F121.4.18.225-2f7ae0?style=for-the-badge)](https://121.4.18.225/)
+[![Figma 高保真原型](https://img.shields.io/badge/%E9%AB%98%E4%BF%9D%E7%9C%9F%E5%8E%9F%E5%9E%8B-Figma%20%2B%20F24E1E?style=for-the-badge)](https://www.figma.com/design/9z8fa1Ht7mp0IsjbuB2z5I/ASD%E4%BD%8E%E9%AB%98%E4%BF%9D%E7%9C%9F?node-id=4017-11241&t=gjFkardMNb5a3RuQ-1)
+
+**在线体验：** <https://121.4.18.225/>　（手机端体验更佳 · 支持 HTTPS，语音功能可用）
 
 ---
 
-## 一、项目简介 / Overview
+## 一、为什么做这个项目
 
-**Easeit（易思）** 是一款面向 **轻度自闭谱系障碍（ASD）成人** 的社交能力训练工具。
+市场上大量自闭症干预产品面向的是**儿童**：由治疗师带着做结构化社交练习。但在真实生活里，一个轻度 ASD 成人每天面对的并不是"课堂练习"，而是**不可推演、无法重来的一次次日常必要社交**——和同事对项目排期、听领导话里的暗示、在电梯里和新同事打招呼、朋友把话题引向炫耀时怎么接。
 
-区别于常见的 ASD 儿童干预产品，Easeit 瞄准的是 **已经步入社会、需要处理日常必要社交** 的轻度 ASD 成人。它把「社交」拆成三个可操作的动作：
+这类人群最核心的能力缺口，来自一个共同根因：
 
-| 阶段 | 产品模块 | 作用 |
+> **无法对"我这句话会给对方带来什么感受"做出预期，只能依靠过往经验猜测。**
+
+于是同一个社交困境会反复出现：同事问"新买的包好看吗"，直答"不好看"，对话不欢而散；不知道自己的话会不会让人不高兴，于是对方态度突变时只能困惑；想表达自身感受时卡顿、焦虑、干脆退回沉默。
+
+Easeit 就是围绕这一个缺口设计的：**把真实社交场景拆成可反复练习、可量化追踪、可复盘的训练闭环**，并让大模型在事前、事中、事后三个环节各承担一个明确角色——
+
+| 环节 | 用户的真实困境 | Easeit 的介入方式 |
 |---|---|---|
-| 考前预习 | **模拟对话 (Practice)** | 在真实社交前，用大模型驱动角色扮演，低风险试错 |
-| 考中教习 | **实时辅助 (Assist)** | 真实社交进行中，语音识别对方话语，实时给出回应建议 |
-| 考后复习 | **评估与针对练习 (Review / Report)** | 社交结束后生成复盘报告与薄弱项针对性练习 |
+| **事前** | 不知道该说什么、说错成本高 | 大模型扮演对方，低风险反复演练 |
+| **事中** | 真实对话中卡壳，脑子空白 | 实时识别对方话语，给出「对方意图 + 关键词」提示 |
+| **事后** | 不知道自己哪里做得不好 | 五维评分 + 逐句复盘 + 薄弱项针对练习 |
 
-技术栈：**React 18 + TypeScript + Vite + TailwindCSS** 前端，**FastAPI + Uvicorn** 后端，大模型通过 SiliconFlow 的 OpenAI 兼容接口接入（角色扮演 / 实时辅助 / 报告生成分别使用不同模型与超时预算）。
-
-产品定位的完整论述见 [`介绍报告.md`](介绍报告.md)。
+产品定位的完整论述见 [`介绍报告.md`](介绍报告.md)（人群、需求剖析、竞品差异），需求条目见 [`PRD.md`](PRD.md)。
 
 ---
 
-## 二、目录结构 / Repository layout
+## 二、设计了什么功能
+
+### 2.1 场景四要素模型
+
+社交场景不是一份穷举清单，而是一个可以自由组合的模型：
+
+```
+场景 = 我与对方的关系 × 对话人特点 × 社交主题 × 社交目的
+```
+
+- **关系**：朋友 / 同学 / 同事 / 亲友 / 领导 / 更多
+- **对话人特点**：对方的性格、关注点、说话风格（可自由描述）
+- **社交主题**：这场对话聊什么
+- **社交目的**：维系关系 / 表达情感 / 融入社会 / 寻求帮助 / 解决冲突
+
+模型贯穿全局：模拟时据此扮演对方，复盘时据此切换场景图，场景标识统一为「**身份-主题-目的**」三段式（如 `同事-项目排期-寻求帮助`），便于快速定位和记忆强化。
+
+### 2.2 考前预习 —— 模拟训练
+
+- **自由配置场景**，也可从 5 个预设场景胶囊（打招呼搭讪 / 闲聊 / 分享近况 / 表达情绪 / 合作请求）一键开始
+- **大模型角色扮演**：对方带情绪地推进对话，保持角色一致性
+- **双引导开关**——这是「治本」的核心：
+  - 🔍 **语义提示** —— 对方这句话的**引申意义**
+  - 💬 **内容提示** —— 我该说什么方向的**建议 + 3 个关键词**（点击即填入输入框）
+  - 界面明确告知代价：「开启内容/语义提示会影响总评分数」，是否使用由用户自己权衡
+- **语音交互**：对方消息一键朗读（TTS）；麦克风语音输入，实时显示转写中文字并**同步录音**
+- **场景详情浮层**：随时回看对方特点 / 主题 / 目的
+
+### 2.3 考中教习 —— 实战辅助
+
+这是**真实社交场景中的随身教练**，不是模拟对话。
+
+| 能力 | 实现 |
+|---|---|
+| 麦克风监听 | 真实 `getUserMedia` + `AnalyserNode`，实时音量波形 |
+| **自动提示** | 检测到**静音 3.5 秒**（用户卡壳）→ 自动拉取提示，12 秒冷却防刷屏 |
+| 提示内容 | 「对方的意图」+ 3 个关键词，可点击朗读播报 |
+| 提示消失 | 8 秒自动消失，带倒计时与手动关闭 |
+| 手动求助 | 「模拟卡顿」按钮随时主动求提示 |
+| 辅助开关 | 关闭后不再自动提示（仍可手动触发） |
+
+> **设计取舍**：设计稿原文写「提示 1–3 秒后自动消失」，实测正文加关键词根本读不完，用户会觉得「提示闪一下就没了」。放宽到 8 秒并加倒计时与手动关闭，保留「不长期遮挡对方视线」的意图。
+>
+> **隐私**：麦克风数据只在本地处理，不上传服务器。
+
+### 2.4 考后复习 —— 评估、复盘与举一反三
+
+**评估报告页**：由大模型做结构化推理（SSIS 五维量表）
+
+- 一段话总结摘要
+- **五维雷达**：主张 / 沟通 / 控制 / 合作 / 共情
+- **沟通徽章**：沟通维度换算成 `x.x/10`
+- **肯定标签云** 14–20 条（如「快速理解了领导的核心要求」）
+- **情绪轨迹**、**提示可信度**提示、**建议卡**
+
+**对话复盘页**：同一份数据的逐句视角
+
+- 每句标注 `✓ 表现良好` / `⚠ 有提升空间` / `○ 普通`，点击展开修改建议与所属维度
+- **重听原声**：回放训练时录下的真实语音，支持 0.5X / 1X / 2X 倍速
+- 顶部给出建议卡与示例句
+
+**针对练习（举一反三）**——把复盘变成闭环：
+
+```
+复盘页 ──▶ 举一反三页 ──▶ 训练页（聚焦模式横幅：本轮只练 N 句待改进表达）
+              ▲                            │
+              └──── 重新评估，达标句自动消失 ◀┘
+```
+
+**成长记录页**
+
+- **五维雷达**（来自后端聚合的真实训练记录）
+- 按**关系**筛选：全部 / 朋友 / 同事 / 领导 …
+- 训练记录列表，展开可见总结、建议、情绪轨迹、五维得分，并可「再练一次这个场景」
+
+### 2.5 为 ASD 人群做的适配
+
+这类适配不是装饰，是决定产品能不能被真正使用的前提：
+
+- **零评判文案**：不用"错误 / 不及格 / 你失败了"，改成"有提升空间"
+- **情绪可视化**：用小表情把对方情绪画出来，帮助建立"对方的言外之意"的直觉
+- **大字号与触控友好**：正文 17px 起，触控区不小于 44×44
+- **无障碍**：开关用 `role="switch"` + `aria-checked`，提示浮层 `role="status"` + `aria-live`，焦点环始终可见
+- **会话本地持久化**：场景、对话、报告、提示开关全部写入 `localStorage`，刷新不丢进度
+- **降级不阻断**：后端不可达时自动回退演示数据并在界面右上角标注「演示数据」，全流程仍可走通
+
+技术栈：**React 18 + TypeScript + Vite + TailwindCSS** 前端，**FastAPI + Uvicorn** 后端，大模型通过 SiliconFlow 的 OpenAI 兼容接口接入（角色扮演 / 实时辅助 / 报告生成使用不同模型与超时预算，失败时降级到备用模型）。
+
+---
+
+## 三、用户怎么用
+
+产品有三段式主流程，对应三种使用时机。完整细节见 [`用户旅程.md`](用户旅程.md)。
+
+### 3.1 考前预习：模拟训练
+
+```
+首页 ──「模拟训练」──▶ 自定义场景 ──▶ 训练页 ──「结束对话」──▶ 评估报告
+                                                                      │
+                                            ┌─────────────────────────┴────────────┐
+                                            ▼                                      ▼
+                                        对话复盘页                              成长记录
+                                            │
+                                            ▼
+                                       针对练习页
+                                            │
+                                            ▼
+                                     训练页（聚焦模式）
+```
+
+1. **首页** → 点「模拟训练」
+2. **配置场景**：填四要素，或直接点顶部预设胶囊一键开始
+3. **训练页**：对方先开口，逐轮对话；需要时可打开语义/内容提示、朗读对方、语音输入
+4. **结束对话** → 等待大模型生成 **评估报告**（约 15–50 秒）
+5. 报告底部双 CTA：**查看对话复盘** 或 **举一反三**
+6. **复盘页** 逐句查看 → **重听原声** → 进入针对练习
+7. **针对练习页** → 「开始这一轮练习」→ 训练页带聚焦横幅 → 重练后重新评估，达标句自动消失
+8. 全部达标后回到 **成长记录**，看到雷达图与趋势变化
+
+### 3.2 考中教习：实战辅助
+
+1. **首页** → 点「实战辅助」
+2. 允许麦克风权限 → 页面显示实时音量波形与聆听计时
+3. 正常进行真实对话；**卡壳沉默 3.5 秒后自动弹出提示**（对方意图 + 关键词）
+4. 不想被自动提示打扰，可关掉辅助开关，改用「模拟卡顿」按钮手动求助
+5. 提示 8 秒后自动消失
+
+### 3.3 考后复习：成长记录
+
+- 首页「复盘解析」区块的历史记录行 → 进入成长记录页
+- 或底部 Tab「记录」直接进入
+- 查看五维雷达、关系筛选、逐条记录详情，并「再练一次这个场景」
+
+> 首次体验建议从**首页 → 模拟训练 → 打招呼搭讪**（预设胶囊）开始，30 秒就能走完第一轮对话与报告。
+
+---
+
+## 四、高保真原型
+
+设计稿文件：**Figma「ASD低高保真」**（File Key `9z8fa1Ht7mp0IsjbuB2z5I`）
+
+- 主入口 —— <https://www.figma.com/design/9z8fa1Ht7mp0IsjbuB2z5I/ASD%E4%BD%8E%E9%AB%98%E4%BF%9D%E7%9C%9F?node-id=4017-11241&t=gjFkardMNb5a3RuQ-1>
+- 另一入口 —— <https://www.figma.com/design/9z8fa1Ht7mp0IsjbuB2z5I/ASD%E4%BD%8E%E9%AB%98%E4%BF%9D%E7%9C%9F?node-id=4017-13169&t=gjFkardMNb5a3RuQ-1>
+
+线上前端由该设计稿**像素级还原**而来。下面是几张设计稿与实现对照：
+
+**首页 · 场景入口**
+
+![首页](figma-ref/home_4046-11867.png)
+
+**训练页 · 对话与双提示**
+
+![训练页](figma-ref/train_4021-6836.png)
+
+**评估报告页 · 五维雷达**
+
+![评估报告](figma-ref/report_4049-15800_cached.png)
+
+**实战辅助页 · 实时提示**
+
+![实战辅助](figma-ref/assist_4048-14392_cached.png)
+
+**成长记录页 · 趋势与历史**
+
+![成长记录](figma-ref/records_4046-12394.png)
+
+设计令牌、页面组件规格与无障碍检查清单见 [`设计规范.md`](设计规范.md)；逐页交互规则与页面状态机见 [`交互逻辑说明.md`](交互逻辑说明.md)。
+
+---
+
+## 五、本地开发与部署
+
+### 5.1 目录结构
 
 ```
 easeit/
-├── easeit-app/                  # 主应用 Main application
-│   ├── src/                     #   前端源码 React + TS（核心代码）
-│   │   ├── pages/               #     七个页面：Home / Setup / Train / Practice
-│   │   │                        #     / Assist / Records / Report / Review
+├── easeit-app/                  # 主应用
+│   ├── src/                     #   前端源码（React + TypeScript）
+│   │   ├── pages/               #     8 个页面：Home / Setup / Train / Report
+│   │   │                        #     / Review / Practice / Records / Assist
 │   │   ├── components/          #     通用 UI 与 Figma 还原组件
-│   │   ├── lib/                 #     voice.ts（语音）clips.ts（素材）
+│   │   ├── lib/                 #     voice.ts（语音） clips.ts（素材）
 │   │   ├── state/               #     全局状态
-│   │   └── data/                #     数据模型
-│   ├── server/
-│   │   ├── app/main.py          #   FastAPI 后端入口（LLM 调用 / 健康检查）
-│   │   └── requirements.txt     #   Python 依赖
-│   ├── tools/                   #   Figma 还原与视觉测量脚本（像素级比对）
-│   ├── index.html  vite.config.ts  tailwind.config.js
-│   ├── postcss.config.js  tsconfig.json  package.json
-│
-├── prototype/tools/              # 工程工具集 Engineering toolkit
-│   ├── deploy.py                #   一键部署（scp 上传 + 远端安装 + 重启 + 自检）
-│   ├── remote.py                #   SSH 远程执行 / 上传 / 下载
-│   ├── verify_voice.py          #   真实浏览器语音功能验证
-│   ├── verify_https.py          #   HTTPS / secure context 验证
-│   ├── a11y_audit.py            #   无障碍审计
-│   ├── e2e_prod.py              #   生产环境端到端流程测试
-│   ├── measure_*.py crop_*.py   #   视觉测量与裁剪（Figma 像素级还原）
-│   ├── figma_*.py               #   Figma 抓取 / 裁剪 / 对比
-│   └── Caddyfile                #   反向代理 + 自动 HTTPS 配置
-│
-├── figma-ref/                    # Figma 权威参照 Reference specs
-│   ├── ctx_cached_*.txt         #   ★ 各页面的精确坐标 / 尺寸 / 色值规格
-│   ├── *.png                    #   设计稿与线上页面对照截图
-│   └── MANIFEST.md              #   参照物索引
-│
-├── PRD.md  实现方案.md  设计规范.md  交互逻辑说明.md
-├── 介绍报告.md  原型转上线方案调研.md
-└── .env.example                 # 环境变量模板（真实密钥请放 .env，勿提交）
+│   │   └── data/                #     场景四要素与数据模型
+│   ├── server/app/main.py       #   FastAPI 后端（LLM 调用 / 记录 / 趋势）
+│   └── tools/                   #   Figma 还原与视觉测量脚本
+├── prototype/tools/              # 工程工具集（部署、e2e、视觉比对、Figma 抓取）
+├── figma-ref/                    # Figma 权威参照：规格 ctx、截图、MANIFEST
+└── *.md                          # 项目文档（见下节）
 ```
 
----
-
-## 三、本地运行 / Running locally
-
-### 3.1 前端 Frontend
+### 5.2 本地运行
 
 ```bash
+# 前端
 cd easeit-app
 npm install
-npm run dev          # 开发服务器，默认 http://localhost:5173
-npm run build        # 产物输出到 dist/
-```
+npm run dev            # http://localhost:5173
 
-### 3.2 后端 Backend
-
-后端需要一个大模型 API Key（SiliconFlow / OpenAI 兼容）。**密钥只从环境变量读取，绝不写入仓库。**
-
-```bash
+# 后端（需要一个大模型 API Key，密钥只从环境变量读取）
 cd easeit-app/server
-python3 -m venv .venv
-source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-
 export EASEIT_API_KEY="<your-api-key>"
-export EASEIT_API_BASE="https://api.siliconflow.cn/v1"   # 可选，默认即此值
-
 python -m uvicorn app.main:app --port 8000
 ```
 
-后端启动后可访问 `http://127.0.0.1:8000/api/health` 验证连通性。
+后端启动后可访问 `http://127.0.0.1:8000/api/health` 验证连通性。仓库根目录的 [`.env.example`](.env.example) 是环境变量模板，`.env` 已被 git 排除。
 
-> 仓库根目录提供了 [`.env.example`](.env.example)，可复制为 `.env` 后 `source .env` 使用。
-> `.env` 已被 `.gitignore` 排除；`easeit-app/server/com.easeit.api.plist`（服务器 launchd 配置，内含明文密钥）
-> **同样被排除**，仅保留在服务器与本机，**不会进入 git 历史**。
+> **语音功能需要安全上下文**：浏览器的 `SpeechRecognition` 只在 HTTPS 或 `localhost` 下可用。部署后必须走 HTTPS，否则麦克风与语音识别会被浏览器拒绝。
 
-### 3.3 语音功能需要 HTTPS
-
-浏览器的 `SpeechRecognition`（Web Speech API）**只在安全上下文下可用**：
-
-- `http://localhost` 视为安全上下文，本地开发调试语音功能没问题；
-- 部署到服务器后必须使用 **HTTPS**，否则麦克风与语音识别会被浏览器拒绝；
-- 服务端已通过 Caddy 自动签发证书（IP 类型证书，`SAN` 含服务器 IP），
-  相关验证脚本见 `prototype/tools/verify_https.py` 与 `prototype/tools/check_secure_context.py`。
-
----
-
-## 四、部署 / Deployment
-
-部署脚本位于 [`prototype/tools/deploy.py`](prototype/tools/deploy.py)，流程为：
-构建前端 → 上传 `dist/` 与 `server/app/` → 远端解包 → 安装依赖 → 写入 `/etc/easeit/env` → 重启服务 → 加载 Caddy → 健康检查。
+### 5.3 构建与部署
 
 ```bash
-cd easeit-app && npm run build          # 先产出 dist/
+cd easeit-app && npm run build          # 产物输出到 dist/
 
 export EASEIT_SSH_HOST="121.4.18.225"
 export EASEIT_SSH_USER="root"
 export EASEIT_SSH_PASSWORD="<server-password>"
 export EASEIT_API_KEY="<your-api-key>"
 
-python3 prototype/tools/deploy.py
+python3 prototype/tools/deploy.py       # 上传 dist/ 与后端 → 远端安装 → 重启 → 健康检查
 ```
 
-> ⚠️ **密钥全部来自环境变量。** `deploy.py` 与 `remote.py` 中不再包含任何明文密码或 API Key，
-> 缺失时会直接报错退出而不会静默使用空值。
+部署由 Caddy 反向代理并自动签发 Let's Encrypt IP 证书。辅助工具：
 
-辅助工具：
-
-- `prototype/tools/remote.py` —— 在服务器上执行任意命令 / 上传下载文件
-- `prototype/tools/deploy-hook.sh` —— 证书续期后的部署钩子
-- `prototype/tools/easeit-acme-renew.service` / `.timer` —— Let's Encrypt 自动续期
+- `prototype/tools/remote.py` —— 服务器上执行命令 / 上传下载
+- `prototype/tools/e2e_journey.py` —— 端到端跑通完整用户旅程
+- `prototype/tools/a11y_audit.py` —— 无障碍审计
+- `prototype/tools/verify_https.py` —— HTTPS 与安全上下文验证
 
 ---
 
-## 五、Figma 还原说明 / Figma fidelity
-
-本项目的前端由 Figma 设计稿 **像素级还原** 而来。还原的权威依据保存在 [`figma-ref/`](figma-ref/)：
-
-- **`figma-ref/ctx_cached_*.txt`** —— 每个页面的**精确规格**：元素坐标、尺寸、间距、色值、字号、文案。
-  这是判断「还原是否正确」的**唯一权威来源**，改样式前请先查这里的数值。
-- **`figma-ref/*.png`** —— 设计稿截图与线上页面渲染截图，用于视觉比对。
-- **`figma-ref/MANIFEST.md`** —— 参照物索引。
-- **`figma-ref/page01_meta.txt`** —— 页面级元数据。
-
-配套的测量与比对脚本在 `prototype/tools/`（`measure_*.py`、`crop_*.py`、`compare.py`）
-和 `easeit-app/tools/`（`ref_*.py`、`ocr_*.py`）里，可自动完成截图 → 测量 → 与规格比对 → 输出差异报告。
-
----
-
-## 六、文档 / Documents
+## 六、项目文档
 
 | 文档 | 内容 |
 |---|---|
-| [`PRD.md`](PRD.md) | 产品需求文档 |
-| [`实现方案.md`](实现方案.md) | 技术实现方案 |
-| [`设计规范.md`](设计规范.md) | 视觉与交互设计规范 |
-| [`交互逻辑说明.md`](交互逻辑说明.md) | 各模块交互逻辑与 Figma MCP 配置 |
-| [`介绍报告.md`](介绍报告.md) | 产品介绍与定位论述 |
-| [`原型转上线方案调研.md`](原型转上线方案调研.md) | 从原型到上线的方案调研 |
+| [`用户旅程.md`](用户旅程.md) | **推荐先读**：三条主路径的完整步骤、数据流、健壮性设计 |
+| [`PRD.md`](PRD.md) | 产品需求文档：人群与需求、功能需求（F1–F5）、评分体系、验收标准 |
+| [`介绍报告.md`](介绍报告.md) | 产品定位的完整论述、需求剖析、亮点与竞品差异 |
+| [`设计规范.md`](设计规范.md) | 从 Figma 提取的设计令牌、页面组件规格、无障碍清单 |
+| [`交互逻辑说明.md`](交互逻辑说明.md) | 各页面状态机、交互规范、反馈机制与文案原则 |
+| [`实现方案.md`](实现方案.md) | 技术选型、数据模型、后端与前端设计、实施路线 |
+| [`原型转上线方案调研.md`](原型转上线方案调研.md) | 从 Figma 原型到可上线 Web App 的技术调研与决策记录 |
+| [`figma-ref/MANIFEST.md`](figma-ref/MANIFEST.md) | Figma 参照物索引 |
 
 ---
 
-## 七、许可证 / License
+## 七、当前状态与已知限制
+
+已实现：模拟训练全链路、双提示、语音输入与朗读、五维评估报告、逐句复盘与原声回放、举一反三聚焦训练、成长记录与趋势聚合、实战辅助自动提示、会话持久化、降级演示数据、无障碍适配。
+
+已知限制：
+
+- 页面与 Figma 仍有约 30% 像素级差异（首页背景渐变高度、入口卡异形造型、底部 Tab、报告页雷达几何）
+- 暂无用户账号与多用户隔离，当前为单用户本地 SQLite
+- 逐句亮点接口 `/api/report/detail` 后端已实现，前端暂未接入（报告页走聚合视图）
+- 语音识别仅在 Chromium 上验证过，Safari 未验证
+- 离线仅保证功能降级，不保证页面可加载（非 PWA）
+
+---
+
+## 八、许可证 / License
 
 课程项目，暂未指定开源许可证。
