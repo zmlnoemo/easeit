@@ -2,46 +2,117 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { NavBar, StatusBar, Switch, Toast } from '../components/ui'
 import { scenarioLabel } from '../data/model'
-import { useMicLevel, useSpeaker } from '../lib/voice'
+import type { Utterance } from '../data/model'
+import { useMicLevel, useSpeechRecognition, useSpeaker } from '../lib/voice'
 import { useApp } from '../state/app'
 
 /**
  * 实战辅助页（PRD F2）：
  *  - F2.1 用户卡顿 3–4 秒后出提示
- *  - F2.3 提示时长 1–3 秒后自动消失
+ *  - F2.3 提示自动消失
  *  - F2.4 辅助开关
  *
- * 语音：音量条接真实麦克风（getUserMedia + AnalyserNode）；
- * 提示内容可以用朗读播报。
+ * 这一页对应「考中教习」：用户在真实社交中，手机放在一边，
+ * 所以这里必须能看见**正在发生的对话**，而不只是一个音量条：
+ *   · 实时转写（SpeechRecognition）—— 我说的话变成文字
+ *   · 对方的回话 —— 由大模型按人设即时给出（TTS 朗读）
+ *   · 实时音量条（getUserMedia + AnalyserNode）
+ *   · 卡顿自动提示（语义意图 + 关键词）
+ *
+ * 麦克风数据只在本地处理，不上传（PRD §10 隐私）。
  */
 export default function AssistPage() {
   const nav = useNavigate()
-  const { scenario, requestAssist, online, semanticHint, contentHint, setSemanticHint, setContentHint } =
-    useApp()
+  const {
+    scenario,
+    requestAssist,
+    requestReply,
+    requestReport,
+    setDialog,
+    setFocus,
+    setFocusIds,
+    online,
+    semanticHint,
+    contentHint,
+    setSemanticHint,
+    setContentHint,
+  } = useApp()
 
   const [on, setOn] = useState(true)
   const [listening, setListening] = useState(false)
   const [elapsed, setElapsed] = useState(0)
   const [hint, setHint] = useState<{ meaning: string; keywords: string[] } | null>(null)
   const [toast, setToast] = useState<string | null>(null)
+  const [typed, setTyped] = useState('')
   const hintTimer = useRef<number | null>(null)
+
+  /** 实战对话流：说话人 + 内容 + 角色（我 / 对方） */
+  const [live, setLive] = useState<
+    { id: string; speaker: 'me' | 'peer'; content: string; t: number }[]
+  >([])
+  const [peerThinking, setPeerThinking] = useState(false)
+  const liveRef = useRef(live)
+  liveRef.current = live
 
   /* 语音：真实麦克风音量 + 朗读 */
   const { level, error: micError, ready: micReady } = useMicLevel(listening)
   const { say, stop: stopSpeaking, speaking, supported: ttsSupported } = useSpeaker()
 
+  /**
+   * 实时转写：我说的每一段话变成文字，实时上屏。
+   * 这是「我说话了页面要有反应」的核心：说话 → 文字出现 → 对方据此回应。
+   */
+  const {
+    listening: srListening,
+    interim,
+    error: srError,
+    start: startRecog,
+    stop: stopRecog,
+    supported: srSupported,
+  } = useSpeechRecognition((text) => {
+    const t = text.trim()
+    if (!t) return
+    setLive((l) => [
+      ...l,
+      { id: `me-${Date.now()}`, speaker: 'me', content: t, t: elapsed },
+    ])
+    // 对方即时回应（实战里对方是真人，这里用大模型模拟，让用户能练下去）
+    void respondToMe(t)
+  })
+
+  /** 对方回应：按人设给一句话 + 朗读出来 */
+  const respondToMe = async (myText: string) => {
+    setPeerThinking(true)
+    try {
+      const reply = await requestReply(myText)
+      setLive((l) => [
+        ...l,
+        { id: `peer-${Date.now()}`, speaker: 'peer', content: reply.content, t: elapsed },
+      ])
+      if (ttsSupported) say(reply.content)
+    } catch {
+      /* 失败静默：用户还能继续说 */
+    } finally {
+      setPeerThinking(false)
+    }
+  }
+
   /* 音量条的柱状历史（保留最近 32 帧，形成波形） */
   const [levels, setLevels] = useState<number[]>([])
+  // level 每帧都变，不能把它放进 effect 依赖 —— 否则定时器刚建就被清掉，
+  // 柱子永远只有最初那几根。用 ref 读取最新值。
+  const levelRef = useRef(0)
+  levelRef.current = level
   useEffect(() => {
     if (!listening) {
       setLevels([])
       return
     }
     const t = setInterval(() => {
-      setLevels((l) => [...l, level].slice(-32))
+      setLevels((l) => [...l, levelRef.current].slice(-32))
     }, 120)
     return () => clearInterval(t)
-  }, [listening, level])
+  }, [listening])
 
   useEffect(() => {
     if (!listening) return
@@ -56,7 +127,7 @@ export default function AssistPage() {
    * 说明用户「没在说」；此时自动拉一次辅助提示。
    * 提示给出后进入冷却期，避免连续刷屏。
    * ---------------------------------------------------------------- */
-  const SILENCE_THRESHOLD = 0.06
+  const SILENCE_THRESHOLD = 0.08
   const SILENCE_MS = 3500
   const COOLDOWN_MS = 12000
 
@@ -81,7 +152,9 @@ export default function AssistPage() {
       if (silentMsRef.current < SILENCE_MS) return
       silentMsRef.current = 0
       cooldownUntilRef.current = now + COOLDOWN_MS
-      void requestAssist('').then((res) => {
+      // 把对方最近说过的话带上去，提示才贴合当下语境
+      const lastPeer = [...liveRef.current].reverse().find((u) => u.speaker === 'peer')
+      void requestAssist('', lastPeer?.content ?? '').then((res) => {
         if (!res) return
         autoHintRef.current = res
         setHint(res)
@@ -126,7 +199,8 @@ export default function AssistPage() {
       flash('辅助已关闭，先打开再试试？')
       return
     }
-    const res = await requestAssist('……')
+    const lastPeer = [...live].reverse().find((u) => u.speaker === 'peer')
+    const res = await requestAssist('', lastPeer?.content ?? '')
     if (res) {
       setHint(res)
       if (speakIt) {
@@ -137,6 +211,50 @@ export default function AssistPage() {
     }
   }
 
+  /** 结束聆听：停止识别 + 释放麦克风 */
+  const stopListening = () => {
+    stopRecog()
+    setListening(false)
+    setHint(null)
+  }
+
+  /** 开始聆听：开识别 + 开麦克风 */
+  const startListening = () => {
+    setElapsed(0)
+    setListening(true)
+    if (srSupported) startRecog()
+  }
+
+  /**
+   * 结束实战（PRD 流程二：实战界面 → 结算 → 复盘 → 举一反三 → 再练）。
+   * 把实战对话转成标准 Utterance 写进全局状态，
+   * 这样报告页 / 复盘页 / 举一反三页都能复用同一份数据。
+   */
+  const settle = async () => {
+    stopRecog()
+    setListening(false)
+    if (live.length === 0) {
+      flash('还没有对话记录，先说点什么？')
+      return
+    }
+    const utts: Utterance[] = live.map((u, i) => ({
+      id: u.id,
+      seq: i + 1,
+      speaker: u.speaker,
+      content: u.content,
+      mood: u.speaker === 'peer' ? '平静' : undefined,
+      feedback: { label: 'neutral' },
+      t: u.t,
+    }))
+    setDialog(utts)
+    setFocusIds([])
+    // 生成评估报告 → 落到报告页
+    await requestReport()
+    const improvable = utts.filter((u) => u.feedback?.label === 'improvable')
+    if (improvable.length) setFocus(improvable)
+    nav('/report')
+  }
+
   const label = scenarioLabel(scenario)
 
   return (
@@ -145,8 +263,8 @@ export default function AssistPage() {
       <NavBar title={label} subtitle="实战辅助" onBack={() => nav('/')} />
 
       <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-1">
-        {/* 对话区（浅蓝圆角矩形） */}
-        <section className="mt-[110px] h-[230px] rounded-[18px] border border-[#DCE9FB] bg-[#EFF6FF] p-4">
+        {/* ============ 实时对话区 ============ */}
+        <section className="mt-[24px] rounded-[18px] border border-[#DCE9FB] bg-[#EFF6FF] p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span
@@ -166,22 +284,85 @@ export default function AssistPage() {
           </div>
 
           {/* 实时音量条 —— 接真实麦克风 */}
-          <div className="mt-4 flex h-14 items-center justify-center gap-1" aria-hidden="true">
-            {levels.map((v, i) => (
-              <span
-                key={i}
-                className="w-1 rounded-pill bg-primary-light transition-[height] duration-150"
-                style={{ height: `${Math.max(6, v * 44)}px` }}
-              />
-            ))}
-            {!listening ? (
+          <div className="mt-3 flex h-14 items-center justify-center gap-1" aria-hidden="true">
+            {levels.length ? (
+              levels.map((v, i) => (
+                <span
+                  key={i}
+                  className="w-1 rounded-pill transition-[height,background-color] duration-150"
+                  style={{
+                    height: `${Math.max(6, v * 44)}px`,
+                    // 越响越深，一眼能看出「现在有人在说话」
+                    backgroundColor: v > 0.25 ? '#3081EC' : '#99C2F9',
+                  }}
+                />
+              ))
+            ) : (
               <p className="text-[12px] text-ink-faint">打开麦克风后显示实时音量</p>
-            ) : micError ? (
-              <p className="text-[12px] text-[#B4232A]">{micError}</p>
-            ) : !micReady ? (
-              <p className="text-[12px] text-ink-faint">正在连接麦克风…</p>
-            ) : null}
+            )}
           </div>
+          {listening && micError ? (
+            <p className="mt-1 text-center text-[12px] text-[#B4232A]">{micError}</p>
+          ) : null}
+          {listening && !micError && !micReady ? (
+            <p className="mt-1 text-center text-[12px] text-ink-faint">正在连接麦克风…</p>
+          ) : null}
+
+          {/* 实时转写：我说的话立刻变成文字 */}
+          {srListening || interim ? (
+            <p className="mt-2 text-center text-[13px] leading-5 text-primary-dark" role="status">
+              {interim ? `「${interim}」` : '正在听，请说话…'}
+            </p>
+          ) : null}
+          {srError ? (
+            <p className="mt-2 text-center text-[12px] text-[#B4232A]">{srError}</p>
+          ) : null}
+        </section>
+
+        {/* ============ 实战对话流 ============ */}
+        <section className="mt-4">
+          <h2 className="text-[15px] font-medium text-ink">正在进行的对话</h2>
+
+          {live.length === 0 && !peerThinking ? (
+            <p className="mt-2 rounded-card bg-white px-4 py-4 text-[13px] leading-6 text-ink-faint shadow-card">
+              {listening
+                ? '说一句试试 —— 你的话会变成文字显示在这里，对方也会回应你。'
+                : '点「开始聆听」，我这边就能实时听你说话并给出提示。'}
+            </p>
+          ) : (
+            <ul className="mt-2 space-y-2.5" aria-live="polite">
+              {live.map((u) => (
+                <li key={u.id} className="flex flex-col gap-1">
+                  <span
+                    className={`text-[12px] text-ink-faint ${
+                      u.speaker === 'me' ? 'text-right' : ''
+                    }`}
+                  >
+                    {u.speaker === 'me' ? '我' : '对方'}
+                  </span>
+                  <div
+                    className={
+                      u.speaker === 'me'
+                        ? 'self-end rounded-2xl rounded-tr-md border border-[#F0E487] bg-accent-pale px-3.5 py-2.5'
+                        : 'self-start rounded-2xl rounded-tl-md border border-primary-light bg-primary-light px-3.5 py-2.5'
+                    }
+                  >
+                    <p className="text-[14px] leading-6 text-ink">{u.content}</p>
+                  </div>
+                </li>
+              ))}
+              {peerThinking ? (
+                <li className="flex flex-col gap-1">
+                  <span className="text-[12px] text-ink-faint">对方</span>
+                  <div className="flex items-center gap-1 self-start rounded-2xl rounded-tl-md border border-primary-pale bg-white px-4 py-3">
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-faint" />
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-faint [animation-delay:120ms]" />
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-faint [animation-delay:240ms]" />
+                  </div>
+                </li>
+              ) : null}
+            </ul>
+          )}
         </section>
 
         {/* 实战辅助开关（药丸形，开启时深蓝 #042E5A） */}
@@ -340,39 +521,74 @@ export default function AssistPage() {
 
       <div className="shrink-0 border-t border-[#EDEFF3] bg-white px-5 py-4">
         {!listening ? (
-          <button
-            type="button"
-            onClick={() => {
-              setListening(true)
-              setElapsed(0)
-            }}
-            className="btn-primary w-full"
-          >
+          <button type="button" onClick={startListening} className="btn-primary w-full">
             开始聆听
           </button>
         ) : (
           <div className="flex gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                setListening(false)
-                setHint(null)
-              }}
-              className="btn-ghost flex-1"
-            >
+            <button type="button" onClick={stopListening} className="btn-ghost flex-1">
               结束
             </button>
             <button type="button" onClick={() => triggerAssist(false)} className="btn-accent flex-1">
-              模拟卡顿（求助提示）
+              求助提示
             </button>
           </div>
         )}
 
+        {/* 文字输入：浏览器不支持语音识别时（或环境太吵）也能继续练 */}
+        <form
+          className="mt-3 flex items-center gap-2"
+          onSubmit={(e) => {
+            e.preventDefault()
+            const t = typed.trim()
+            if (!t) return
+            setLive((l) => [
+              ...l,
+              { id: `me-${Date.now()}`, speaker: 'me', content: t, t: elapsed },
+            ])
+            setTyped('')
+            void respondToMe(t)
+          }}
+        >
+          <input
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            placeholder="也可以打字代替说话…"
+            aria-label="输入你说的话"
+            className="h-10 min-w-0 flex-1 rounded-pill bg-surface-subtle px-4 text-[14px] text-ink placeholder:text-ink-faint"
+          />
+          <button
+            type="submit"
+            disabled={!typed.trim()}
+            aria-label="发送"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-ink text-white disabled:opacity-40"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.2 15 12 3.4 13.8 3.4 20.4Z" />
+            </svg>
+          </button>
+        </form>
+
         {/* 麦克风开关 —— 打开后音量条接真实麦克风 */}
         <div className="mt-3 flex items-center justify-between">
           <span className="text-[13px] text-ink-soft">打开麦克风</span>
-          <Switch on={listening} onChange={setListening} label="打开麦克风" variant="pill" />
+          <Switch
+            on={listening}
+            onChange={(v) => (v ? startListening() : stopListening())}
+            label="打开麦克风"
+            variant="pill"
+          />
         </div>
+
+        {/* 结束实战 → 结算 → 报告（PRD 流程二） */}
+        <button
+          type="button"
+          onClick={settle}
+          disabled={live.length === 0}
+          className="btn-outline mt-3 h-10 w-full text-[13px] disabled:opacity-40"
+        >
+          {live.length ? `结束实战并查看报告（${live.length} 句）` : '结束实战并查看报告'}
+        </button>
       </div>
 
       {!online ? (

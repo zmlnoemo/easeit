@@ -364,17 +364,31 @@ export function useMicLevel(active = true) {
         ctxRef.current = ctx
         const src = ctx.createMediaStreamSource(stream)
         const analyser = ctx.createAnalyser()
-        analyser.fftSize = 512
+        analyser.fftSize = 1024
+        // 某些浏览器里 AudioContext 会以 suspended 状态创建（没有用户手势上下文），
+        // 此时 analyser 拿不到数据，音量条会一直是死的。必须显式 resume。
+        if (ctx.state === 'suspended') {
+          await ctx.resume().catch(() => {})
+        }
         src.connect(analyser)
-        const buf = new Uint8Array(analyser.frequencyBinCount)
+        // 时域数据：0..255，中心值 128，取峰值幅度
+        const buf = new Uint8Array(analyser.fftSize)
         setReady(true)
 
+        let smoothed = 0
         const tick = () => {
-          analyser.getByteFrequencyData(buf)
-          let sum = 0
-          for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i]
-          const rms = Math.sqrt(sum / buf.length) / 255
-          setLevel(Math.min(1, rms * 3.2))
+          analyser.getByteTimeDomainData(buf)
+          let peak = 0
+          for (let i = 0; i < buf.length; i++) {
+            const v = Math.abs(buf[i] - 128) / 128
+            if (v > peak) peak = v
+          }
+          // 语音的峰值幅度通常在 0.02–0.6 之间（很轻），做一次增益 + 幂次压缩，
+          // 让「有人在说话」和「完全静音」在视觉上拉开明显差距。
+          const norm = Math.min(1, Math.pow(peak * 2.4, 0.55))
+          // 平滑，避免柱子抖动
+          smoothed = smoothed * 0.55 + norm * 0.45
+          setLevel(smoothed)
           rafRef.current = requestAnimationFrame(tick)
         }
         tick()

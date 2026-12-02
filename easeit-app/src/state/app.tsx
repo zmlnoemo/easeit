@@ -97,8 +97,15 @@ interface AppApi extends AppState {
   setFocusIds: (ids: string[]) => void
   /** 设置举一反三的聚焦句（带原文快照） */
   setFocus: (utts: Utterance[]) => void
-  /** 实战辅助：3-4 秒延迟后给提示 */
-  requestAssist: (input: string) => Promise<{ meaning: string; keywords: string[] } | null>
+  /**
+   * 实战辅助：请求提示。
+   * @param input 我想说的内容（训练页为空）
+   * @param utterance 对方刚说的话 —— 实战页从实时转写里取
+   */
+  requestAssist: (
+    input: string,
+    utterance?: string,
+  ) => Promise<{ meaning: string; keywords: string[] } | null>
 }
 
 const Ctx = createContext<AppApi | null>(null)
@@ -483,13 +490,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [state.scenario, state.dialog])
 
   const requestAssist = useCallback(
-    async (input: string) => {
+    async (input: string, utterance?: string) => {
       try {
         const d = await post<{ meaning: string; keywords: string[] }>('/assist', {
           scenario: state.scenario,
           input,
-          // 把最近一句对方的话带上去，让提示更贴合当下语境
-          utterance: state.dialog.filter((u) => u.speaker === 'peer').slice(-1)[0]?.content ?? '',
+          // 实战页传入对方刚说的话；训练页回退到对话里的最后一句
+          utterance:
+            utterance ??
+            state.dialog.filter((u) => u.speaker === 'peer').slice(-1)[0]?.content ??
+            '',
         }, TIMEOUT.assist)
         setState((s) => ({ ...s, online: true }))
         return d
