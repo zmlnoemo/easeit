@@ -197,6 +197,8 @@ class Scenario(BaseModel):
     topic: str = ""
     purpose: str = "维系关系"
 
+    model_config = {"extra": "allow"}
+
 
 class Utterance(BaseModel):
     id: Optional[str] = None
@@ -204,6 +206,8 @@ class Utterance(BaseModel):
     speaker: str = "peer"
     content: str = ""
     mood: Optional[str] = None
+    # 前端会连同 coach / feedback 一起回传，用 extra 保留，避免被丢弃。
+    model_config = {"extra": "allow"}
 
 
 class ReplyRequest(BaseModel):
@@ -222,6 +226,20 @@ class AssistRequest(BaseModel):
     scenario: Scenario
     input: str = ""
     utterance: str = ""
+
+
+class RecordCreateRequest(BaseModel):
+    """保存一条已完成的训练记录。"""
+
+    scenario: Scenario
+    score: int = 0
+    label: str = ""
+    topic: str = ""
+    summary: str = ""
+    advice: str = ""
+    moods: list[str] = Field(default_factory=list)
+    dimensions: list[dict[str, Any]] = Field(default_factory=list)
+    dialog: list[Utterance] = Field(default_factory=list)
 
 
 # --------------------------------------------------------------------------- 提示词
@@ -794,28 +812,193 @@ async def report_detail(req: ReportRequest) -> dict[str, Any]:
 async def records() -> dict[str, Any]:
     """历史记录列表（Figma 首页「复盘解析」区块 + 记录页）。
 
-    从本地 SQLite 读取已完成的训练记录；没有数据时返回示例记录，
-    保证页面在首次使用时不是空白。
+    从本地 SQLite 读取已完成的训练记录；没有数据时返回空列表，
+    由前端回退到演示数据，保证首次使用页面不是空白。
     """
-    items = _read_records()
-    return {"records": items}
+    return {"records": _read_records()}
+
+
+@app.post("/api/records")
+async def create_record(req: RecordCreateRequest) -> dict[str, Any]:
+    """保存一条已完成的训练记录（PRD §10：对话内容本地优先存储）。
+
+    前端在「结束对话 → 评估报告」之后调用，把本次场景、得分、五维明细
+    和情绪轨迹落库，首页与记录页随后就能读到真实数据。
+    """
+    rec = _write_record(req)
+    return {"record": rec, "records": _read_records()}
+
+
+@app.get("/api/trend")
+async def trend() -> dict[str, Any]:
+    """五维成长趋势（记录页雷达图 + 各维度时间序列）。
+
+    按时间顺序聚合每条记录的维度分，维度缺失按 0 计。
+    """
+    rows = _read_records()
+    dims = ("assertion", "communication", "control", "cooperation", "empathy")
+    series: dict[str, list[int]] = {d: [] for d in dims}
+    for r in rows:
+        detail = r.get("dimensions") or {}
+        for d in dims:
+            series[d].append(int(detail.get(d, 0) or 0))
+    # rows 是 DESC（最新在前），时间序列要正序
+    for d in dims:
+        series[d].reverse()
+    latest = {d: (series[d][-1] if series[d] else 0) for d in dims}
+    return {"series": series, "latest": latest, "count": len(rows)}
+
+
+def _db_path() -> str:
+    return os.path.join(DATA_DIR, "easeit.db")
+
+
+def _ensure_schema(conn: "sqlite3.Connection") -> None:
+    """建表（幂等）。老库缺列时自动补齐。"""
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS records (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            label TEXT DEFAULT '',
+            relation TEXT DEFAULT '',
+            topic TEXT DEFAULT '',
+            date TEXT DEFAULT '',
+            score INTEGER DEFAULT 0,
+            moods TEXT DEFAULT '[]',
+            dimensions TEXT DEFAULT '{}',
+            scenario TEXT DEFAULT '{}',
+            summary TEXT DEFAULT '',
+            advice TEXT DEFAULT '',
+            dialog TEXT DEFAULT '[]',
+            created_at REAL DEFAULT 0
+        )
+        """
+    )
+    existing = {r[1] for r in conn.execute("PRAGMA table_info(records)").fetchall()}
+    wanted = {
+        "dimensions": "TEXT DEFAULT '{}'",
+        "scenario": "TEXT DEFAULT '{}'",
+        "summary": "TEXT DEFAULT ''",
+        "advice": "TEXT DEFAULT ''",
+        "dialog": "TEXT DEFAULT '[]'",
+        "created_at": "REAL DEFAULT 0",
+    }
+    for col, ddl in wanted.items():
+        if col not in existing:
+            conn.execute(f"ALTER TABLE records ADD COLUMN {col} {ddl}")
+
+
+def _write_record(req: RecordCreateRequest) -> dict[str, Any]:
+    """把一条训练记录写进 SQLite，返回前端可用的记录对象。"""
+    import sqlite3
+
+    os.makedirs(DATA_DIR, exist_ok=True)
+    db = _db_path()
+    conn = sqlite3.connect(db)
+    try:
+        conn.row_factory = sqlite3.Row
+        _ensure_schema(conn)
+
+        s = req.scenario
+        label = req.label or peer_name(s)
+        topic = req.topic or s.topic
+        now = time.time()
+        date_text = time.strftime("%Y-%m-%d %H:%M", time.localtime(now))
+
+        dims: dict[str, int] = {}
+        for d in req.dimensions:
+            if not isinstance(d, dict):
+                continue
+            key = normalize_dimension(
+                {"key": str(d.get("key", "") or ""), "score": d.get("score", 0)}
+            )
+            if key:
+                dims[key["key"]] = key["score"]
+        moods = [m for m in (req.moods or []) if m]
+
+        conn.execute(
+            "INSERT INTO records "
+            "(label, relation, topic, date, score, moods, dimensions, scenario,"
+            " summary, advice, dialog, created_at) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+            (
+                label,
+                s.relationSelf,
+                topic,
+                date_text,
+                int(req.score or 0),
+                json.dumps(moods, ensure_ascii=False),
+                json.dumps(dims, ensure_ascii=False),
+                json.dumps(s.model_dump(), ensure_ascii=False),
+                req.summary or "",
+                req.advice or "",
+                json.dumps(
+                    [u.model_dump() for u in req.dialog], ensure_ascii=False
+                ),
+                now,
+            ),
+        )
+        conn.commit()
+        cur = conn.execute("SELECT * FROM records ORDER BY id DESC LIMIT 1")
+        row = cur.fetchone()
+        return _row_to_record(row)
+    finally:
+        conn.close()
+
+
+def _row_to_record(row: "sqlite3.Row") -> dict[str, Any]:
+    """DB 行 → 前端 RecordItem。"""
+    def _json(raw, default):
+        try:
+            return json.loads(raw) if raw else default
+        except (TypeError, ValueError):
+            return default
+
+    return {
+        "id": str(row["id"]),
+        "label": row["label"],
+        "relation": row["relation"],
+        "topic": row["topic"],
+        "date": row["date"],
+        "score": row["score"],
+        "moods": _json(row["moods"], []),
+        "dimensions": _json(row["dimensions"], {}),
+        "summary": row["summary"] if "summary" in row.keys() else "",
+        "advice": row["advice"] if "advice" in row.keys() else "",
+        "shortTopic": _short_topic(row["topic"]),
+    }
+
+
+def _short_topic(topic: str) -> str:
+    """把长主题压成首页 chip 能放下的短标签。"""
+    t = (topic or "").strip().rstrip("。！？.!?")
+    if not t:
+        return "训练"
+    # 优先取第一个语义片段（以逗号/顿号/空格切）
+    for sep in ("，", ",", "、", " "):
+        if sep in t:
+            head = t.split(sep)[0].strip()
+            if head:
+                t = head
+                break
+    return t[:6]
 
 
 def _read_records() -> list[dict[str, Any]]:
     """读取本地历史记录（PRD §10：对话内容本地优先存储）。"""
     import sqlite3
 
-    db = os.path.join(DATA_DIR, "easeit.db")
+    db = _db_path()
     if not os.path.exists(db):
         return []
     try:
         conn = sqlite3.connect(db)
         conn.row_factory = sqlite3.Row
+        _ensure_schema(conn)
         cur = conn.execute(
-            "SELECT id, label, relation, topic, date, score, moods "
-            "FROM records ORDER BY id DESC LIMIT 50"
+            "SELECT * FROM records ORDER BY id DESC LIMIT 50"
         )
-        rows = [dict(r) for r in cur.fetchall()]
+        rows = [_row_to_record(r) for r in cur.fetchall()]
         conn.close()
         return rows
     except Exception:

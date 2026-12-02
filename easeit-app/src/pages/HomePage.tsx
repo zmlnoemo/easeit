@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { FigmaEntryCard, IntroCard, RecordRow, RelationBadge } from '../components/figma'
-import { AvatarMenu, StatusBar, Toast } from '../components/ui'
-import { DEMO_RECORDS, RELATIONS, type Relation } from '../data/model'
+import { TabShell, UserMenu } from '../components/layout'
+import { StatusBar, Toast } from '../components/ui'
+import { DEMO_RECORDS, RELATIONS, shortDate, type Relation } from '../data/model'
 import { useApp } from '../state/app'
 
 /**
@@ -55,7 +56,7 @@ export default function HomePage() {
   const list = records.length ? records : DEMO_RECORDS
 
   return (
-    <div className="phone-frame relative flex flex-col overflow-hidden">
+    <TabShell>
       {/* 顶部蓝色渐变（1213:1810）：#D7E8FA → 透明 */}
       <div
         className="pointer-events-none absolute inset-x-0 top-0 h-[260px] bg-gradient-to-b from-[#D7E8FA] to-transparent"
@@ -71,7 +72,7 @@ export default function HomePage() {
             <p className="text-[24px] font-medium leading-8 text-[#333]">你好，Myeong！</p>
             <p className="mt-[2px] text-[16px] leading-[22px] text-[#333]">你今天过得怎么样？</p>
           </div>
-          <AvatarMenu />
+          <UserMenu />
         </div>
 
         {/* 两大入口 */}
@@ -148,8 +149,8 @@ export default function HomePage() {
               <RecordRow
                 key={r.id}
                 name={r.label}
-                date={r.date}
-                topic={r.topic}
+                date={shortDate(r.date)}
+                topic={r.shortTopic ?? r.topic.slice(0, 6)}
                 onClick={() => nav('/records')}
               />
             ))}
@@ -213,6 +214,6 @@ export default function HomePage() {
       </div>
 
       <Toast text={toast} />
-    </div>
+    </TabShell>
   )
 }

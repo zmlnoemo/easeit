@@ -26,6 +26,9 @@ export default function TrainPage() {
     hintSeconds,
     requestReply,
     requestReport,
+    saveRecord,
+    focusIds,
+    setFocus,
     online,
   } = useApp()
 
@@ -34,6 +37,7 @@ export default function TrainPage() {
   const [toast, setToast] = useState<string | null>(null)
   const [detail, setDetail] = useState(false)
   const [speakingId, setSpeakingId] = useState<string | null>(null)
+  const [finishing, setFinishing] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
 
   const label = scenarioLabel(scenario)
@@ -129,7 +133,17 @@ export default function TrainPage() {
   }
 
   const finish = async () => {
-    await requestReport()
+    setFinishing(true)
+    // requestReport 返回标注后的对话 + 最新报告
+    const res = await requestReport()
+    // 报告拿到后把本次训练存进历史记录（首页/记录页随即可见）
+    if (res) await saveRecord(res.report)
+    // 抓下「待改进」的句子，供举一反三页聚焦练习
+    const improvable = (res?.dialog ?? dialog).filter(
+      (u) => u.feedback?.label === 'improvable',
+    )
+    if (improvable.length) setFocus(improvable)
+    setFinishing(false)
     nav('/report')
   }
 
@@ -167,10 +181,11 @@ export default function TrainPage() {
           <button
             type="button"
             onClick={finish}
+            disabled={finishing}
             aria-label="结束对话"
-            className="h-9 shrink-0 rounded-pill bg-white px-4 text-[14px] font-medium leading-9 text-primary-ink"
+            className="h-9 shrink-0 rounded-pill bg-white px-4 text-[14px] font-medium leading-9 text-primary-ink disabled:opacity-60"
           >
-            结束
+            {finishing ? '评估中…' : '结束'}
           </button>
         </div>
       </header>
@@ -197,6 +212,19 @@ export default function TrainPage() {
           <p className="mt-1 text-[13px] leading-5 text-ink">{scenario.topic}</p>
           <p className="mt-2 text-[12px] text-ink-faint">社交目的</p>
           <p className="mt-1 text-[13px] leading-5 text-ink">{scenario.purpose}</p>
+        </div>
+      ) : null}
+
+      {/* 举一反三聚焦模式（PRD F4） */}
+      {focusIds.length > 0 ? (
+        <div
+          role="status"
+          className="mx-4 mt-2 flex items-center gap-2 rounded-xl bg-accent-pale px-3 py-2 fade-in"
+        >
+          <span aria-hidden="true">🎯</span>
+          <p className="text-[12px] leading-4 text-[#8A5A00]">
+            本轮只练 {focusIds.length} 句待改进的表达，练到「表现良好」就会从清单里消失。
+          </p>
         </div>
       ) : null}
 
@@ -431,9 +459,10 @@ export default function TrainPage() {
           <button
             type="button"
             onClick={finish}
-            className="h-11 rounded-pill bg-white px-6 text-[15px] font-medium text-primary-ink"
+            disabled={finishing}
+            className="h-11 rounded-pill bg-white px-6 text-[15px] font-medium text-primary-ink disabled:opacity-60"
           >
-            结束对话并查看报告
+            {finishing ? '正在评估…' : '结束对话并查看报告'}
           </button>
         </div>
       </div>

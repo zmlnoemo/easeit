@@ -46,6 +46,13 @@ export interface Report {
   dimension_praise?: Record<string, string>
 }
 
+/** 五维时间序列（记录页雷达图 + 趋势） */
+export interface Trend {
+  series: Record<string, number[]>
+  latest: Record<string, number>
+  count: number
+}
+
 interface AppState {
   scenario: Scenario
   dialog: Utterance[]
@@ -59,6 +66,14 @@ interface AppState {
   online: boolean
   loading: boolean
   report: Report
+  /** 五维成长趋势（来自 /api/trend） */
+  trend: Trend
+  /** 举一反三：本轮要聚焦的句子 id（PRD F4） */
+  focusIds: string[]
+  /** 举一反三：聚焦句原文快照（跨轮次保留，避免对话被替换后丢失） */
+  focusUtts: Utterance[]
+  /** 本次训练是否已存档（避免重复写库） */
+  saved: boolean
 }
 
 interface AppApi extends AppState {
@@ -72,8 +87,16 @@ interface AppApi extends AppState {
   setRecords: (r: RecordItem[]) => void
   /** 请求对方回复，失败回退 mock */
   requestReply: (input: string) => Promise<Utterance>
-  /** 请求评估报告 */
-  requestReport: () => Promise<void>
+  /** 请求评估报告；返回标注后的对话（失败返回 null） */
+  requestReport: () => Promise<{ dialog: Utterance[]; report: Report } | null>
+  /** 把本次训练存进历史记录（结束对话后调用） */
+  saveRecord: (reportOverride?: Report) => Promise<RecordItem | null>
+  /** 刷新五维趋势 */
+  refreshTrend: () => Promise<void>
+  /** 设置举一反三的聚焦句 */
+  setFocusIds: (ids: string[]) => void
+  /** 设置举一反三的聚焦句（带原文快照） */
+  setFocus: (utts: Utterance[]) => void
   /** 实战辅助：3-4 秒延迟后给提示 */
   requestAssist: (input: string) => Promise<{ meaning: string; keywords: string[] } | null>
 }
@@ -159,18 +182,68 @@ function mockReply(input: string, seq: number): Utterance {
 
 /* ------------------------------------------------------------- Provider */
 
+/** 会话持久化：刷新页面不丢对话/场景/报告（PRD §10 本地优先） */
+const SESSION_KEY = 'easeit.session.v1'
+
+interface PersistedSession {
+  scenario: Scenario
+  dialog: Utterance[]
+  report: Report
+  semanticHint: boolean
+  contentHint: boolean
+  hintSeconds: number
+  focusIds: string[]
+  focusUtts: Utterance[]
+  saved: boolean
+}
+
+function loadSession(): Partial<PersistedSession> | null {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY)
+    if (!raw) return null
+    const d = JSON.parse(raw)
+    return d && typeof d === 'object' ? d : null
+  } catch {
+    return null
+  }
+}
+
+function persistSession(s: AppState) {
+  try {
+    const payload: PersistedSession = {
+      scenario: s.scenario,
+      dialog: s.dialog,
+      report: s.report,
+      semanticHint: s.semanticHint,
+      contentHint: s.contentHint,
+      hintSeconds: s.hintSeconds,
+      focusIds: s.focusIds,
+      focusUtts: s.focusUtts,
+      saved: s.saved,
+    }
+    localStorage.setItem(SESSION_KEY, JSON.stringify(payload))
+  } catch {
+    /* 隐私模式/配额不足：忽略，不影响主流程 */
+  }
+}
+
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<AppState>({
-    scenario: DEMO_SCENARIO,
-    dialog: DEMO_DIALOG,
+  const restored = useMemo(() => loadSession(), [])
+  const [state, setState] = useState<AppState>(() => ({
+    scenario: restored?.scenario ?? DEMO_SCENARIO,
+    dialog: restored?.dialog ?? DEMO_DIALOG,
     records: DEMO_RECORDS,
-    semanticHint: false,
-    contentHint: false,
-    hintSeconds: 0,
+    semanticHint: restored?.semanticHint ?? false,
+    contentHint: restored?.contentHint ?? false,
+    hintSeconds: restored?.hintSeconds ?? 0,
     online: false,
     loading: false,
-    report: DEMO_REPORT,
-  })
+    report: restored?.report ?? DEMO_REPORT,
+    trend: { series: {}, latest: {}, count: 0 },
+    focusIds: restored?.focusIds ?? [],
+    focusUtts: restored?.focusUtts ?? [],
+    saved: restored?.saved ?? false,
+  }))
 
   const seqRef = useRef(DEMO_DIALOG.length)
 
@@ -192,12 +265,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const res = await fetch(`${API_BASE}/records`, { method: 'GET' })
         if (!cancelled && res.ok) {
           const d = await res.json().catch(() => ({}))
-          if (Array.isArray(d?.records) && d.records.length) {
-            setState((s) => ({ ...s, records: d.records as RecordItem[] }))
+          if (Array.isArray(d?.records)) {
+            setState((s) => ({
+              ...s,
+              // 后端有真实记录就用真实的；没有才用演示记录占位
+              records: d.records.length ? (d.records as RecordItem[]) : DEMO_RECORDS,
+            }))
           }
         }
       } catch {
         /* 忽略：保留 demo 记录 */
+      }
+      /* 五维趋势 */
+      try {
+        const res = await fetch(`${API_BASE}/trend`, { method: 'GET' })
+        if (!cancelled && res.ok) {
+          const d = await res.json().catch(() => ({}))
+          if (d && typeof d === 'object' && 'series' in d) {
+            setState((s) => ({ ...s, trend: d as Trend }))
+          }
+        }
+      } catch {
+        /* 忽略 */
       }
     })()
     return () => {
@@ -214,8 +303,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => clearInterval(t)
   }, [state.semanticHint, state.contentHint])
 
+  /* 会话持久化：状态变化后写入 localStorage */
+  useEffect(() => {
+    persistSession(state)
+  }, [
+    state.scenario,
+    state.dialog,
+    state.report,
+    state.semanticHint,
+    state.contentHint,
+    state.hintSeconds,
+    state.focusIds,
+    state.focusUtts,
+    state.saved,
+  ])
+
   const setScenario = useCallback((scenario: Scenario) => {
-    setState((s) => ({ ...s, scenario, dialog: [] }))
+    setState((s) => ({ ...s, scenario, dialog: [], saved: false }))
   }, [])
 
   /**
@@ -235,7 +339,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
         t: 0,
       },
     ]
-    setState((s) => ({ ...s, scenario, dialog: opener }))
+    // 新场景 = 新的一次训练：重置存档标记与聚焦句，允许再次落库
+    setState((s) => ({
+      ...s,
+      scenario,
+      dialog: opener,
+      saved: false,
+      focusIds: [],
+      focusUtts: [],
+      report: DEMO_REPORT,
+    }))
+    seqRef.current = 1
   }, [])
 
   const setSemanticHint = useCallback((semanticHint: boolean) => {
@@ -260,6 +374,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setState((s) => ({ ...s, records }))
   }, [])
 
+  const setFocusIds = useCallback((focusIds: string[]) => {
+    setState((s) => ({ ...s, focusIds }))
+  }, [])
+
+  const setFocus = useCallback((utts: Utterance[]) => {
+    setState((s) => ({ ...s, focusIds: utts.map((u) => u.id), focusUtts: utts }))
+  }, [])
+
   const requestReply = useCallback(
     async (input: string): Promise<Utterance> => {
       seqRef.current += 1
@@ -267,7 +389,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
       try {
         const d = await post<{ content: string; mood?: string; imply?: string; keywords?: string[] }>(
           '/chat/reply',
-          { scenario: state.scenario, input, seq },
+          {
+            scenario: state.scenario,
+            input,
+            seq,
+            // 把最近几轮带上，后端才能保持角色一致性与上下文连贯
+            history: state.dialog.slice(-8).map((u) => ({
+              speaker: u.speaker,
+              content: u.content,
+              mood: u.mood ?? null,
+            })),
+          },
           TIMEOUT.chat,
         )
         setState((s) => ({ ...s, online: true }))
@@ -294,7 +426,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [state.scenario],
   )
 
-  const requestReport = useCallback(async () => {
+  const requestReport = useCallback(async (): Promise<{ dialog: Utterance[]; report: Report } | null> => {
     setState((s) => ({ ...s, loading: true }))
     try {
       const d = await post<{
@@ -318,28 +450,35 @@ export function AppProvider({ children }: { children: ReactNode }) {
       // 对方 seqRef），与数组下标并不一致。
       const byIndex = new Map((d.utterances ?? []).map((u) => [u.seq - 1, u]))
 
+      // 先算出标注后的对话，再一次性写回 state —— 这样调用方拿到的返回值
+      // 与页面显示的是同一份数据（举一反三要靠它抓「待改进」的句子）。
+      const annotated = state.dialog.map((u, i) => {
+        const f = byIndex.get(i)
+        if (!f) return u
+        return {
+          ...u,
+          feedback: {
+            label: f.label,
+            suggestion: f.suggestion || undefined,
+            dimension: f.dimension || undefined,
+          },
+        }
+      })
+
+      const merged: Report = { ...DEMO_REPORT, ...d }
       setState((s) => ({
         ...s,
         loading: false,
         online: true,
-        report: { ...DEMO_REPORT, ...d },
-        dialog: s.dialog.map((u, i) => {
-          const f = byIndex.get(i)
-          if (!f) return u
-          return {
-            ...u,
-            feedback: {
-              label: f.label,
-              suggestion: f.suggestion || undefined,
-              dimension: f.dimension || undefined,
-            },
-          }
-        }),
+        report: merged,
+        dialog: annotated,
       }))
+      return { dialog: annotated, report: merged }
     } catch (err) {
       // 报告链路失败时保留 demo 兜底，但标记 offline，界面会提示用户
       console.warn('[easeit] report request failed:', err)
       setState((s) => ({ ...s, loading: false, online: false }))
+      return null
     }
   }, [state.scenario, state.dialog])
 
@@ -349,6 +488,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const d = await post<{ meaning: string; keywords: string[] }>('/assist', {
           scenario: state.scenario,
           input,
+          // 把最近一句对方的话带上去，让提示更贴合当下语境
+          utterance: state.dialog.filter((u) => u.speaker === 'peer').slice(-1)[0]?.content ?? '',
         }, TIMEOUT.assist)
         setState((s) => ({ ...s, online: true }))
         return d
@@ -357,8 +498,76 @@ export function AppProvider({ children }: { children: ReactNode }) {
         return null
       }
     },
-    [state.scenario],
+    [state.scenario, state.dialog],
   )
+
+  /** 把本次训练存进历史记录（结束对话 → 报告之后调用） */
+  const saveRecord = useCallback(
+    async (reportOverride?: Report): Promise<RecordItem | null> => {
+      if (state.saved) return null
+      const rep = reportOverride ?? state.report
+      const moods = state.dialog
+        .filter((u) => u.speaker === 'peer' && u.mood)
+        .map((u) => u.mood as string)
+      try {
+        const d = await post<{ record: RecordItem; records: RecordItem[] }>(
+          '/records',
+          {
+            scenario: state.scenario,
+            score: rep.total,
+            summary: rep.summary,
+            advice: rep.advice,
+            moods,
+            dimensions: rep.dimensions.map((x) => ({
+              key: x.key,
+              score: x.score,
+            })),
+            dialog: state.dialog.map((u) => ({
+              speaker: u.speaker,
+              content: u.content,
+              mood: u.mood ?? null,
+            })),
+          },
+          15000,
+        )
+        setState((s) => ({
+          ...s,
+          saved: true,
+          records: d.records?.length ? d.records : s.records,
+        }))
+        // 立刻刷新趋势，让记录页雷达图反映最新一次训练
+        try {
+          const tr = await fetch(`${API_BASE}/trend`, { method: 'GET' })
+          if (tr.ok) {
+            const td = await tr.json().catch(() => null)
+            if (td && typeof td === 'object' && 'series' in td) {
+              setState((s) => ({ ...s, trend: td as Trend }))
+            }
+          }
+        } catch {
+          /* 忽略 */
+        }
+        return d.record ?? null
+      } catch (err) {
+        console.warn('[easeit] save record failed:', err)
+        return null
+      }
+    },
+    [state.scenario, state.dialog, state.report, state.saved],
+  )
+
+  const refreshTrend = useCallback(async () => {
+    try {
+      const res = await fetch(`${API_BASE}/trend`, { method: 'GET' })
+      if (!res.ok) return
+      const d = await res.json().catch(() => ({}))
+      if (d && typeof d === 'object' && 'series' in d) {
+        setState((s) => ({ ...s, trend: d as Trend }))
+      }
+    } catch {
+      /* 忽略 */
+    }
+  }, [])
 
   const value = useMemo<AppApi>(
     () => ({
@@ -372,6 +581,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       requestReply,
       requestReport,
       requestAssist,
+      saveRecord,
+      refreshTrend,
+      setFocusIds,
+      setFocus,
     }),
     [
       state,
@@ -384,6 +597,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       requestReply,
       requestReport,
       requestAssist,
+      saveRecord,
+      refreshTrend,
+      setFocusIds,
+      setFocus,
     ],
   )
 

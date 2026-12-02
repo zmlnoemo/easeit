@@ -266,6 +266,12 @@ export interface RecordItem {
   moods: string[]
   /** 简短主题名，用于首页记录行的 chip（如「处理炫耀」） */
   shortTopic?: string
+  /** 五维明细（后端落库时写入，首页/记录页用来读真实趋势） */
+  dimensions?: Record<string, number>
+  /** 本次对话小结 */
+  summary?: string
+  /** 改进建议 */
+  advice?: string
 }
 
 /** Figma 首页记录行 chip 用的短日期（4月29日） */

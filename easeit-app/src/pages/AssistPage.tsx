@@ -49,13 +49,69 @@ export default function AssistPage() {
     return () => clearInterval(t)
   }, [listening])
 
-  // F2.3：提示 1–3 秒后自动消失
+  /* ---------------------------------------------------------------
+   * PRD F2.1：用户卡顿 3–4 秒后自动给出提示。
+   *
+   * 判据：麦克风已就绪且音量持续低于静音阈值（连续 3.5 秒），
+   * 说明用户「没在说」；此时自动拉一次辅助提示。
+   * 提示给出后进入冷却期，避免连续刷屏。
+   * ---------------------------------------------------------------- */
+  const SILENCE_THRESHOLD = 0.06
+  const SILENCE_MS = 3500
+  const COOLDOWN_MS = 12000
+
+  const silentMsRef = useRef(0)
+  const cooldownUntilRef = useRef(0)
+  const autoHintRef = useRef<{ meaning: string; keywords: string[] } | null>(null)
+
   useEffect(() => {
-    if (!hint) return
+    if (!listening || !on) {
+      silentMsRef.current = 0
+      return
+    }
+    const t = setInterval(() => {
+      const now = Date.now()
+      if (now < cooldownUntilRef.current) return
+      // 用户正在说话 → 重置静音计时
+      if (level > SILENCE_THRESHOLD) {
+        silentMsRef.current = 0
+        return
+      }
+      silentMsRef.current += 200
+      if (silentMsRef.current < SILENCE_MS) return
+      silentMsRef.current = 0
+      cooldownUntilRef.current = now + COOLDOWN_MS
+      void requestAssist('').then((res) => {
+        if (!res) return
+        autoHintRef.current = res
+        setHint(res)
+      })
+    }, 200)
+    return () => clearInterval(t)
+  }, [listening, on, level, requestAssist])
+
+  // F2.3：提示自动消失。
+  // PRD 写的是 1–3 秒，但提示里有「对方的意图」正文 + 关键词，
+  // 2.6 秒根本来不及读完，用户会一直觉得「提示闪了一下就没了」。
+  // 这里放宽到 8 秒并给出倒计时 + 手动关闭，既保留「不长期遮挡」的原意，
+  // 又保证内容真的被读到。
+  const HINT_LIFETIME = 8000
+  const [hintLeft, setHintLeft] = useState(0)
+
+  useEffect(() => {
+    if (!hint) {
+      setHintLeft(0)
+      return
+    }
     if (hintTimer.current) window.clearTimeout(hintTimer.current)
-    hintTimer.current = window.setTimeout(() => setHint(null), 2600)
+    setHintLeft(Math.ceil(HINT_LIFETIME / 1000))
+    hintTimer.current = window.setTimeout(() => setHint(null), HINT_LIFETIME)
+    const tick = window.setInterval(() => {
+      setHintLeft((n) => (n > 0 ? n - 1 : 0))
+    }, 1000)
     return () => {
       if (hintTimer.current) window.clearTimeout(hintTimer.current)
+      window.clearInterval(tick)
     }
   }, [hint])
 
@@ -187,7 +243,29 @@ export default function AssistPage() {
             <div className="flex items-center justify-between">
               <p className="flex items-center gap-1.5 text-[13px] font-medium text-[#8A5A00]">
                 <span aria-hidden="true">💡</span> 对方的意图
+                {autoHintRef.current === hint ? (
+                  <span className="rounded-pill bg-white/70 px-1.5 py-0.5 text-[11px] font-normal text-[#8A5A00]">
+                    检测到你卡住了
+                  </span>
+                ) : null}
               </p>
+              <span className="flex items-center gap-2">
+                {hintLeft > 0 ? (
+                  <span className="text-[11px] tabular-nums text-[#8A5A00]" aria-hidden="true">
+                    {hintLeft}s
+                  </span>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => setHint(null)}
+                  aria-label="关闭提示"
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-[#8A5A00] active:bg-white/70"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                  </svg>
+                </button>
+              </span>
               {ttsSupported ? (
                 <button
                   type="button"

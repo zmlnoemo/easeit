@@ -80,7 +80,7 @@ export function RadarChart({
 
   return (
     <div
-      className={`relative overflow-hidden ${className}`}
+      className={`relative ${className}`}
       style={{ width: size, height: size }}
       role="img"
       aria-label={SSIS_DIMS.map(
