@@ -1,6 +1,14 @@
 :80 {
 	encode zstd gzip
 	root * /opt/easeit/web
+
+	# ACME HTTP-01 challenge path (Let's Encrypt IP-address cert issuance).
+	# Challenge files are written by certbot into /opt/easeit/acme/.well-known/acme-challenge/
+	handle /.well-known/acme-challenge/* {
+		root * /opt/easeit/acme
+		file_server
+	}
+
 	handle /api/* {
 		reverse_proxy 127.0.0.1:8000
 	}
@@ -19,6 +27,12 @@
 # 实测：
 #   - SNI=121.4.18.225  -> 握手成功（3/3）
 #   - 无 SNI / sslip.io -> 被链路重置（该域名被按 SNI 过滤）
+#
+# 证书说明（2026-12-02 起改为 Let's Encrypt 签发的 IP 地址证书）：
+#   - 由 Let's Encrypt 签发，identifier type = ip，SAN 含 IP:121.4.18.225
+#   - profile = shortlived，有效期约 6 天（160 小时），浏览器完全信任、无告警
+#   - 到期前由 systemd timer + certbot renew 自动续期并 reload Caddy
+#   - 续期失败时自动回退到本地的应急自签证书（easeit-selfsigned-*.pem）
 :443 {
 	tls /etc/caddy/certs/easeit.pem /etc/caddy/certs/easeit-key.pem
 	encode zstd gzip
