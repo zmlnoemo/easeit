@@ -1,0 +1,218 @@
+{
+  "fileKey": "9z8fa1Ht7mp0IsjbuB2z5I",
+  "fileName": "ASD低高保真",
+  "mcp_status": "RATE LIMIT EXHAUSTED (Starter plan, team 1252255718816443852, 20 calls/month)",
+  "mcp_calls_succeeded": [
+    "get_screenshot x6 (home, home_v2, home_v3, records, records_v2, train)"
+  ],
+  "mcp_calls_failed": [
+    "get_screenshot x7 (assist, report_v2, report, report_v2b, review_sug2, review_sug1, records_v3)",
+    "get_design_context x0 succeeded (all blocked)",
+    "get_variable_defs (blocked)"
+  ],
+  "screens": [
+    {
+      "slug": "home",
+      "nodeId": "4046:11867",
+      "label": "首页及主界面",
+      "screenshot": "home_4046-11867.png",
+      "dims": "393x852",
+      "oversize": false,
+      "ctx_file": null,
+      "ctx_present": false,
+      "notes": "MCP get_screenshot OK (fresh, 393x852)"
+    },
+    {
+      "slug": "home_v2",
+      "nodeId": "4046:11993",
+      "label": "首页及主界面-变体",
+      "screenshot": "home_v2_4046-11993.png",
+      "dims": "393x852",
+      "oversize": false,
+      "ctx_file": null,
+      "ctx_present": false,
+      "notes": "MCP get_screenshot OK (fresh, 393x852)"
+    },
+    {
+      "slug": "home_v3",
+      "nodeId": "4046:12121",
+      "label": "主页面2",
+      "screenshot": "home_v3_4046-12121.png",
+      "dims": "393x852",
+      "oversize": false,
+      "ctx_file": null,
+      "ctx_present": false,
+      "notes": "MCP get_screenshot OK (fresh, 393x852)"
+    },
+    {
+      "slug": "records",
+      "nodeId": "4046:12394",
+      "label": "记录页面",
+      "screenshot": "records_4046-12394.png",
+      "dims": "393x852",
+      "oversize": false,
+      "ctx_file": null,
+      "ctx_present": false,
+      "notes": "MCP get_screenshot OK (fresh, 393x852)"
+    },
+    {
+      "slug": "records_v2",
+      "nodeId": "4046:12835",
+      "label": "记录页面-变体",
+      "screenshot": "records_v2_4046-12835.png",
+      "dims": "393x852",
+      "oversize": false,
+      "ctx_file": null,
+      "ctx_present": false,
+      "notes": "MCP get_screenshot OK (fresh, 393x852)"
+    },
+    {
+      "slug": "train",
+      "nodeId": "4021:6836",
+      "label": "社交训练功能页面",
+      "screenshot": "train_4021-6836.png",
+      "dims": "393x852",
+      "oversize": false,
+      "ctx_file": null,
+      "ctx_present": false,
+      "notes": "MCP get_screenshot OK (fresh, 393x852)"
+    },
+    {
+      "slug": "assist",
+      "nodeId": "4048:14392",
+      "label": "实战辅助界面",
+      "screenshot": "assist_4048-14392_cached.png",
+      "dims": "393x852",
+      "oversize": false,
+      "ctx_file": null,
+      "ctx_present": false,
+      "notes": "MCP QUOTA EXHAUSTED; screenshot from Nov cache (4049:24015 '实战辅助')"
+    },
+    {
+      "slug": "report_v2",
+      "nodeId": "4049:15115",
+      "label": "评估报告页面-2",
+      "screenshot": null,
+      "dims": null,
+      "oversize": false,
+      "ctx_file": null,
+      "ctx_present": false,
+      "notes": "MCP QUOTA EXHAUSTED; no screenshot recovered (评估报告2 variant)"
+    },
+    {
+      "slug": "report",
+      "nodeId": "4049:15800",
+      "label": "评估报告页面",
+      "screenshot": "report_4049-15800_cached.png",
+      "dims": "393x852",
+      "oversize": false,
+      "ctx_file": null,
+      "ctx_present": false,
+      "notes": "MCP QUOTA EXHAUSTED; screenshot from Nov cache (4049:24316 '评估报告1')"
+    },
+    {
+      "slug": "report_v2b",
+      "nodeId": "4049:16054",
+      "label": "评估报告页面-2b",
+      "screenshot": null,
+      "dims": null,
+      "oversize": false,
+      "ctx_file": null,
+      "ctx_present": false,
+      "notes": "MCP QUOTA EXHAUSTED; no screenshot recovered (评估报告2 variant)"
+    },
+    {
+      "slug": "review_sug2",
+      "nodeId": "4049:16346",
+      "label": "对话复盘-建议2",
+      "screenshot": "review_sug2_4049-16346_cached.png",
+      "dims": "393x852",
+      "oversize": false,
+      "ctx_file": null,
+      "ctx_present": false,
+      "notes": "MCP QUOTA EXHAUSTED; screenshot from Nov cache (4049:26308)"
+    },
+    {
+      "slug": "review_sug1",
+      "nodeId": "4049:16488",
+      "label": "对话复盘-建议1",
+      "screenshot": "review_sug1_4049-16488_cached.png",
+      "dims": "393x852",
+      "oversize": false,
+      "ctx_file": null,
+      "ctx_present": false,
+      "notes": "MCP QUOTA EXHAUSTED; screenshot from Nov cache (4049:26452)"
+    },
+    {
+      "slug": "records_v3",
+      "nodeId": "4049:16654",
+      "label": "记录页面-v3",
+      "screenshot": "records_v3_4049-16654_cached.png",
+      "dims": "393x852",
+      "oversize": false,
+      "ctx_file": null,
+      "ctx_present": false,
+      "notes": "MCP QUOTA EXHAUSTED; screenshot from Nov cache (4049:24586 '记录1')"
+    }
+  ],
+  "ctx_files": [
+    {
+      "file": "ctx_cached_assist.txt",
+      "bytes": 26060,
+      "lines": 283
+    },
+    {
+      "file": "ctx_cached_home.txt",
+      "bytes": 27384,
+      "lines": 339
+    },
+    {
+      "file": "ctx_cached_home_define_social.txt",
+      "bytes": 31305,
+      "lines": 344
+    },
+    {
+      "file": "ctx_cached_home_define_social2.txt",
+      "bytes": 16642,
+      "lines": 207
+    },
+    {
+      "file": "ctx_cached_radar.txt",
+      "bytes": 327,
+      "lines": 9
+    },
+    {
+      "file": "ctx_cached_report.txt",
+      "bytes": 44561,
+      "lines": 500
+    },
+    {
+      "file": "ctx_cached_report_detail.txt",
+      "bytes": 23581,
+      "lines": 264
+    },
+    {
+      "file": "ctx_cached_train.txt",
+      "bytes": 41021,
+      "lines": 444
+    }
+  ],
+  "tokens": [
+    "variable_defs.json",
+    "figma_styles.json",
+    "style_values.json",
+    "palette_audit.json"
+  ],
+  "other_refs": [
+    "page01_meta.txt (full page01 node tree XML, 393x852 frames w/ ids)",
+    "linked_1_4017-11241.png (page01 canvas export)",
+    "linked_2_4017-13169.png (page02 canvas export)",
+    "records2_cached.png",
+    "train2_4021-6937_cached.png",
+    "render_report_official.png",
+    "render_report_detail_official.png",
+    "offline_practice.png",
+    "offline_review.png",
+    "offline_report.png"
+  ]
+}

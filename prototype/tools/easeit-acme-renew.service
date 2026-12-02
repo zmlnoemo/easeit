@@ -1,0 +1,11 @@
+[Unit]
+Description=Renew the Let's Encrypt IP-address certificate for Easeit
+Documentation=https://letsencrypt.org/docs/profiles/
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/easeit/venv/bin/certbot renew --cert-name 121.4.18.225 --non-interactive --no-random-sleep-on-renew
+# Certbot exits 0 when there is nothing to renew; non-zero means a real failure.
+SuccessExitStatus=0

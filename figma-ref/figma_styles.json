@@ -1,0 +1,212 @@
+{
+ "822:635": {
+  "key": "10e72d0e618ff9188ffa438c5ec8f89e54398e86",
+  "name": "基础蓝",
+  "styleType": "FILL",
+  "description": "",
+  "remote": false
+ },
+ "958:1258": {
+  "key": "3dab5bf62d707c76044f219275ab0eac6c3dc609",
+  "name": "深灰字",
+  "styleType": "FILL",
+  "description": "",
+  "remote": false
+ },
+ "905:1220": {
+  "key": "a5642a3b39e4a924cae81048884e7436cd21d233",
+  "name": "浅蓝",
+  "styleType": "FILL",
+  "description": "",
+  "remote": false
+ },
+ "1051:1437": {
+  "key": "71447b8a8314a8d5732415319bd70004b2a65efa",
+  "name": "黑色阴影1",
+  "styleType": "EFFECT",
+  "description": "",
+  "remote": false
+ },
+ "958:1255": {
+  "key": "9d782d4317207fffc239fb08552638c85293cc1e",
+  "name": "浅黄",
+  "styleType": "FILL",
+  "description": "",
+  "remote": false
+ },
+ "958:1254": {
+  "key": "363c963709a0d83d12bc8da031748e22728ec130",
+  "name": "基础黄",
+  "styleType": "FILL",
+  "description": "",
+  "remote": false
+ },
+ "958:1253": {
+  "key": "4580e919b9fe19a469e9412f221385e826e8c2c0",
+  "name": "深蓝",
+  "styleType": "FILL",
+  "description": "",
+  "remote": false
+ },
+ "958:1259": {
+  "key": "2a65f577a8f9009c04068cf1d99ac9c1fa3c8721",
+  "name": "浅灰字",
+  "styleType": "FILL",
+  "description": "",
+  "remote": false
+ },
+ "1041:1687": {
+  "key": "d8c38527f34f09b72662fde67649905d36c55ce4",
+  "name": "蓝色阴影",
+  "styleType": "EFFECT",
+  "description": "",
+  "remote": false
+ },
+ "964:1482": {
+  "key": "e583127b0c4bac747a0c5a91d909419f96c2b6e3",
+  "name": "深黄",
+  "styleType": "FILL",
+  "description": "",
+  "remote": false
+ },
+ "958:1257": {
+  "key": "56e5e92134d9469d8119caacea0a1277d3275e59",
+  "name": "渐变黄",
+  "styleType": "FILL",
+  "description": "",
+  "remote": false
+ },
+ "1047:2370": {
+  "key": "1d301bc6888c154086656ff16ac018d9ca2425c0",
+  "name": "边框渐变蓝",
+  "styleType": "FILL",
+  "description": "",
+  "remote": false
+ },
+ "1644:3174": {
+  "key": "4912b85b9e4ae56105804cc30a35ac632e3a04a8",
+  "name": "渐变蓝2",
+  "styleType": "FILL",
+  "description": "",
+  "remote": false
+ },
+ "1672:3916": {
+  "key": "4d467c36e25d4a0c410169b2d4b947f37ca45fbf",
+  "name": "黑色阴影淡",
+  "styleType": "EFFECT",
+  "description": "",
+  "remote": false
+ },
+ "1649:3265": {
+  "key": "163919c5e48aae1dd5bdc7d8a8899241fbe34fc1",
+  "name": "按钮1",
+  "styleType": "EFFECT",
+  "description": "",
+  "remote": false
+ },
+ "1317:2040": {
+  "key": "a5642a3b39e4a924cae81048884e7436cd21d233",
+  "name": "浅蓝",
+  "styleType": "FILL",
+  "description": "",
+  "remote": true
+ },
+ "1271:1473": {
+  "key": "174fe3e6ec0e0b78c97c2a2e99e0d5e5ff994a34",
+  "name": "2",
+  "styleType": "FILL",
+  "description": "",
+  "remote": false
+ },
+ "1273:1666": {
+  "key": "dc89d72c2c0f212ba9f8f08c34c59131295a322e",
+  "name": "3",
+  "styleType": "FILL",
+  "description": "",
+  "remote": false
+ },
+ "1271:1472": {
+  "key": "e11d245f59c5ffbffd2cb6c03f10f0d3638720f9",
+  "name": "1",
+  "styleType": "FILL",
+  "description": "",
+  "remote": false
+ },
+ "1058:1306": {
+  "key": "4b8df8e9a6cd1a27c8db7efe8ecac563d982f7e7",
+  "name": "Linear (2 paints)",
+  "styleType": "FILL",
+  "description": "",
+  "remote": false
+ },
+ "1710:10615": {
+  "key": "56665b4f89b54c5293268677c556326c159869c0",
+  "name": "浅黄渐变",
+  "styleType": "FILL",
+  "description": "",
+  "remote": false
+ },
+ "1709:9741": {
+  "key": "af61cb65af46c0f4146afa1ad34760438627ef52",
+  "name": "黄色阴影",
+  "styleType": "EFFECT",
+  "description": "",
+  "remote": false
+ },
+ "1987:7457": {
+  "key": "d494831ce5c85edd9496e7d2edd4e489b63b32cb",
+  "name": "蓝色按钮渐变",
+  "styleType": "FILL",
+  "description": "",
+  "remote": false
+ },
+ "1904:4882": {
+  "key": "ad4c941696be47b175b826fd53db26e37e13043c",
+  "name": "选中蓝色阴影",
+  "styleType": "EFFECT",
+  "description": "",
+  "remote": false
+ },
+ "1823:4937": {
+  "key": "efed14978c6973ee2324bb2d20818c3a9b87e37f",
+  "name": "橙黄渐变",
+  "styleType": "FILL",
+  "description": "",
+  "remote": false
+ },
+ "1797:4554": {
+  "key": "3ef7970a3d0afa31340d8ff264ffee1d69f6124f",
+  "name": "Linear",
+  "styleType": "FILL",
+  "description": "",
+  "remote": true
+ },
+ "1672:4323": {
+  "key": "f64c7d9babe30ac887766ed1b7954fe555b15d7d",
+  "name": "Drop Shadow",
+  "styleType": "EFFECT",
+  "description": "按钮蓝色阴影",
+  "remote": false
+ },
+ "1672:4324": {
+  "key": "09bf3301aa0987b8f805ac692146331d08c74752",
+  "name": "按钮渐变蓝",
+  "styleType": "FILL",
+  "description": "",
+  "remote": false
+ },
+ "1680:7938": {
+  "key": "9834379762f3d06435e9f318f1403b6fc9f0e272",
+  "name": "蓝黄渐变",
+  "styleType": "FILL",
+  "description": "",
+  "remote": false
+ },
+ "1680:8983": {
+  "key": "e3968ebe11d67deddff9cf45291541977dbb33bc",
+  "name": "蓝黄渐变2",
+  "styleType": "FILL",
+  "description": "",
+  "remote": false
+ }
+}

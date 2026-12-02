@@ -1,0 +1,952 @@
+
+===== PAGE 1 =====
+Hilbert Curve-Based Attention Enabling Topology-Preserving Image Tensor
+Representation for Semantic Segmentation Network
+Linkang Xu1 Gang Li1,2,3,4* Y ue Song1,2,3 Xiangxin Ji1
+1Shanghai Research Institute for Intelligent Autonomous Systems, Tongji University
+2College of Electronics and Information Engineering, Tongji University
+3National Key Laboratory of Autonomous Intelligent Unmanned Systems
+4Shanghai Institute of Intelligent Science and Technology
+2410299@tongji.edu.cn lig@tongji.edu.cn
+Abstract
+Drone-based building defect segmentation remains chal-
+lenging due to complex surface textures and illumina-
+tion variations. We propose TPSegformer , a topology-
+preserving segmentation framework that mitigates mis-
+segmentation in such scenarios. Its decoder incorpo-
+rates a Hilbert curve–based topology-preserving mecha-
+nism to maintain spatial continuity and boundary preci-
+sion during category layer computation. A lightweight
+multi-scale fusion module enhances semantic representa-
+tion, while global context modeling strengthens holistic per-
+ception. Experiments on the building defect dataset show
+that TPSegformer outperforms existing segmentation meth-
+ods, achieving 80.77% mIoU and 90.22% Acc. On the
+Dacl10k dataset, it maintains strong generalization, reach-
+ing 44.27% mIoU and 60.32% Acc across diverse mate-
+rials and defect types. The code is available at https:
+//github.com/mumu-k/TPSegformer.
+1. Introduction
+Despite progress in semantic segmentation for autonomous
+driving, medical imaging, and Unmanned Aerial V ehicle
+(UA V) applications, adapting these methods to building
+defect inspection remains challenging. Building surfaces
+captured by UA Vs often contain heterogeneous materials,
+complex structures, and drastic illumination or viewpoint
+changes, leading to mis-segmentation of intertwined defects
+such as cracks, spalling, and moss growth [ 16, 22]. For in-
+stance, stone textures can mimic cracks under certain light-
+ing, causing false detections. Konior et al. [ 13] revealed
+strong material–defect correlations, yet most models over-
+look these relationships, limiting robustness and generaliza-
+*Corresponding author.
+Curve Mapping
+Hilbert Curve
+(Topology-
+preserving)
+Row-first 
+Traversal
+Z-order
+Curve
+Inter-Layer 
+Correlation
+Reduced Mis-
+Segmentation Via 
+Topology-
+Preserving 
+Correlation
+Figure 1. Comparison of Spatial Traversal Strategies. Three
+mapping methods—Hilbert Curve, Row-ﬁrst, and Z-order—are
+compared. The Hilbert Curve best preserves image topology, re-
+ducing mis-segmentation.
+tion in real-world UA V inspection scenarios.
+To mitigate mis-segmentation, recent studies have en-
+hanced semantic segmentation through architectural op-
+timization. Some improve decoders via multi-stage up-
+sampling and encoder–decoder fusion for reﬁned predic-
+tions [ 1, 15, 20], but their complexity and high compu-
+tation limit UA V deployment. Others strengthen context
+modeling using advanced backbones [ 26] or feature reﬁne-
+ment modules [ 35]. More recently, self-attention mech-
+anisms have achieved strong contextual modeling perfor-
+mance [2, 12, 37], yet most rely on row-major traversal for
+feature unfolding, disrupting spatial continuity and weaken-
+ing structural perception.
+To address these challenges, we propose TPSegformer,
+a lightweight yet precise segmentation network for UA V -
+based building defect analysis. It integrates a Swin
+Transformer-Tiny backbone [17] with a custom lightweight
+decoder (TPDecoder) to balance accuracy and efﬁciency.
+TPDecoder fuses multi-scale features to enhance seman-
+tic consistency and employs a self-attention mechanism to
+This CVPR paper is the Open Access version, provided by the Computer Vision Foundation.
+ Except for this watermark, it is identical to the accepted version;
+the final published version of the proceedings is available on IEEE Xplore.
+13113
+
+===== PAGE 2 =====
+model inter-category dependencies, reducing class confu-
+sion. To preserve spatial structure, a Hilbert curve–based in-
+dexing strategy is introduced for dimensionality reduction,
+maintaining topological continuity during feature transfor-
+mation, as illustrated in Fig. 1. Compared with traditional
+traversal methods such as the Z-order curve, this approach
+yields superior spatial coherence and robustness in complex
+defect segmentation scenarios.
+Finally, given the current scarcity of datasets in the ﬁeld
+of structural defect segmentation for buildings, this study
+reconstructs a segmentation dataset based on the BD3 archi-
+tectural defect classiﬁcation dataset[ 14]. The new dataset
+covers three typical defect types (cracks, peeling, and moss)
+as well as two major material categories (lime and stone).
+Using this dataset, we conducted systematic evaluations of
+TPSegformer, demonstrating its robustness, accuracy, and
+generalization capability in real-world architectural envi-
+ronments.
+Our main contributions are as follows:
+• Topology-Preserving Lightweight Decoder (TPDe-
+coder): A novel decoder combining semantic enhance-
+ment and high–low feature fusion, integrated with a
+Hilbert curve–based traversal strategy that preserves spa-
+tial topology and strengthens inter-class relationships via
+attention modeling. Coupled with the Swin Transformer
+backbone, it enables high-accuracy, low-latency segmen-
+tation suitable for UA V -based building defect detection.
+• Comprehensive validation of Hilbert curve advan-
+tages: Both theoretical and experimental analyses
+demonstrate that the Hilbert curve better maintains spa-
+tial continuity and enhances feature correlation compared
+to conventional row-major traversal, improving segmen-
+tation robustness and generalization.
+• Development of a high-quality building defect seg-
+mentation dataset: Based on the BD3 dataset, a new
+segmentation set is constructed with labeled defect cat-
+egories (cracks, spalling, moss) and material classes, pro-
+viding a reliable benchmark for building defect analysis.
+2. Related Work
+2.1. Segmentation Decoder
+Decoder design plays a key role in reconstructing ﬁne-
+grained segmentation outputs from compressed encoder
+features, primarily addressing feature reconstruction, detail
+restoration, and multi-scale contextual fusion.
+Feature reconstruction progressively restores high-
+resolution predictions from low-resolution features using
+transposed convolution or interpolation. For instance, Tran-
+sUNet [ 2] integrates Transformer-based context modeling
+with transposed convolutions to enhance spatial resolution.
+Detail restoration relies on skip connections to recover
+spatial information from shallow features. U-Net [ 20] ﬁrst
+adopted this idea, while Zhang et al. [ 33] introduced dual
+skip connections via a Dual-Skip Upsampling Fusion Mod-
+ule (DSUFM) to improve feature propagation.
+Multi-scale contextual fusion integrates local and global
+cues. PSPNet [ 35] employs pyramid pooling, DeepLab [ 3–
+5] uses dilated convolutions [32], and HRNet [26] maintains
+multi-resolution representations through parallel branches.
+Recent Transformer-based methods such as ViT [ 7] and
+SegFormer [28] achieve similar effects via hierarchical to-
+ken embeddings and MLP-based fusion.
+Although effective, these decoders struggle with long-
+range dependency modeling, motivating the integration of
+self-attention mechanisms in recent works.
+2.2. Self-Attention
+Self-attention models global dependencies by computing
+spatial correlations[34]. Originally introduced in the Trans-
+former [25], it has been widely adopted in computer vision
+to address the limitation of CNNs in capturing long-range
+dependencies.
+However, its quadratic complexity with respect to input
+size incurs high computational cost on dense feature maps.
+To alleviate this, Tay et al. [ 23] proposed sparse attention
+to restrict computations to local or semantically relevant re-
+gions, while Lin et al. [ 15] adopted a shifted-window strat-
+egy for efﬁcient cross-region interaction.
+Later studies focused on improving efﬁciency and fea-
+ture discrimination. Zhang et al. [ 38] developed the At-
+tention Awareness Module (AAM) to emphasize informa-
+tive regions, and Yin et al. [ 30] introduced Regional Self-
+Attention (RSA) with a dual-decoder structure for ﬁner se-
+mantic distinction.
+Nevertheless, few approaches preserve spatial topology
+during attention computation, which is crucial for accurate
+defect localization in complex structural environments.
+2.3. Space-Filling Curves
+Space-ﬁlling curves establish a mapping between one-
+dimensional sequences and multi-dimensional spaces. In
+1890, Peano introduced the ﬁrst such curve, followed by
+Hilbert, who proposed the more practical Hilbert curve [11].
+Later, the Z-order curve [ 18] achieved spatial traversal by
+interleaving binary coordinates, becoming a widely adopted
+indexing strategy for high-dimensional data mapping.
+Owing to their spatial continuity and topology-
+preserving properties, space-ﬁlling curves have been ex-
+tensively applied in image processing. Tsinganos et al.
+[24] transformed sEMG signals into images via the Hilbert
+curve for CNN-based gesture recognition, while other stud-
+ies [6, 21] employed similar mappings in image scrambling
+and encryption to enhance structural integrity and security.
+In semantic segmentation, Zheng et al. [ 36] ﬁrst incor-
+porated the Hilbert curve into the self-attention mechanism,
+13114
+
+===== PAGE 3 =====
+Linear Embedding
+Swin Transformer
+Block
+PatchPartition
+Patch Merging
+Swin Transformer
+Block
+Patch Merging
+Swin Transformer
+Block
+Patch Merging
+Swin Transformer
+Block
+(a)Backbone
+stage1 stage2 stage3 stage4
+(b)Feature Enhance
+···
+···
+semantic 
+extraction
+spatial 
+extraction
+UP
+cat
+Category Layers
+(c)Decoder
+dimensionality 
+reduction
+correlation 
+calculation
+Fissures
+Peel 
+Off
+Mosses
+Categories
+Lime
+Stone
+InputData
+OutputData
+Aux_head
+𝑥1∈ℝ𝐵×C×128×128 𝑥2∈ℝ𝐵×C×64×64 𝑥3∈ℝ𝐵×C×32×32 𝑥4∈ℝ𝐵×C×16×16
+𝑥out
+𝑥3
+𝑥4
+UPPixel-by-pixel 
+multiplication Upsampling
+Figure 2. Overview of the proposed segmentation network architecture.(a) Swin-Tiny is employed as the backbone of the segmentation
+network for multi-scale feature extraction. (b) Feature enhancement: in the early stage of decoding, a dual-branch structure is used to
+separately enhance the semantic and spatial dimensions of the feature maps. (c) TP Decoder: multi-resolution feature maps are fused and
+then used to compute the correlations among category-speciﬁc layers.
+replacing traditional row-major traversal to improve topol-
+ogy modeling. However, their work lacked a systematic
+comparison of different curve types and a theoretical anal-
+ysis of their effects on attention, leaving room for further
+exploration.
+In summary, existing work treats decoder design, at-
+tention modeling, and spatial encoding separately, leav-
+ing the joint issues of multi-scale fusion, inter-class cor-
+relation, and topology preservation unresolved. TPSeg-
+former addresses these gaps through semantic enhance-
+ment, topology-aware attention, and curve-based indexing
+for robust building defect segmentation.
+3. Topology-Preserving Segmentation Network
+3.1. Network Framework
+The complete architecture of the segmentation network is
+illustrated in Fig. 2.
+The proposed segmentation network is designed with
+three key principles—accuracy, lightweight architecture,
+and computational efﬁciency—to enable effective semantic
+segmentation of UA V -acquired imagery.
+For feature extraction, the Swin Transformer-Tiny vari-
+ant is adopted as the backbone to balance representational
+accuracy and efﬁciency. As a hierarchical vision trans-
+former, Swin partitions feature maps into non-overlapping
+and shifted windows, effectively reducing computational
+complexity while enhancing multi-scale representation.
+Compared with conventional CNN-based backbones, it
+demonstrates stronger capability in modeling long-range
+dependencies and capturing global contextual information,
+thereby improving segmentation accuracy.
+The backbone outputs four feature maps through suc-
+cessive downsampling: X1 → RB→C→128→128, X2 →
+RB→C→64→64, X3 → RB→C→32→32, X4 → RB→C→16→16,
+where B and C denote batch size and channel number, re-
+spectively.
+To enhance decoding performance, a dual-branch feature
+enhancement module separately extracts semantic and spa-
+tial information, fusing them via pixel-wise multiplication
+to strengthen meaningful representations. In the decoder,
+a multi-resolution fusion strategy integrates enhanced fea-
+tures from X3 and X4, recovering ﬁne-grained edges and
+generating class-speciﬁc layers. Correlations among these
+layers are then computed to model inter-class relation-
+ships. Finally, a topology-preserving dimensionality reduc-
+tion based on space-ﬁlling curves maintains structural con-
+sistency during correlation computation, reinforcing spatial
+13115
+
+===== PAGE 4 =====
+continuity and improving attention modeling quality.
+3.2. Topology-Preserving Decoder
+TPDecoder consists of two main stages: the feature en-
+hancement stage and the decoding and prediction stage.
+Input
+3×3
+ReLU
+BN
+GAP
+Sigmoid
+Output
+Figure 3. Dual-Branch Feature Enhancement. The dual-branch
+design jointly captures global semantic and local spatial cues, en-
+hancing the expressiveness of intermediate features.
+Feature Enhancement. After feature extraction by the
+backbone, ﬁne-grained details may be lost, degrading seg-
+mentation accuracy. To mitigate this, we introduce a feature
+enhancement module based on ECANet [ 27], augmented
+with an additional spatial branch. The module jointly fuses
+channel attention and spatial context, enabling the network
+to focus on key regions, as illustrated in Fig. 3.
+The channel attention branch follows ECANet’s design.
+Global average pooling (GAP) ﬁrst generates a channel-
+wise descriptor, which is passed through a 1D convolution
+and Sigmoid activation to obtain channel weights:
+zc = 1H ↑ W
+H∑
+i=1
+W∑
+j=1
+Xc(i, j),c =1 , 2,...,C , (1)
+w = ω (Conv1D(z)) , (2)
+where X denotes the input feature map and ω is the Sigmoid
+function.
+The spatial branch applies a 3 ↑ 3 convolution, followed
+by ReLU and batch normalization, to extract local texture
+and edge features often missed by channel attention:
+Fs = BN(ReLU(Conv3 ↑ 3(X))) , (3)
+the ﬁnal output is obtained via element-wise multiplication:
+Xout = Fs ↓ w, (4)
+where ↓ denotes channel-wise multiplication.
+This fusion retains global semantic cues while reinforc-
+ing local structure representation, enhancing feature expres-
+siveness and discriminability.
+Decoding and Prediction. The proposed decoding
+framework comprises two modules: the High-Low Fea-
+ture Fusion Module (HLFF) and the Lightweight Correla-
+tion Computation Module (LCCM), as shown in Fig. 4. To-
+gether, they fuse multi-resolution features and enhance se-
+mantic consistency for precise segmentation.
+Low_Res
+C2
+Hight_Res
+C1
+Up
+x2
+Cat
+C1+C2
+Depthwise
+KS=3；stride=1；padding=1；group=C1+C2
+Pointwise
+KS=1；stride=1；padding=0；out_channel=C1
+HLFF
+Category layer generation
+KS=3；stride=1；padding=1；out_channel=num_class
+Feature map dimensionality reduction
+HilbertCurve，Row-FirstorZ-Order
+Q
+ K
+ V
+Matmul
+Softmax
+Matmul
+Expand
+Sigmoid
+LCCM
+out
+Figure 4. Topology-Preserving Decoder . The dual-module de-
+sign fuses multi-scale features and models topology-aware corre-
+lations for precise and robust segmentation.
+The HLFF module takes a high-resolution feature map
+Xh → RB→C1 →H1 →W1 and a low-resolution feature map
+Xl → RB→C2 →H2 →W2 from the backbone. The low-
+resolution feature is upsampled to the same size as Xh and
+concatenated along the channel dimension, forming Xcat →
+RB→(C1 +C2 )→H1 →W1 . To remain lightweight, fusion is im-
+plemented using depthwise separable convolution—a 3 ↑ 3
+depthwise convolution for spatial extraction followed by a
+1 ↑ 1 pointwise convolution for channel compression. The
+fused features are then used to generate class-speciﬁc fea-
+ture layers through a 3 ↑ 3 convolution.
+The LCCM introduces correlation modeling among
+these class-speciﬁc layers. The HLFF output is processed
+by three parallel convolutional branches to obtain query
+(Q), key ( K), and value ( V ) maps, followed by dimen-
+sionality reduction. Three mapping strategies are explored:
+Hilbert curve traversal, row-ﬁrst traversal, and Z-order
+traversal :
+H(x, y)=
+n↑1∑
+k=0
+22kfk(bit(x, k), bit(y, k)), (5)
+R(x, y)= x ↑ W + y, (6)
+Z(x, y)=
+n↑1∑
+k=0
+[bit(x, k)22k +b i t (y, k)22k+1], (7)
+all three map 2D coordinates (x, y) → [0, 2n ↔ 1]2 to a 1D
+index h → [0, 22n ↔ 1]. The Hilbert curve [ 11] preserves
+local spatial continuity, reducing topological distortion dur-
+ing ﬂattening, while the other two mappings are used for
+ablation comparison.
+After reduction, Q and K compute inter-category sim-
+ilarity, normalized by Softmax and weighted by V . The
+fused representation is reﬁned by channel expansion and
+Sigmoid activation to produce attention weights, which
+modulate class-speciﬁc layers via element-wise multiplica-
+tion, yielding the ﬁnal enhanced segmentation output.
+13116
+
+===== PAGE 5 =====
+3.3. Auxiliary Supervision Mechanism
+To enhance the discriminative capability of intermediate
+features, an auxiliary supervision mechanism is applied to
+the output feature map X3 from the last stage of the Swin
+Transformer. This auxiliary branch adopts a lightweight
+FCN Head with ﬁve convolutional layers. Its output is up-
+sampled to the original image resolution via bilinear inter-
+polation and optimized using a Joint Auxiliary Loss, which
+encourages semantic consistency and enhances boundary
+learning at the intermediate feature level.
+The Joint Auxiliary Loss combines Dice Loss and an
+Edge-Aware Loss based on Sobel edge detection:
+Laux = εdice ·L Dice + εedge ·L Edge, (8)
+where εdice and εedge are balance factors.
+The Dice Loss mitigates class imbalance by maximizing
+the overlap between prediction and ground truth:
+LDice =1 ↔ 2 ∑ i =1 N pigi∑N
+i=1 p2i + ∑Ni=1 g2i + ϑ , (9)
+where pi and gi denote predicted probability and one-hot
+ground truth, and ϑ = 10↑3 prevents division by zero.
+To improve edge localization, the Edge-Aware Loss uses
+the Sobel operator to extract gradient magnitude maps:
+LEdge = ϖ·↗↘ p ↔↘ g ↗1, (10)
+↘p =
+√
+(p ≃ Kx)2 +( p ≃ Ky )2,
+↘g =
+√
+(g ≃ Kx)2 +( g ≃ Ky )2,
+(11)
+where Kx and Ky are Sobel kernels, and ≃ denotes depth-
+wise convolution.
+This joint supervision explicitly guides the backbone to
+learn ﬁne-grained structural and boundary information, sta-
+bilizing training and improving overall segmentation per-
+formance.
+4. Experiment
+All experiments were conducted on a Linux workstation
+with an NVIDIA GeForce RTX 4090 GPU (24 GB), Python
+3.8, and PyTorch 2.0.0 + CUDA 11.8. Model training
+used the AdamW optimizer with an initial learning rate of
+6 ↑ 10↑5, ϱ =( 0.9, 0.999), and a weight decay of 0.01. A
+parameter-wise conﬁguration was adopted for ﬁne-grained
+optimization. The positional encoding and normalization
+layers were assigned zero weight decay to preserve stability,
+while decoder parameters were given a 10! learning-rate
+multiplier to accelerate convergence. This setup effectively
+stabilizes training and improves overall learning efﬁciency.
+Table 1. Analysis of topological consistency via locality loss.
+Method Order
+23 4 5 6 7
+Row-First 42 406 3630 30814 254142 2064766
+Hilbert Curve 15 63 255 1023 4095 16383
+Z-Order 30 190 1086 5758 28926 139774
+Table 2. Runtime comparison of 2D dimensionality reduction
+methods (seconds).
+Method Size
+8 → 81 6 → 16 32 → 32 64 → 64 128 → 128
+Row-First 0.000000 0.000000 0.000000 0.000998 0.009974
+Hilbert Curve 0.000470 0.000999 0.005985 0.032912 0.130650
+Z-Order 0.000000 0.000997 0.002991 0.010970 0.058365
+4.1. Comparison of Spatial Traversal Strategies
+This experiment compares three dimensionality reduction
+strategies—Row-First, Hilbert Curve, and Z-Order traver-
+sal—in terms of topological preservation and computational
+cost during the ﬂattening of 2D images.
+To evaluate spatial information loss, a locality loss met-
+ric is adopted, which measures the Euclidean distance be-
+tween adjacent elements in the ﬂattened sequence relative
+to their 2D positions:
+Llocal =
+∑
+i =1 N ↑1 ↗ p(i) ↔ p(i + 1) ↗2, (12)
+where p(i) denotes the coordinate of the i-th pixel in the
+original 2D space.
+As shown in Table 1, the Hilbert Curve achieves the low-
+est locality loss, indicating superior preservation of 2D spa-
+tial continuity. The Z-Order method performs moderately,
+while Row-First shows the weakest topological consistency.
+As shown in Table 2, Row-First achieves the fastest run-
+time, while the Hilbert curve has higher computational cost.
+Overall, Hilbert traversal offers the best topological preser-
+vation with moderate overhead, making it suitable for low-
+resolution feature maps where structural integrity is critical
+and the time cost remains acceptable.
+4.2. Comparison with Existing Methods
+The segmentation dataset used in this study is reconstructed
+from the BD3 classiﬁcation dataset, split into training, val-
+idation, and test sets in a 5:1:1 ratio. To evaluate seg-
+mentation performance, TPSegformer is compared against
+six representative networks—CCNet [ 12], SegFormer [28],
+BiSeNetV2 [ 31], DDRNet [ 19], PIDNet [ 29], and DSNet
+[9]. Quantitative results are shown in Table 3.
+As shown in Table 3, TPSegformer consistently outper-
+forms all baselines across categories, achieving the highest
+accuracy in ﬁssures, peel off, mosses, and lime classes. It
+attains 80.77% mIoU and 90.22% ACC, surpassing the best
+13117
+
+===== PAGE 6 =====
+Table 3. Performance comparison of different segmentation net-
+works on BD3. Abbreviations: Fiss. — Fissures, Peel — Peel
+Off, Moss. — Mosses.
+Method Fiss. Peel Moss. Lime Stone mIoU ACC
+CCNet[12] 53.86 81.21 60.03 94.83 70.90 72.17 82.53
+SegFormer[28] 50.60 72.49 57.35 95.99 93.72 74.03 86.43
+BiSeNetV2[31] 45.11 65.43 58.70 94.43 78.00 68.33 77.50
+DDRNet[19] 48.68 44.99 54.95 87.81 78.36 62.96 88.49
+PIDNet[29] 55.90 78.60 55.37 95.07 79.71 72.93 84.27
+DSNet[9] 48.17 64.73 32.81 93.22 78.73 63.53 80.91
+Ours 59.98 91.11 72.58 96.71 83.44 80.77 90.22
+Table 4. Comparison of Flattening Curves within TPSegformer.
+Method mIoU (%) ACC (%)
+Row-First 75.58 86.37
+Z-Order 77.89 88.00
+Hilbert Curve 79.49 89.51
+competitor by a clear margin. This improvement stems from
+the synergy between the High-Low Feature Fusion Module
+and Layer-wise Correlation Computation Module, which
+jointly enhance multi-scale feature integration and spatial
+topology preservation.
+Although SegFormer achieves the best result on the stone
+category (93.72%), its overall performance is less stable.
+BiSeNetV2 and DDRNet perform poorly on complex tex-
+tures (e.g., peel off), while DSNet exhibits weak general-
+ization with only 63.53% mIoU, conﬁrming the robustness
+advantage of TPSegformer in complex multi-class segmen-
+tation scenarios.
+4.3. Ablation Experiments
+In this section, we analyze the effectiveness of the key com-
+ponents of TPSegformer, focusing on: (1) the impact of dif-
+ferent dimensionality reduction curves in TPDecoder; (2)
+the adaptability of TPDecoder with various backbone net-
+works; and (3) the inﬂuence of hyperparameter settings in
+the Joint Auxiliary Loss.
+Comparison of Spatial Flattening Methods within
+TPDecoder .We evaluate the segmentation performance of
+TPDecoder using three ﬂattening strategies—Row-First, Z-
+Order, and Hilbert curve traversal—to analyze the impact
+of spatial topology preservation. The backbone is ﬁxed as
+Swin Transformer-Tiny, and the cross-entropy loss is used.
+As shown in Table 4, the Hilbert curve achieves the
+highest mIoU and ACC, conﬁrming that preserving spatial
+topology during ﬂattening enhances attention modeling and
+segmentation accuracy.
+Effect of Backbone Architecture on TPDecoder Per-
+formance. To assess the adaptability of TPDecoder, we
+integrate it with three representative backbones—HRNet,
+Table 5. Evaluation of TPDecoder Integrated with HRNet,
+ResNet, and Swin Transformer.
+Backbone V ariant mIoU (%) ACC (%)
+HRNet[26] HRNet18 78.29 83.63HRNet48 79.72 85.73
+ResNet[10]
+ResNet18 73.44 84.28
+ResNet34 78.00 87.91
+ResNet50 79.00 88.09
+ResNet101 78.22 86.87
+Swin Transformer [17]
+Swin-T 79.49 89.51
+Swin-B 80.42 88.57
+Swin-L 81.37 90.02
+ResNet, and Swin Transformer—and evaluate their seg-
+mentation performance on the BD3 dataset.
+As shown in Table 5, the Swin Transformer series
+achieves the best overall performance, followed by HRNet,
+while ResNet performs the lowest. Notably, Swin-Tiny at-
+tains results comparable to larger HRNet and ResNet vari-
+ants, demonstrating an excellent balance between efﬁciency
+and accuracy. These results conﬁrm the Swin Transformer
+as an effective and scalable backbone choice for TPSeg-
+former.
+LCCM
+HLFF
+SEM
+Fissure PeelOff Mosses
+Figure 5. Module-Level Focus on Speciﬁc Types of Building
+Defects. Attention maps indicate that TPSegformer increasingly
+concentrates on defect boundaries as decoding progresses from
+SEM to LCCM.
+Experiments on Hyperparameter Settings in Joint
+Auxiliary Supervision. To determine the optimal conﬁg-
+uration of the Joint Auxiliary Loss, we evaluated different
+combinations of εdice and εedge on the BD3 dataset using
+Swin Transformer-Tiny as the backbone. The results are
+shown in Table 6.
+As shown in Table 6, introducing the Joint Auxiliary
+Loss consistently improves segmentation performance. The
+best results are achieved at εdice =0 .5 and εedge =1 .0,
+where TPSegformer reaches 80.77% mIoU and 90.22%
+ACC, conﬁrming the effectiveness of the proposed auxil-
+13118
+
+===== PAGE 7 =====
+OursSegformerPIDNetDSNetCCNet DDRNetBiSeNetV2 GT
+Figure 6. Segmentation Results on the Test Set. The visual comparison highlights the superior accuracy and generalization of TPSeg-
+former, particularly in ﬁne defect localization and edge preservation.
+Table 6. Performance of Joint Auxiliary Loss under Different Hy-
+perparameter Combinations.
+ωdice ωedge Metrics (%)
+0 0.5 1 0 0.5 1 mIoU ACC
+↭↭ 79.49 89.51
+↭↭ 78.23 85.26
+↭↭ 79.83 85.48
+↭↭ 79.82 89.4
+↭↭ 79.06 88.15
+↭↭ 79.22 87.52
+↭↭ 79.84 86.46
+↭↭ 80.77 90.22
+↭↭ 79.56 87.1
+iary supervision.
+4.4. Visualization Experiments
+We conduct three visualization experiments to demonstrate
+the effectiveness and practicality of TPSegformer. First, at-
+tention heatmaps are generated to visualize the focus dis-
+tribution across TPDecoder modules. Second, segmenta-
+tion outputs from multiple networks are visually compared
+to highlight TPSegformer’s advantages. Finally, real-world
+UA V video experiments are performed, where TPSegformer
+accurately segments building defects, validating its robust-
+ness and potential for practical deployment.
+Heatmap Visualization. To illustrate how different
+TPDecoder modules attend to building defects, we visual-
+ize attention heatmaps for three defect types, as shown in
+Fig. 5.
+As shown in Fig. 5, the decoder progressively reﬁnes
+its focus on defect regions. In the SEM stage, attention is
+coarse and some defects remain undetected. In the HLFF
+stage, attention intensiﬁes and more regions are correctly
+identiﬁed. Finally, the LCCM stage exhibits highly concen-
+trated activation around defect boundaries, yielding more
+precise localization and stronger category discrimination.
+Segmentation Visualization Analysis. To further eval-
+uate the visual performance of TPSegformer, we generate
+segmentation results on the test set of the BD3 dataset us-
+ing the trained model weights.
+As shown in Fig 6, most competing networks suffer from
+structural discontinuities and boundary ambiguities due to
+limited spatial topology preservation and inadequate multi-
+scale context integration. BiSeNetV2, DSNet, and Seg-
+Former exhibit severe mis-segmentation, particularly in dis-
+tinguishing lime and stone materials. DDRNet and PID-
+Net, despite enhanced edge supervision, fail to achieve pre-
+cise boundary delineation, while CCNet performs poorly in
+crack localization.
+TPSegformer addresses these limitations via a Hilbert
+curve–based topology-preserving mechanism that main-
+tains spatial adjacency during feature ﬂattening and a
+high–low feature fusion module that enhances multi-scale
+semantic representation. This design enables consistent
+global–local correlation modeling, yielding accurate defect
+localization, smooth edges, and improved robustness on
+complex building surfaces.
+Field Test. To validate real-world applicability, a DJI
+Mavic 3 Pro drone was used to capture video footage of the
+experimental site. The recorded data were processed using
+TPSegformer to perform visual segmentation, as illustrated
+in Fig 7.
+Drone
+Fissures
+(a) On-site Photo (b) Video Image (c) Segmentation Image1
+Non-
+Fissures
+Early -Term
+Misseg-
+mentation 
+Mid-Term End-Term
+Misseg-
+mentation 
+Figure 7. On-site Validation using UA V-Collected Imagery.
+Field experiments show that TPSegformer maintains stable seg-
+mentation performance under real UA V ﬂight conditions, conﬁrm-
+ing its practical deployability.
+13119
+
+===== PAGE 8 =====
+Table 7. Performance Comparison of TPSegformer Against Six Networks on Dacl10k Metrics.
+Method Crack ACrack Wetspot Efﬂorescence Rust Rockpocket Hollowareas Cavity Spalling Grafﬁti Weathering Restformwork ExposedRebars Bearing EJoint Drainage Pequipment JTape WConccor mIoU ACC
+DSNet[9] 0.00 8.64 9.82 20.03 32.51 2.04 37.01 23.48 25.22 53.31 48.57 17.67 3.87 59.74 36.97 25.48 66.15 21.8 7.41 26.30 38.32
+PIDNet[29] 21.72 41.02 15.87 35.74 32.22 13.10 44.07 23.18 32.16 67.26 56.91 29.63 9.36 72.19 35.08 46.30 75.26 27.48 9.51 36.21 50.75
+CCNet[12] 27.27 26.18 23.90 42.54 33.63 9.25 52.70 19.79 36.66 54.65 60.47 17.81 4.08 68.95 34.34 47.57 82.45 24.81 14.55 35.87 47.96
+SegFormer[28] 10.35 30.87 19.96 38.26 27.61 0.04 56.29 27.02 29.08 55.69 55.50 3.38 0.00 72.03 49.80 43.38 77.95 13.70 1.39 31.96 42.28
+BiSeNetV2[31] 8.04 24.10 13.02 27.65 28.57 0.71 39.68 22.17 29.93 42.55 51.26 9.14 0.10 49.77 18.19 21.45 71.90 15.34 13.26 25.62 36.60
+DDRNet[19] 26.83 27.55 22.33 27.65 31.69 9.12 55.68 17.18 36.14 66.01 53.70 16.03 2.21 73.27 41.26 54.16 73.26 25.31 4.60 34.95 49.60
+Ours 38.60 28.85 31.26 52.51 43.58 16.78 62.70 25.18 44.43 64.24 61.88 27.01 6.88 82.48 43.92 64.11 89.5 35.01 22.10 44.27 60.32
+OursSegformerPIDNetDSNetCCNet DDRNetBiSeNetV2 GT
+Figure 8. Visualization of Dacl10k Segmentation Results. The results highlight the superior cross-scene generalization and semantic
+consistency of TPSegformer compared with existing segmentation networks.
+As shown in Fig. 7, TPSegformer accurately detects
+cracks from UA V -captured footage. Although a dark
+painted region near the wall corner initially caused minor
+misclassiﬁcation due to camera instability during focal ad-
+justment, the model quickly recovered and precisely seg-
+mented the actual crack once the view stabilized. These
+results conﬁrm the robustness and adaptability of TPSeg-
+former in real-world UA V -based defect detection scenarios.
+4.5. Generalization Experiment
+To evaluate TPSegformer’s generalization capability, exper-
+iments were conducted on the Dacl10k dataset [ 8], which
+contains 19 categories of structural defects (e.g., cracks,
+spalling) and common materials (e.g., concrete, asphalt,
+masonry) under diverse conditions. Table 7 compares the
+results with six benchmark networks.
+TPSegformer achieves the highest performance in 12 of
+19 categories, reaching 44.27% mIoU and 60.32% ACC,
+surpassing the second-best model by 8.06% and 9.57%, re-
+spectively. These results demonstrate its strong generaliza-
+tion and stability across diverse defect types and material.
+As shown in Fig. 8, TPSegformer shows clear advan-
+tages in segmenting diverse structural defects. In the ﬁrst
+row, it precisely detects ﬁne cracks consistent with the
+ground truth (GT), whereas DSNet, PIDNet, and Seg-
+Former fail to do so. In the second row, despite the JTape
+region being unannotated in GT, TPSegformer correctly
+perceives its structure, indicating strong structural aware-
+ness. In the third row, the concave area (red circle) is unla-
+beled in GT but correctly identiﬁed as Spalling by TPSeg-
+former, reﬂecting superior generalization and semantic un-
+derstanding. In the fourth row, both TPSegformer and Seg-
+Former segment the EJoint region accurately, but TPSeg-
+former yields smoother and cleaner boundaries.
+Overall, TPSegformer excels in ﬁne-grained defect lo-
+calization, boundary precision, and robustness in com-
+plex or unannotated regions, showing strong cross-domain
+adaptability in multi-material environments.
+5. Conclusion
+This paper investigates the relationship between archi-
+tectural defects and construction materials and presents
+TPSegformer, a lightweight semantic segmentation network
+designed to achieve high segmentation accuracy with efﬁ-
+cient computation. TPSegformer employs the Swin Trans-
+former as its backbone for multi-scale feature extraction
+and introduces a lightweight TPDecoder that enhances and
+fuses features to generate class-speciﬁc maps. A Hilbert
+curve–based dimensionality reduction strategy preserves
+spatial topology while improving computational efﬁciency,
+and a self-attention mechanism models inter-class depen-
+dencies to mitigate missegmentation.
+Field experiments validate the accuracy, robustness, and
+adaptability of TPSegformer in complex architectural envi-
+ronments. Future work will focus on further optimizing the
+model and deploying it on UA V platforms to support intel-
+ligent building inspection and defect analysis.
+13120
+
+===== PAGE 9 =====
+6. Acknowledgments
+This work was supported by the National Natural Science
+Foundation of China (Grant Nos. 62422314 and 62273262),
+Shanghai Science and Technology Commission Project
+(Grant Nos. 24ZR1492700 and 2021SHZDZX0100),
+Industry-University-Research Cooperation Fund of the
+Eighth Research Institute of China Aerospace Science and
+Technology Corporation (SAST2023-019), China Univer-
+sity Industry, University and Research Innovation Fund
+(Grant No. 2021ZY A03004), Eastern Talent Program,
+Shanghai Pilot Program for Basic Research, and Funda-
+mental Research Funds for the Central Universities. (Corre-
+sponding author: Gang Li)
+References
+[1] Hu Cao, Y ueyue Wang, Jieneng Chen, Dongsheng Jiang, Xi-
+aopeng Zhang, Qi Tian, and Manning Wang. Swin-unet:
+Unet-like pure transformer for medical image segmentation.
+In ECCV Workshops, 2021. 1
+[2] Jieneng Chen, Y ongyi Lu, Qihang Y u, Xiangde Luo, Ehsan
+Adeli, Y an Wang, Le Lu, Alan Loddon Y uille, and Y uyin
+Zhou. Transunet: Transformers make strong encoders for
+medical image segmentation. ArXiv, abs/2102.04306, 2021.
+1, 2
+[3] Liang-Chieh Chen, George Papandreou, Iasonas Kokkinos,
+Kevin P . Murphy, and Alan Loddon Y uille. Semantic im-
+age segmentation with deep convolutional nets and fully con-
+nected crfs. CoRR, abs/1412.7062, 2014. 2
+[4] Liang-Chieh Chen, George Papandreou, Iasonas Kokkinos,
+Kevin P . Murphy, and Alan Loddon Y uille. Deeplab: Seman-
+tic image segmentation with deep convolutional nets, atrous
+convolution, and fully connected crfs. IEEE Transactions
+on Pattern Analysis and Machine Intelligence , 40:834–848,
+2016.
+[5] Liang-Chieh Chen, George Papandreou, Florian Schroff, and
+Hartwig Adam. Rethinking atrous convolution for semantic
+image segmentation. ArXiv, abs/1706.05587, 2017. 2
+[6] Mehmet Demirtas ¸. Afast multiple image encryption algo-
+rithm based on hilbert curve and chaotic map. In 2022 Inno-
+vations in Intelligent Systems and Applications Conference
+(ASYU), pages 1–5, 2022. 2
+[7] Alexey Dosovitskiy, Lucas Beyer, Alexander Kolesnikov,
+Dirk Weissenborn, Xiaohua Zhai, Thomas Unterthiner,
+Mostafa Dehghani, Matthias Minderer, Georg Heigold, Syl-
+vain Gelly, Jakob Uszkoreit, and Neil Houlsby. An image is
+worth 16x16 words: Transformers for image recognition at
+scale. ArXiv, abs/2010.11929, 2020. 2
+[8] Johannes Flotzinger, Philipp J R ¨osch, Christian Benz,
+Muneer Ahmad, Murat Cankaya, Helmut Mayer, V olker
+Rodehorst, Norbert Oswald, and Thomas Braml. dacl-
+challenge: Semantic segmentation during visual bridge in-
+spections. In 2024 IEEE/CVF Winter Conference on Ap-
+plications of Computer Vision Workshops (WACVW) , pages
+716–725. IEEE, 2024. 8
+[9] Zilu Guo, Liuyang Bian, Hu Wei, Jingyu Li, Huasheng Ni,
+and Xuan Huang. Dsnet: A novel way to use atrous con-
+volutions in semantic segmentation. IEEE Transactions on
+Circuits and Systems for Video Technology, 2024. 5, 6, 8
+[10] Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun.
+Deep residual learning for image recognition. In Proceed-
+ings of the IEEE conference on computer vision and pattern
+recognition, pages 770–778, 2016. 6
+[11] David Hilbert. ¨Uber die stetige Abbildung einer Linie auf
+ein Fl ¨achenst¨uck. pages 1–2. Springer, Berlin, Heidelberg,
+1935. 2, 4
+[12] Zilong Huang, Xinggang Wang, Y unchao Wei, Lichao
+Huang, Humphrey Shi, Wenyu Liu, and Thomas S. Huang.
+Ccnet: Criss-cross attention for semantic segmentation.
+IEEE Transactions on Pattern Analysis and Machine Intel-
+ligence, 45(6):6896–6908, 2023. 1, 5, 6, 8
+[13] Jaros"aw Konior and Mariusz Rejment. Correlation between
+defects and technical wear of materials used in traditional
+construction. Materials, 14(10):2482, 2021. 1
+[14] Praveen Kottari and Pandarasamy Arjunan. Bd3: Build-
+ing defects detection dataset for benchmarking computer vi-
+sion techniques for automated defect identiﬁcation. Proceed-
+ings of the 11th ACM International Conference on Systems
+for Energy-Efﬁcient Buildings, Cities, and Transportation ,
+2024. 2, 1
+[15] Guosheng Lin, Fayao Liu, Anton Milan, Chunhua Shen, and
+Ian Reid. Reﬁnenet: Multi-path reﬁnement networks for
+dense prediction. IEEE Transactions on Pattern Analysis and
+Machine Intelligence, 2019. 1, 2
+[16] Kangcheng Liu, Guidong Y ang, Jihan Zhang, Zuoquan
+Zhao, Xi Chen, and Ben M. Chen. Datasets and methods for
+boosting infrastructure inspection: A survey on defect seg-
+mentation and detection. In 2022 IEEE 17th International
+Conference on Control & Automation (ICCA) , pages 23–30,
+2022. 1
+[17] Ze Liu, Y utong Lin, Y ue Cao, Han Hu, Yixuan Wei, Zheng
+Zhang, Stephen Lin, and Baining Guo. Swin transformer:
+Hierarchical vision transformer using shifted windows. 2021
+IEEE/CVF International Conference on Computer Vision
+(ICCV), pages 9992–10002, 2021. 1, 6
+[18] Guy M. Morton. A computer oriented geodetic data base
+and a new technique in ﬁle sequencing. physics of plasmas ,
+1966. 2
+[19] Huihui Pan, Y uanduo Hong, Weichao Sun, and Yisong Jia.
+Deep dual-resolution networks for real-time and accurate se-
+mantic segmentation of trafﬁc scenes. IEEE Transactions on
+Intelligent Transportation Systems, 24(3):3448–3460, 2023.
+5, 6, 8
+[20] Olaf Ronneberger, Philipp Fischer, and Thomas Brox. U-
+net: Convolutional networks for biomedical image segmen-
+tation. In Medical Image Computing and Computer-Assisted
+Intervention – MICCAI 2015 , pages 234–241, Cham, 2015.
+Springer International Publishing. 1, 2
+[21] Ku Shahna and Anuj Mohamed. An image encryption tech-
+nique using logistic map and z-order curve. In 2018 Inter-
+national Conference on Emerging Trends and Innovations
+In Engineering And Technological Research (ICETIETR) ,
+pages 1–6, 2018. 2
+13121
+
+===== PAGE 10 =====
+[22] Kechen Song, Hu Feng, Tonglei Cao, Wenqi Cui, and Y unhui
+Y an. Mfanet: Multifeature aggregation network for cross-
+granularity few-shot seamless steel tubes surface defect seg-
+mentation. IEEE Transactions on Industrial Informatics , 20
+(7):9725–9735, 2024. 1
+[23] Yi Tay, Dara Bahri, Liu Y ang, Donald Metzler, and Da-
+Cheng Juan. Sparse sinkhorn attention. In International
+Conference on Machine Learning, 2020. 2
+[24] Panagiotis Tsinganos, Bruno Cornelis, Jan Cornelis, Bart
+Jansen, and Athanassios Skodras. Hilbert semg data scan-
+ning for hand gesture recognition based on deep learning.
+Neural Computing & Applications , 33(7), 2021. 2
+[25] Ashish V aswani, Noam M. Shazeer, Niki Parmar, Jakob
+Uszkoreit, Llion Jones, Aidan N. Gomez, Lukasz Kaiser, and
+Illia Polosukhin. Attention is all you need. In Neural Infor-
+mation Processing Systems, 2017. 2
+[26] Jingdong Wang, Ke Sun, Tianheng Cheng, Borui Jiang,
+Chaorui Deng, Y ang Zhao, Dong Liu, Y adong Mu, Mingkui
+Tan, Xinggang Wang, Wenyu Liu, and Bin Xiao. Deep
+high-resolution representation learning for visual recogni-
+tion. IEEE Transactions on Pattern Analysis and Machine
+Intelligence, 43:3349–3364, 2019. 1, 2, 6
+[27] Qilong Wang, Banggu Wu, Pengfei Zhu, Peihua Li, Wang-
+meng Zuo, and Qinghua Hu. Eca-net: Efﬁcient channel at-
+tention for deep convolutional neural networks. In Proceed-
+ings of the IEEE/CVF Conference on Computer Vision and
+Pattern Recognition (CVPR), 2020. 4
+[28] Enze Xie, Wenhai Wang, Zhiding Y u, Anima Anandkumar,
+Jose M Alvarez, and Ping Luo. Segformer: Simple and ef-
+ﬁcient design for semantic segmentation with transformers.
+In Neural Information Processing Systems (NeurIPS) , 2021.
+2, 5, 6, 8
+[29] Jiacong Xu, Zixiang Xiong, and Shankar P . Bhattacharyya.
+Pidnet: A real-time semantic segmentation network inspired
+by pid controllers. In 2023 IEEE/CVF Conference on Com-
+puter Vision and Pattern Recognition (CVPR), pages 19529–
+19539, 2023. 5, 6, 8
+[30] Xuehui Yin, Jun Zeng, Tianxiao Hou, Chao Tang, Chenquan
+Gan, Deepak Kumar Jain, and Salvador Garc ´ıa. Rsaformer:
+A method of polyp segmentation with region self-attention
+transformer. Computers in Biology and Medicine , 172:
+108268, 2024. 2
+[31] Changqian Y u, Changxin Gao, Jingbo Wang, Gang Y u,
+Chunhua Shen, and Nong Sang. Bisenet v2: Bilateral net-
+work with guided aggregation for real-time semantic seg-
+mentation. International Journal of Computer Vision , 129:
+3051 – 3068, 2020. 5, 6, 8
+[32] Fisher Y u and Vladlen Koltun. Multi-scale context aggrega-
+tion by dilated convolutions. CoRR, abs/1511.07122, 2015.
+2
+[33] Renhe Zhang, Qian Zhang, and Guixu Zhang. Sdsc-unet:
+Dual skip connection vit-based u-shaped model for building
+extraction. IEEE Geoscience and Remote Sensing Letters ,
+20:1–5, 2023. 2
+[34] Xudong Zhang, Jing Hou, Sanqing Qu, Fan Lu, Zhixin
+Tian, Alois Knoll, Guang Chen, Shaorong Gao, and Y anping
+Zhang. Deep reinforcement learning as an interaction agent
+to steer fragment-based 3d molecular generation for protein
+pockets. Brieﬁngs in bioinformatics, 26, 2025. 2
+[35] Hengshuang Zhao, Jianping Shi, Xiaojuan Qi, Xiaogang
+Wang, and Jiaya Jia. Pyramid Scene Parsing Network .
+In 2017 IEEE Conference on Computer Vision and Pattern
+Recognition (CVPR), pages 6230–6239, Los Alamitos, CA,
+USA, 2017. IEEE Computer Society. 1, 2
+[36] Qiumei Zheng, Linkang Xu, Fenghua Wang, Y ongqi Xu,
+Chao Lin, and Guoqiang Zhang. Hilbertscnet: Self-attention
+networks for small target segmentation of aerial drone im-
+ages. Applied Soft Computing, 150:111035, 2024. 2
+[37] Sixiao Zheng, Jiachen Lu, Hengshuang Zhao, Xiatian Zhu,
+Zekun Luo, Y abiao Wang, Y anwei Fu, Jianfeng Feng, Tao
+Xiang, Philip H. S. Torr, and Li Zhang. Rethinking seman-
+tic segmentation from a sequence-to-sequence perspective
+with transformers. 2021 IEEE/CVF Conference on Com-
+puter Vision and Pattern Recognition (CVPR) , pages 6877–
+6886, 2020. 1
+[38] Kuan Zhu, Haiyun Guo, Shiliang Zhang, Y aowei Wang, Jing
+Liu, Jinqiao Wang, and Ming Tang. Aaformer: Auto-aligned
+transformer for person re-identiﬁcation. IEEE Transactions
+on Neural Networks and Learning Systems , 35(12):17307–
+17317, 2024. 2
+13122

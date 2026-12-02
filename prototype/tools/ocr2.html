@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>OCR · 对比验证</title>
+<style>
+  body { font-family: -apple-system, sans-serif; padding: 12px; background:#f5f4f8; }
+  .row { margin: 8px 0; padding: 8px; background: #fff; border-radius: 8px; }
+  .row b { color: #3081EC; display: block; margin-bottom: 4px; }
+  pre { white-space: pre-wrap; font-size: 11px; margin: 0; line-height: 1.4; }
+  img { max-width: 200px; border: 1px solid #ddd; vertical-align: top; margin-right: 8px; }
+</style>
+</head>
+<body>
+<div id="log">idle</div>
+<div id="out"></div>
+<script src="/vendor/tesseract.min.js"></script>
+<script>
+const FILES = window.__FILES__ || [];
+const log = m => { document.getElementById('log').textContent += '\n' + m; };
+
+async function ocr(url) {
+  const blob = await (await fetch(url)).blob();
+  // Worker 内部用 importScripts，路径必须是绝对 URL 且指向具体文件
+  const base = new URL('/vendor/', location.href).href;
+  const r = await Tesseract.recognize(blob, 'chi_sim+eng', {
+    logger: () => {},
+    workerPath: base + 'worker.min.js',
+    corePath: base,
+    langPath: 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/chi_sim@1.0.0/4.0.0_best_int',
+  });
+  return r.data.text;
+}
+
+(async () => {
+  for (const f of FILES) {
+    try {
+      const t = await ocr(f.url);
+      const d = document.createElement('div');
+      d.className = 'row';
+      const img = document.createElement('img'); img.src = f.url;
+      const pre = document.createElement('pre'); pre.textContent = t;
+      const b = document.createElement('b'); b.textContent = f.name;
+      d.appendChild(b); d.appendChild(img); d.appendChild(pre);
+      document.getElementById('out').appendChild(d);
+      await fetch('/__ocr', { method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({name:f.name, text:t}) });
+      log('done ' + f.name);
+    } catch (e) { log('ERR ' + f.name + ' ' + e); }
+  }
+  log('ALLDONE');
+})();
+</script>
+</body>
+</html>

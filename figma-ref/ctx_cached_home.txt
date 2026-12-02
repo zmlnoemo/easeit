@@ -1,0 +1,339 @@
+const imgRectangle197 = "https://www.figma.com/api/mcp/asset/319dfe10-9494-4185-bafc-585f70757dfe.svg";
+const imgRectangle196 = "https://www.figma.com/api/mcp/asset/504b4b08-93a3-4a4f-8020-467cef830f62.svg";
+const imgRectangle138 = "https://www.figma.com/api/mcp/asset/70fbf805-c24d-4929-931f-5af957adbb92.svg";
+const img = "https://www.figma.com/api/mcp/asset/8dbb943f-b5a8-4bb2-883a-1423d15c9218.svg";
+const imgRectangle139 = "https://www.figma.com/api/mcp/asset/cd7bc143-b5ad-4f5f-b9b0-6aa0feea2de0.svg";
+const img1 = "https://www.figma.com/api/mcp/asset/f4156f6c-96bd-47ee-ab8b-c470886e68d6.svg";
+const imgRectangle140 = "https://www.figma.com/api/mcp/asset/8278bdf8-36f7-49fe-807d-9a9cd34e1a78.svg";
+const img2 = "https://www.figma.com/api/mcp/asset/e6adb275-269f-40c6-92d5-29a5f017a0f7.svg";
+const img3 = "https://www.figma.com/api/mcp/asset/a93462c7-b2a7-4dbb-bb87-0ab2297c61b8.svg";
+const img4 = "https://www.figma.com/api/mcp/asset/801abe63-379d-48d0-be4f-980d6c03a37d.svg";
+const img723B9Fbcf611Ab721257A89B681F777112 = "https://www.figma.com/api/mcp/asset/900432c7-e62b-4b47-aa8a-ae1eafcb9e78.png";
+const img20240521165915 = "https://www.figma.com/api/mcp/asset/b1d738e7-5953-4c93-8e77-e21e45aa4e95.png";
+const imgMemotion6 = "https://www.figma.com/api/mcp/asset/03361ced-e70a-40a1-b0de-6859b6bc6884.png";
+const img20240521165927 = "https://www.figma.com/api/mcp/asset/7e2652ef-dd97-4da7-a3c7-682e5a94c477.png";
+const imgRectangle141 = "https://www.figma.com/api/mcp/asset/a213adc2-2757-4eb9-91ff-b78ac63621c1.svg";
+const img5 = "https://www.figma.com/api/mcp/asset/d21ca0dd-569b-4631-98c4-69aa77bd5024.svg";
+const imgRectangle142 = "https://www.figma.com/api/mcp/asset/4653ab00-1538-48ee-82f5-c41dd6b7ee82.svg";
+const img021 = "https://www.figma.com/api/mcp/asset/6999d0c1-7fe1-4bd7-ae05-a07047340f6c.svg";
+const img723B9Fbcf611Ab721257A89B681F777111 = "https://www.figma.com/api/mcp/asset/2f1227af-1071-4452-814d-fe51416f2105.svg";
+const imgBattery = "https://www.figma.com/api/mcp/asset/034748e1-2a2d-4b70-8b03-da3361d7efb8.svg";
+const imgWifi = "https://www.figma.com/api/mcp/asset/f14b193b-c629-46cc-916b-5cf11e09e1f0.svg";
+const imgCellularConnection = "https://www.figma.com/api/mcp/asset/b626adbc-1bb2-4de7-8695-35cb789d3313.svg";
+const imgRectangle198 = "https://www.figma.com/api/mcp/asset/9788a243-c022-4ae3-b580-1853293ac8e5.svg";
+const imgRectangle199 = "https://www.figma.com/api/mcp/asset/5b88b9d8-dd08-4274-bf04-af11addbde60.svg";
+const img20240521165914 = "https://www.figma.com/api/mcp/asset/c32e7b3f-9aee-4825-bdf6-a7b849b48939.svg";
+const imgMemotion5 = "https://www.figma.com/api/mcp/asset/2b4999c8-c3ef-4879-b3b6-42bb11fe185f.svg";
+
+type Frame286Props = {
+  className?: string;
+  property1?: "Default" | "Variant4" | "Variant6";
+};
+
+function Frame286({ className, property1 = "Default" }: Frame286Props) {
+  const isDefault = property1 === "Default";
+  const isVariant4 = property1 === "Variant4";
+  const isVariant4OrVariant6 = ["Variant4", "Variant6"].includes(property1);
+  const isVariant6 = property1 === "Variant6";
+  return (
+    <div className={className || "h-[68px] relative w-[100px]"} id={isVariant6 ? "node-1256_3163" : isVariant4 ? "node-1255_1216" : "node-1254_1170"}>
+      <div className={`-translate-y-1/2 absolute flex items-center justify-center ${isVariant4OrVariant6 ? "h-[68px] left-0 top-1/2 w-[100px]" : "h-[96.149px] left-[-6px] top-[calc(50%+4.71px)] w-[112.373px]"}`} id={isVariant6 ? "node-1256_3166" : isVariant4 ? "node-1255_1219" : "node-1253_1132"}>
+        <div className={`-scale-y-100 flex-none ${isVariant4OrVariant6 ? "rotate-90" : "rotate-80"}`}>
+          <div className={`h-[100px] relative ${isVariant4OrVariant6 ? "w-[68px]" : "w-[80px]"}`}>
+            {isVariant4OrVariant6 && <img alt="" className="absolute block inset-0 max-w-none size-full" src={isVariant6 ? imgRectangle140 : imgRectangle139} />}
+            {isDefault && (
+              <div className="absolute inset-[0_0.74%_0_0]">
+                <img alt="" className="block max-w-none size-full" src={imgRectangle197} />
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+      {["Default", "Variant4"].includes(property1) && (
+        <div className={`-translate-y-1/2 absolute flex justify-center ${isVariant4 ? '-translate-x-1/2 [word-break:break-word] flex-col font-["PingFang_SC:Regular"] leading-[0] left-[50px] not-italic text-[#333] text-[16px] text-center top-[calc(50%+17px)] whitespace-nowrap' : "h-[88.411px] items-center left-[-3px] top-[calc(50%+5.49px)] w-[106.592px]"}`} id={isVariant4 ? "node-1255_1220" : "node-1253_1133"}>
+          {isDefault && (
+            <div className="-scale-y-100 flex-none rotate-85">
+              <div className="h-[100px] relative w-[80px]">
+                <div className="absolute inset-[0_0.74%_0_0]">
+                  <img alt="" className="block max-w-none size-full" src={imgRectangle196} />
+                </div>
+              </div>
+            </div>
+          )}
+          {isVariant4 && <p className="leading-[normal]">同学</p>}
+        </div>
+      )}
+      {isVariant4OrVariant6 && (
+        <div className={`-translate-x-1/2 absolute left-1/2 ${isVariant6 ? "size-[44px] top-[-10px]" : "h-[39px] top-[-5px] w-[42px]"}`} id={isVariant6 ? "node-1649_3308" : "node-1255_1230"} data-name="社群">
+          <div className={`absolute ${isVariant6 ? "inset-[-3.11%_-11.68%_-12.62%_-3.1%]" : "inset-[-2.26%_-13.33%_-12.51%_-3.81%]"}`}>
+            <img alt="" className="block max-w-none size-full" src={isVariant6 ? img2 : img1} />
+          </div>
+        </div>
+      )}
+      {isDefault && (
+        <>
+          <div className="-translate-y-1/2 absolute flex h-[80px] items-center justify-center left-0 top-[calc(50%+6px)] w-[100px]" data-node-id="1253:1134">
+            <div className="-scale-y-100 flex-none rotate-90">
+              <div className="h-[100px] relative w-[80px]">
+                <div className="absolute inset-[0_0.74%_0_0]">
+                  <img alt="" className="block max-w-none size-full" src={imgRectangle138} />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['PingFang_SC:Medium'] justify-center leading-[0] left-[50px] not-italic text-[16px] text-center text-white top-[calc(50%+17px)] whitespace-nowrap" data-node-id="1253:1136">
+            <p className="leading-[normal]">朋友</p>
+          </div>
+          <div className="-translate-x-1/2 absolute left-1/2 size-[44px] top-[-10px]" data-node-id="1254:1158" data-name="社群">
+            <div className="absolute inset-[-3.11%_-11.68%_-12.62%_-3.1%]">
+              <img alt="" className="block max-w-none size-full" src={img} />
+            </div>
+          </div>
+        </>
+      )}
+      {isVariant6 && (
+        <div className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['PingFang_SC:Regular'] justify-center leading-[0] left-[50px] not-italic text-[#333] text-[16px] text-center top-[calc(50%+17px)] whitespace-nowrap" data-node-id="1256:3167">
+          <p className="leading-[normal]">同事</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Frame298({ className }: { className?: string }) {
+  return (
+    <div className={className || "overflow-clip relative size-[180px]"} data-node-id="1263:4191">
+      <div className="[word-break:break-word] absolute bg-[#cbe1ff] inset-0 leading-[0] not-italic overflow-clip rounded-[24px]" data-node-id="1262:3938">
+        <div className="-translate-y-1/2 absolute flex flex-col font-['PingFang_SC:Medium'] justify-center left-[16px] text-[#3081ec] text-[12px] top-[24.5px] whitespace-nowrap" data-node-id="I1262:3938;1261:3890">
+          <p className="leading-[normal]">孤独商在线测试</p>
+        </div>
+        <div className="absolute font-['PingFang_SC:Regular'] h-[37px] left-[16px] text-[#333] text-[8px] top-[37px] w-[148px]" data-node-id="I1262:3938;1262:3891">
+          <p className="leading-[normal] mb-[2px]">筛查智力正常成人中的孤独症谱系倾向</p>
+          <p className="leading-[normal]">最广泛使用的高功能孤独症谱系（包括阿斯伯格综合征）人士的自诊工具</p>
+        </div>
+      </div>
+      <div className="absolute inset-[41.11%_0_-8.89%_32.22%]" data-node-id="1263:4192" data-name="煲电话粥">
+        <img alt="" className="absolute block inset-0 max-w-none size-full" src={img3} />
+      </div>
+    </div>
+  );
+}
+
+function Frame296({ className }: { className?: string }) {
+  return (
+    <div className={className || "bg-[#cbe1ff] overflow-clip relative rounded-[24px] size-[180px]"} data-node-id="1262:3892">
+      <div className="absolute flex items-center justify-center left-[58px] size-[137px] top-[67px]" data-node-id="1261:3848">
+        <div className="-scale-y-100 flex-none rotate-180">
+          <div className="relative size-[137px]" data-name="情意满满">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={img4} />
+          </div>
+        </div>
+      </div>
+      <div className="-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['PingFang_SC:Medium'] justify-center leading-[0] left-[16px] not-italic text-[#3081ec] text-[12px] top-[24.5px] whitespace-nowrap" data-node-id="1261:3890">
+        <p className="leading-[normal]">神经多样性指南</p>
+      </div>
+      <div className="[word-break:break-word] absolute font-['PingFang_SC:Regular'] h-[37px] leading-[0] left-[16px] not-italic text-[#333] text-[8px] top-[37px] w-[148px]" data-node-id="1262:3891">
+        <p className="leading-[normal] mb-[2px]">对神经多样性及三类常见障碍的简单介绍</p>
+        <p className="leading-[normal] mb-[2px]">要如何知道自己是不是有可能</p>
+        <p className="leading-[normal]">如果自我怀疑，下一步要做什么</p>
+      </div>
+    </div>
+  );
+}
+
+export default function Component() {
+  return (
+    <div className="relative size-full" data-node-id="1213:1809" style={{ backgroundImage: "linear-gradient(90deg, rgb(255, 255, 255) 0%, rgb(255, 255, 255) 100%), linear-gradient(180deg, rgb(181, 209, 240) 0%, rgb(255, 255, 255) 50%, rgb(255, 255, 255) 100%)" }} data-name="主页面">
+      <div className="absolute bg-gradient-to-b from-[#d7e8fa] h-[852px] left-0 to-[rgba(215,232,250,0)] top-0 w-[393px]" data-node-id="1213:1810" />
+      <button className="absolute block cursor-pointer h-[151px] left-[190px] top-[158px] w-[172px]" data-node-id="1213:1819">
+        <div className="absolute h-[150.544px] left-[0.04px] top-0 w-[171.118px]" data-node-id="1213:1820">
+          <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgRectangle141} />
+        </div>
+        <div className="absolute h-[80.222px] left-[55.53px] top-[36.37px] w-[79.232px]" data-node-id="1213:1821">
+          <div className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['PingFang_SC:Medium'] justify-center leading-[0] left-[39.59px] not-italic text-[20px] text-[color:var(--白色,white)] text-center top-[65.29px] whitespace-nowrap" data-node-id="1213:1822">
+            <p className="leading-[normal]">模拟训练</p>
+          </div>
+          <div className="absolute left-[13.86px] size-[51.501px] top-0" data-node-id="1213:1823" data-name="实战成果 1">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={img5} />
+          </div>
+        </div>
+      </button>
+      <div className="absolute h-[151px] left-[31px] top-[158px] w-[152px]" data-node-id="1213:1825">
+        <div className="absolute flex h-[149.55px] items-center justify-center left-[0.84px] top-[0.52px] w-[150.54px]" data-node-id="1213:1826">
+          <div className="-scale-y-100 flex-none rotate-90">
+            <div className="h-[150.54px] relative w-[149.55px]">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgRectangle142} />
+            </div>
+          </div>
+        </div>
+        <div className="absolute left-[46.4px] size-[59.424px] top-[31.96px]" data-node-id="1213:1827" data-name="录音-02 1">
+          <img alt="" className="absolute block inset-0 max-w-none size-full" src={img021} />
+        </div>
+        <div className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['PingFang_SC:Medium'] justify-center leading-[0] left-[76.08px] not-italic text-[20px] text-[color:var(--白色,white)] text-center top-[102.2px] whitespace-nowrap" data-node-id="1213:1830">
+          <p className="leading-[normal]">实战辅助</p>
+        </div>
+      </div>
+      <div className="absolute left-[296px] overflow-clip size-[65px] top-[58px]" data-node-id="1213:1853">
+        <div className="absolute left-0 mask-alpha mask-intersect mask-no-clip mask-no-repeat mask-size-[65px_65px] size-[65px] top-0" data-node-id="1213:1855" style={{ maskImage: `url("${img723B9Fbcf611Ab721257A89B681F777111}")` }} data-name="723b9fbcf611ab721257a89b681f7771_1 1">
+          <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={img723B9Fbcf611Ab721257A89B681F777112} />
+        </div>
+      </div>
+      <div className="absolute h-[55.666px] left-[31px] top-[67px] w-[149.904px]" data-node-id="1213:1856">
+        <div className="absolute flex h-[33.483px] items-center justify-center left-0 top-0 w-[192.904px]" data-node-id="1213:1857">
+          <div className="-skew-x-10 flex-none scale-y-98">
+            <p className="[word-break:break-word] font-['PingFang_SC:Medium'] leading-[normal] not-italic relative text-[#333] text-[24px] whitespace-nowrap">你好，Myeong！</p>
+          </div>
+        </div>
+        <div className="absolute flex h-[21.666px] items-center justify-center left-[2px] top-[34px] w-[147.82px]" data-node-id="1213:1858">
+          <div className="-skew-x-10 flex-none scale-y-98">
+            <p className="[word-break:break-word] font-['PingFang_SC:Regular'] leading-[normal] not-italic relative text-[#333] text-[16px] whitespace-nowrap">你今天过得怎么样？</p>
+          </div>
+        </div>
+      </div>
+      <div className="absolute content-stretch flex gap-[16px] items-start left-[32px] top-[689px]" data-node-id="1261:3656">
+        <Frame296 className="bg-[#cbe1ff] overflow-clip relative rounded-[24px] shrink-0 size-[180px]" />
+        <Frame298 className="overflow-clip relative shrink-0 size-[180px]" />
+        <div className="bg-[#cbe1ff] relative rounded-[24px] shrink-0 size-[180px]" data-node-id="1261:3329" />
+      </div>
+      <div className="absolute contents left-0 top-[816px]" data-node-id="1213:1831" data-name="编组">
+        <div className="absolute h-[35.612px] left-0 top-[816px] w-[393px]" data-node-id="1213:1832" data-name="矩形" />
+        <div className="absolute contents left-[126.81px] top-[836.95px]" data-node-id="1213:1833" data-name="iPhone X/Bars/Tab Bar/5 Items备份">
+          <div className="absolute h-[5.237px] left-[126.81px] overflow-clip top-[836.95px] w-[140.432px]" data-node-id="1213:1834" data-name="iPhone X/Home Indicator/Home Indicator - On Light">
+            <div className="-translate-x-1/2 absolute bg-black bottom-[0.24px] h-[5px] left-[calc(50%-0.22px)] rounded-[100px] w-[134px]" data-node-id="1213:1835" />
+          </div>
+        </div>
+      </div>
+      <div className="absolute h-[46px] left-0 overflow-clip top-0 w-[393px]" data-node-id="1213:1836" data-name="编组 2">
+        <div className="absolute h-[11.333px] right-[14.67px] top-[17.33px] w-[24.328px]" data-node-id="1213:1838" data-name="Battery">
+          <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgBattery} />
+        </div>
+        <div className="absolute inset-[39.39%_11.74%_35.69%_84.18%]" data-node-id="1213:1842" data-name="Wifi">
+          <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgWifi} />
+        </div>
+        <div className="absolute inset-[40.15%_17.16%_35.61%_78.31%]" data-node-id="1213:1846" data-name="Cellular Connection">
+          <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCellularConnection} />
+        </div>
+        <div className="absolute inset-[34.09%_80%_27.27%_5.6%] overflow-clip" data-node-id="1213:1851" data-name="Time Style">
+          <p className="-translate-x-1/2 [word-break:break-word] absolute font-['PingFang_SC:Semibold'] leading-[0] left-[27px] not-italic text-[14px] text-black text-center top-[calc(50%-8.39px)] tracking-[-0.28px] w-[54px]" data-node-id="1213:1852">
+            <span className="leading-[normal]">9:4</span>
+            <span className="leading-[normal]">1</span>
+          </p>
+        </div>
+      </div>
+      <div className="-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['PingFang_SC:Medium'] justify-center leading-[0] left-[32px] not-italic text-[#3081ec] text-[20px] top-[339px] whitespace-nowrap" data-node-id="1261:3447">
+        <p className="leading-[normal]">复盘解析</p>
+      </div>
+      <div className="-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['PingFang_SC:Medium'] justify-center leading-[0] left-[32px] not-italic text-[#3081ec] text-[20px] top-[663px] whitespace-nowrap" data-node-id="1261:3657">
+        <p className="leading-[normal]">相关介绍</p>
+      </div>
+      <div className="absolute content-stretch flex gap-[12px] items-start left-[32px] top-[373px] w-[329px]" data-node-id="1261:3448">
+        <Frame286 className="h-[68px] relative shrink-0 w-[100px]" />
+        <Frame286 className="h-[68px] relative shrink-0 w-[100px]" property1="Variant4" />
+        <Frame286 className="h-[68px] relative shrink-0 w-[100px]" property1="Variant6" />
+        <Frame286 className="h-[68px] relative shrink-0 w-[100px]" property1="Variant6" />
+      </div>
+      <div className="absolute content-stretch flex flex-col gap-[12px] items-start left-[32px] top-[465px]" data-node-id="1261:3452">
+        <div className="border border-[#99c2f9] border-solid h-[48px] overflow-clip relative rounded-[8px] shrink-0 w-[329px]" data-node-id="1272:1650">
+          <div className="absolute h-[48px] left-[-1px] top-[-1px] w-[136px]" data-node-id="1272:1651">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgRectangle198} />
+          </div>
+          <div className="absolute flex h-[48px] items-center justify-center left-[98px] top-[-1px] w-[230px]" data-node-id="1272:1652">
+            <div className="flex-none rotate-180">
+              <div className="h-[48px] relative w-[230px]">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgRectangle199} />
+              </div>
+            </div>
+          </div>
+          <div className="-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['PingFang_SC:Medium'] justify-center leading-[0] left-[47px] not-italic text-[#333] text-[14px] top-1/2 whitespace-nowrap" data-node-id="1272:1653">
+            <p className="leading-[normal]">张美玲</p>
+          </div>
+          <div className="absolute content-stretch flex gap-[8px] items-center justify-end left-[194px] top-[15px]" data-node-id="1272:1654">
+            <div className="bg-white border border-[#cbe1ff] border-solid content-stretch flex items-center justify-end overflow-clip px-[4px] relative rounded-[4px] shrink-0" data-node-id="1272:1655">
+              <div className="[word-break:break-word] flex flex-col font-['PingFang_SC:Regular'] justify-center leading-[0] not-italic relative shrink-0 text-[12px] text-[color:var(--中浅蓝,#99c2f9)] text-right whitespace-nowrap" data-node-id="1272:1656">
+                <p className="leading-[normal]">4月29日</p>
+              </div>
+            </div>
+            <div className="bg-white border border-[#cbe1ff] border-solid content-stretch flex items-center justify-end overflow-clip px-[4px] relative rounded-[4px] shrink-0" data-node-id="1272:1657">
+              <div className="[word-break:break-word] flex flex-col font-['PingFang_SC:Regular'] justify-center leading-[0] not-italic relative shrink-0 text-[12px] text-[color:var(--中浅蓝,#99c2f9)] text-right whitespace-nowrap" data-node-id="1272:1658">
+                <p className="leading-[normal]">处理炫耀</p>
+              </div>
+            </div>
+          </div>
+          <div className="-translate-y-1/2 absolute left-[7px] overflow-clip size-[32px] top-1/2" data-node-id="1272:1659">
+            <div className="-translate-x-1/2 -translate-y-1/2 absolute left-1/2 mask-alpha mask-intersect mask-no-clip mask-no-repeat mask-size-[32px_32px] size-[32px] top-1/2" data-node-id="1272:1661" style={{ maskImage: `url("${img20240521165914}")` }} data-name="微信图片_20240521165914">
+              <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={img20240521165915} />
+            </div>
+          </div>
+        </div>
+        <div className="border border-[#99c2f9] border-solid h-[48px] overflow-clip relative rounded-[8px] shrink-0 w-[329px]" data-node-id="1272:1626">
+          <div className="absolute h-[48px] left-[-1px] top-[-1px] w-[136px]" data-node-id="1272:1627">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgRectangle198} />
+          </div>
+          <div className="absolute flex h-[48px] items-center justify-center left-[98px] top-[-1px] w-[230px]" data-node-id="1272:1628">
+            <div className="flex-none rotate-180">
+              <div className="h-[48px] relative w-[230px]">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgRectangle199} />
+              </div>
+            </div>
+          </div>
+          <div className="-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['PingFang_SC:Medium'] justify-center leading-[0] left-[47px] not-italic text-[#333] text-[14px] top-1/2 whitespace-nowrap" data-node-id="1272:1629">
+            <p className="leading-[normal]">张小丽</p>
+          </div>
+          <div className="absolute content-stretch flex gap-[8px] items-center justify-end left-[194px] top-[15px]" data-node-id="1272:1630">
+            <div className="bg-white border border-[#cbe1ff] border-solid content-stretch flex items-center justify-end overflow-clip px-[4px] relative rounded-[4px] shrink-0" data-node-id="1272:1631">
+              <div className="[word-break:break-word] flex flex-col font-['PingFang_SC:Regular'] justify-center leading-[0] not-italic relative shrink-0 text-[12px] text-[color:var(--中浅蓝,#99c2f9)] text-right whitespace-nowrap" data-node-id="1272:1632">
+                <p className="leading-[normal]">4月30日</p>
+              </div>
+            </div>
+            <div className="bg-white border border-[#cbe1ff] border-solid content-stretch flex items-center justify-end overflow-clip px-[4px] relative rounded-[4px] shrink-0" data-node-id="1272:1633">
+              <div className="[word-break:break-word] flex flex-col font-['PingFang_SC:Regular'] justify-center leading-[0] not-italic relative shrink-0 text-[12px] text-[color:var(--中浅蓝,#99c2f9)] text-right whitespace-nowrap" data-node-id="1272:1634">
+                <p className="leading-[normal]">婚礼宴席</p>
+              </div>
+            </div>
+          </div>
+          <div className="absolute contents left-[7px] top-[7px]" data-node-id="1272:1485" data-name="Mask group">
+            <div className="absolute h-[46.667px] left-[-14.67px] mask-alpha mask-intersect mask-no-clip mask-no-repeat mask-position-[22.668px_10.667px] mask-size-[32px_32px] top-[-2.67px] w-[60.667px]" data-node-id="1272:1487" style={{ maskImage: `url("${imgMemotion5}")` }} data-name="Memotion带讲稿 5">
+              <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                <img alt="" className="absolute h-[367.35%] left-[-354.07%] max-w-none top-[-70.07%] w-[503.94%]" src={imgMemotion6} />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="border border-[#99c2f9] border-solid h-[48px] overflow-clip relative rounded-[8px] shrink-0 w-[329px]" data-node-id="1272:1638">
+          <div className="absolute h-[48px] left-[-1px] top-[-1px] w-[136px]" data-node-id="1272:1639">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgRectangle198} />
+          </div>
+          <div className="absolute flex h-[48px] items-center justify-center left-[98px] top-[-1px] w-[230px]" data-node-id="1272:1640">
+            <div className="flex-none rotate-180">
+              <div className="h-[48px] relative w-[230px]">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgRectangle199} />
+              </div>
+            </div>
+          </div>
+          <div className="-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['PingFang_SC:Medium'] justify-center leading-[0] left-[47px] not-italic text-[#333] text-[14px] top-1/2 whitespace-nowrap" data-node-id="1272:1641">
+            <p className="leading-[normal]">王大志</p>
+          </div>
+          <div className="absolute content-stretch flex gap-[8px] items-center justify-end right-[15px] top-[15px]" data-node-id="1272:1642">
+            <div className="bg-white border border-[#cbe1ff] border-solid content-stretch flex items-center justify-end overflow-clip px-[4px] relative rounded-[4px] shrink-0" data-node-id="1272:1643">
+              <div className="[word-break:break-word] flex flex-col font-['PingFang_SC:Regular'] justify-center leading-[0] not-italic relative shrink-0 text-[12px] text-[color:var(--中浅蓝,#99c2f9)] text-right whitespace-nowrap" data-node-id="1272:1644">
+                <p className="leading-[normal]">5月1日</p>
+              </div>
+            </div>
+            <div className="bg-white border border-[#cbe1ff] border-solid content-stretch flex items-center justify-end overflow-clip px-[4px] relative rounded-[4px] shrink-0" data-node-id="1272:1645">
+              <div className="[word-break:break-word] flex flex-col font-['PingFang_SC:Regular'] justify-center leading-[0] not-italic relative shrink-0 text-[12px] text-[color:var(--中浅蓝,#99c2f9)] text-right whitespace-nowrap" data-node-id="1272:1646">
+                <p className="leading-[normal]">社团破冰</p>
+              </div>
+            </div>
+          </div>
+          <div className="absolute left-[7px] overflow-clip size-[32px] top-[7px]" data-node-id="1272:1480">
+            <div className="-translate-x-1/2 -translate-y-1/2 absolute left-1/2 mask-alpha mask-intersect mask-no-clip mask-no-repeat mask-size-[32px_32px] size-[32px] top-1/2" data-node-id="1272:1478" style={{ maskImage: `url("${img20240521165914}")` }} data-name="微信图片_20240521165927">
+              <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                <img alt="" className="absolute left-0 max-w-none size-full top-0" src={img20240521165927} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

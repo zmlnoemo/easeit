@@ -1,0 +1,14 @@
+[Unit]
+Description=Run Let's Encrypt IP-certificate renewal twice a day
+Documentation=https://letsencrypt.org/docs/profiles/
+
+[Timer]
+# A shortlived certificate is only valid for 160 hours (~6.6 days), so renew
+# often: twice a day gives plenty of margin for a failed attempt.
+OnCalendar=*-*-* 03,15:17:00
+RandomizedDelaySec=1h
+Persistent=true
+Unit=easeit-acme-renew.service
+
+[Install]
+WantedBy=timers.target

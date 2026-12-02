@@ -1,0 +1,182 @@
+{
+ "822:635": {
+  "name": "基础蓝",
+  "styleType": "FILL",
+  "key": "10e72d0e618ff9188ffa438c5ec8f89e54398e86",
+  "description": ""
+ },
+ "958:1258": {
+  "name": "深灰字",
+  "styleType": "FILL",
+  "key": "3dab5bf62d707c76044f219275ab0eac6c3dc609",
+  "description": ""
+ },
+ "905:1220": {
+  "name": "浅蓝",
+  "styleType": "FILL",
+  "key": "a5642a3b39e4a924cae81048884e7436cd21d233",
+  "description": ""
+ },
+ "1051:1437": {
+  "name": "黑色阴影1",
+  "styleType": "EFFECT",
+  "key": "71447b8a8314a8d5732415319bd70004b2a65efa",
+  "description": ""
+ },
+ "958:1255": {
+  "name": "浅黄",
+  "styleType": "FILL",
+  "key": "9d782d4317207fffc239fb08552638c85293cc1e",
+  "description": ""
+ },
+ "958:1254": {
+  "name": "基础黄",
+  "styleType": "FILL",
+  "key": "363c963709a0d83d12bc8da031748e22728ec130",
+  "description": ""
+ },
+ "958:1253": {
+  "name": "深蓝",
+  "styleType": "FILL",
+  "key": "4580e919b9fe19a469e9412f221385e826e8c2c0",
+  "description": ""
+ },
+ "958:1259": {
+  "name": "浅灰字",
+  "styleType": "FILL",
+  "key": "2a65f577a8f9009c04068cf1d99ac9c1fa3c8721",
+  "description": ""
+ },
+ "1041:1687": {
+  "name": "蓝色阴影",
+  "styleType": "EFFECT",
+  "key": "d8c38527f34f09b72662fde67649905d36c55ce4",
+  "description": ""
+ },
+ "964:1482": {
+  "name": "深黄",
+  "styleType": "FILL",
+  "key": "e583127b0c4bac747a0c5a91d909419f96c2b6e3",
+  "description": ""
+ },
+ "958:1257": {
+  "name": "渐变黄",
+  "styleType": "FILL",
+  "key": "56e5e92134d9469d8119caacea0a1277d3275e59",
+  "description": ""
+ },
+ "1047:2370": {
+  "name": "边框渐变蓝",
+  "styleType": "FILL",
+  "key": "1d301bc6888c154086656ff16ac018d9ca2425c0",
+  "description": ""
+ },
+ "1644:3174": {
+  "name": "渐变蓝2",
+  "styleType": "FILL",
+  "key": "4912b85b9e4ae56105804cc30a35ac632e3a04a8",
+  "description": ""
+ },
+ "1672:3916": {
+  "name": "黑色阴影淡",
+  "styleType": "EFFECT",
+  "key": "4d467c36e25d4a0c410169b2d4b947f37ca45fbf",
+  "description": ""
+ },
+ "1649:3265": {
+  "name": "按钮1",
+  "styleType": "EFFECT",
+  "key": "163919c5e48aae1dd5bdc7d8a8899241fbe34fc1",
+  "description": ""
+ },
+ "1317:2040": {
+  "name": "浅蓝",
+  "styleType": "FILL",
+  "key": "a5642a3b39e4a924cae81048884e7436cd21d233",
+  "description": ""
+ },
+ "1271:1473": {
+  "name": "2",
+  "styleType": "FILL",
+  "key": "174fe3e6ec0e0b78c97c2a2e99e0d5e5ff994a34",
+  "description": ""
+ },
+ "1273:1666": {
+  "name": "3",
+  "styleType": "FILL",
+  "key": "dc89d72c2c0f212ba9f8f08c34c59131295a322e",
+  "description": ""
+ },
+ "1271:1472": {
+  "name": "1",
+  "styleType": "FILL",
+  "key": "e11d245f59c5ffbffd2cb6c03f10f0d3638720f9",
+  "description": ""
+ },
+ "1058:1306": {
+  "name": "Linear (2 paints)",
+  "styleType": "FILL",
+  "key": "4b8df8e9a6cd1a27c8db7efe8ecac563d982f7e7",
+  "description": ""
+ },
+ "1710:10615": {
+  "name": "浅黄渐变",
+  "styleType": "FILL",
+  "key": "56665b4f89b54c5293268677c556326c159869c0",
+  "description": ""
+ },
+ "1709:9741": {
+  "name": "黄色阴影",
+  "styleType": "EFFECT",
+  "key": "af61cb65af46c0f4146afa1ad34760438627ef52",
+  "description": ""
+ },
+ "1987:7457": {
+  "name": "蓝色按钮渐变",
+  "styleType": "FILL",
+  "key": "d494831ce5c85edd9496e7d2edd4e489b63b32cb",
+  "description": ""
+ },
+ "1904:4882": {
+  "name": "选中蓝色阴影",
+  "styleType": "EFFECT",
+  "key": "ad4c941696be47b175b826fd53db26e37e13043c",
+  "description": ""
+ },
+ "1823:4937": {
+  "name": "橙黄渐变",
+  "styleType": "FILL",
+  "key": "efed14978c6973ee2324bb2d20818c3a9b87e37f",
+  "description": ""
+ },
+ "1797:4554": {
+  "name": "Linear",
+  "styleType": "FILL",
+  "key": "3ef7970a3d0afa31340d8ff264ffee1d69f6124f",
+  "description": ""
+ },
+ "1672:4323": {
+  "name": "Drop Shadow",
+  "styleType": "EFFECT",
+  "key": "f64c7d9babe30ac887766ed1b7954fe555b15d7d",
+  "description": "按钮蓝色阴影"
+ },
+ "1672:4324": {
+  "name": "按钮渐变蓝",
+  "styleType": "FILL",
+  "key": "09bf3301aa0987b8f805ac692146331d08c74752",
+  "description": ""
+ },
+ "1680:7938": {
+  "name": "蓝黄渐变",
+  "styleType": "FILL",
+  "key": "9834379762f3d06435e9f318f1403b6fc9f0e272",
+  "description": ""
+ },
+ "1680:8983": {
+  "name": "蓝黄渐变2",
+  "styleType": "FILL",
+  "key": "e3968ebe11d67deddff9cf45291541977dbb33bc",
+  "description": ""
+ }
+}

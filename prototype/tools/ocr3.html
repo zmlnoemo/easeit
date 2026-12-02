@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>OCR · Figma 画板</title>
+<style>
+  body { font-family: -apple-system, sans-serif; padding: 12px; background:#f5f4f8; }
+  .row { margin: 8px 0; padding: 8px; background: #fff; border-radius: 8px; }
+  .row b { color: #3081EC; display: block; margin-bottom: 4px; }
+  pre { white-space: pre-wrap; font-size: 11px; margin: 0; line-height: 1.4; }
+  canvas { display:block; margin: 8px 0; border:1px solid #ddd; max-width:100%; }
+  #log { font: 12px ui-monospace, monospace; white-space:pre-wrap; background:#fff;
+         padding:8px; border-radius:8px; margin-bottom:8px; }
+</style>
+</head>
+<body>
+<div id="log">idle</div>
+<div id="out"></div>
+<script src="/vendor/tesseract.min.js"></script>
+<script>
+const SRC = window.__SRC__ || '/screens/figma_tiles/figma_canvas_zoom100.png';
+const BAND = window.__BAND__ || 1300;
+const log = m => {
+  document.getElementById('log').textContent += '\n' + m;
+  console.log('[ocr]', m);
+};
+
+async function getWorker() {
+  const base = new URL('/vendor/', location.href).href;
+  const lang = new URL('/tessdata', location.href).href;
+  return Tesseract.createWorker('chi_sim+eng', 1, {
+    workerPath: base + 'worker.min.js',
+    corePath: base,
+    langPath: lang,
+    gzip: true,
+  });
+}
+
+async function run() {
+  try {
+    log('loading ' + SRC);
+    const img = new Image();
+    img.src = SRC;
+    await img.decode();
+    log(`image ${img.width}x${img.height}`);
+
+    const worker = await getWorker();
+    log('worker ready');
+
+    const results = [];
+    for (let y = 0, i = 0; y < img.height; y += BAND, i++) {
+      const h = Math.min(BAND, img.height - y);
+      const c = document.createElement('canvas');
+      c.width = img.width; c.height = h;
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(img, 0, -y);
+      const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+      log(`band ${i} @y=${y} h=${h} -> ocr`);
+      const { data } = await worker.recognize(blob);
+      const t = (data.text || '').trim();
+      results.push({ band: i, y, h, text: t });
+      log(`band ${i} done, ${t.length} chars`);
+
+      const d = document.createElement('div');
+      d.className = 'row';
+      const b = document.createElement('b');
+      b.textContent = `band ${i} @y=${y}`;
+      const pre = document.createElement('pre');
+      pre.textContent = t;
+      d.appendChild(b); d.appendChild(pre);
+      document.getElementById('out').appendChild(d);
+
+      await fetch('/__ocr', { method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ name: 'FIGMA_canvas', band: i, y, h, text: t }) });
+    }
+    await worker.terminate();
+    log('ALLDONE');
+  } catch (e) {
+    log('ERR ' + (e && e.stack || e));
+  }
+}
+run();
+</script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+# ---------------------------------------------------------------------------
+# Easeit — .gitignore
+# ---------------------------------------------------------------------------
+
+# --- OS / editor -----------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+*.log
+
+# --- Local editor / agent config (may embed personal tokens) ----------------
+.cursor/
+.codex/
+
+# --- Secrets ---------------------------------------------------------------
+# Never commit real keys. Use .env (git-ignored) + .env.example (committed).
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+
+# --- Dependencies ----------------------------------------------------------
+node_modules/
+jspm_packages/
+.pnp/
+.pnp.js
+.yarn/
+vendor/bundle/
+bower_components/
+
+# --- Build output ----------------------------------------------------------
+dist/
+build/
+out/
+.vite/
+*.tsbuildinfo
+*.tsbuildinfo.*
+
+# --- Python ----------------------------------------------------------------
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+site-packages/
+
+# --- Server secrets --------------------------------------------------------
+# launchd plist holds EASEIT_API_KEY in plaintext -> must never enter git.
+*.plist
+easeit-app/server/com.easeit.api.plist
+
+# --- Runtime data ----------------------------------------------------------
+easeit-app/server/data/
+*.db
+*.sqlite
+*.sqlite3
+logs/
+log/
+
+# --- Heavy / intermediate build artefacts ----------------------------------
+# prototype/ keeps only the engineering toolchain under prototype/tools/.
+# Everything else there (Figma capture / crop / compare intermediates, 142MB
+# of prototype/screens/**) is regenerable intermediate output.
+/prototype/*
+!/prototype/tools/
+
+# --- Projects excluded from this repository ---------------------------------
+# Early / parallel prototypes kept outside this repo's scope.
+prototype-react/
+easeit-prototype/
+miaoda-app/
+未命名/
+
+# --- Binary documents & large design decks ---------------------------------
+*.pptx
+*.ppt
+*.pdf
+*.docx
+*.xlsx
+*.pptm
+*.docm
+
+# --- Root-level standalone HTML export -------------------------------------
+/*.html
+
+# --- Auth QR codes (login artifacts) ---------------------------------------
+auth-qr*.png
+
+# --- Figma MCP local plugin build output -----------------------------------
+prototype/tools/figma-bridge/plugin/dist/
+prototype/tools/figma-bridge/bridge.zip
+
+# --- Python caches inside vendored toolchains -------------------------------
+__MACOSX/
+.DS_Store

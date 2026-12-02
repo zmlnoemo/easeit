@@ -1,0 +1,236 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --easeit-primary: #3081ec;
+    --easeit-ink: #333333;
+    --easeit-soft: #345684;
+    --easeit-accent: #f0e487;
+  }
+
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-surface-subtle text-ink font-sans antialiased;
+    /* 移动端字体放大修正 */
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* 焦点环始终可见 */
+  :focus-visible {
+    @apply outline-none ring-2 ring-primary-ink ring-offset-2;
+  }
+
+  /* 触控区 ≥ 44×44 */
+  button,
+  [role='button'],
+  a {
+    min-height: 44px;
+  }
+}
+
+@layer components {
+  /* ============ 手机外壳（桌面预览用）============ */
+  .phone-frame {
+    @apply relative w-full max-w-[393px] mx-auto overflow-hidden bg-white;
+    height: 100dvh;
+    max-height: 852px;
+  }
+
+  @media (min-width: 480px) {
+    .phone-frame {
+      @apply rounded-[36px] shadow-float;
+      border: 10px solid #1c1c1e;
+    }
+  }
+
+  /* ============ 状态栏 ============ */
+  .status-bar {
+    @apply flex items-center justify-between px-6 pt-3 text-[15px] font-semibold;
+    height: 44px;
+  }
+
+  /* ============ 顶部导航 ============ */
+  .nav-bar {
+    @apply flex items-center gap-3 px-4;
+    height: 52px;
+  }
+
+  .nav-title {
+    @apply text-title text-primary-dark;
+  }
+
+  /* ============ 卡片 ============ */
+  .card {
+    @apply bg-white rounded-card shadow-card;
+  }
+
+  /* ============ 按钮 ============ */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-pill px-6 text-body font-medium
+           transition-transform active:scale-[0.97] disabled:opacity-40 disabled:active:scale-100;
+    min-height: 48px;
+  }
+
+  .btn-primary {
+    @apply btn bg-primary-ink text-white;
+  }
+
+  .btn-accent {
+    @apply btn bg-accent text-ink;
+  }
+
+  .btn-ghost {
+    @apply btn bg-surface-subtle text-ink-soft;
+  }
+
+  .btn-outline {
+    @apply btn border border-primary-pale bg-white text-primary-ink;
+  }
+
+  /* ============ 对话气泡 ============ */
+  .bubble {
+    @apply max-w-[78%] rounded-2xl px-4 py-3 text-body leading-6;
+  }
+
+  .bubble-peer {
+    @apply bubble bg-primary-pale text-ink self-start rounded-tl-md;
+  }
+
+  .bubble-me {
+    @apply bubble bg-accent-pale text-ink self-end rounded-tr-md;
+  }
+
+  /* ============ 开关 ============ */
+  .switch {
+    @apply relative h-[30px] w-[52px] rounded-pill transition-colors duration-200 shrink-0;
+  }
+
+  .switch[data-on='true'] {
+    @apply bg-primary-ink;
+  }
+
+  .switch[data-on='false'] {
+    @apply bg-[#D8DCE4];
+  }
+
+  .switch-knob {
+    @apply absolute top-[3px] h-6 w-6 rounded-full bg-white shadow transition-transform duration-200;
+    left: 3px;
+  }
+
+  .switch[data-on='true'] .switch-knob {
+    transform: translateX(22px);
+  }
+
+  /* ============ 关系选择 chip ============ */
+  .chip {
+    @apply inline-flex items-center justify-center rounded-pill px-4 text-body
+           border transition-colors;
+    min-height: 44px;
+  }
+
+  .chip[data-active='true'] {
+    @apply border-primary-ink bg-primary-pale text-primary-onPale font-medium;
+  }
+
+  .chip[data-active='false'] {
+    @apply border-[#E3E7EE] bg-white text-ink-soft;
+  }
+
+  /* ============ 关系横滑 ============ */
+  .h-scroll {
+    @apply flex gap-3 overflow-x-auto pb-1;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .h-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* ============ 提示条（副作用，常驻不可关闭）============ */
+  .notice {
+    @apply flex items-start gap-2 rounded-xl bg-accent-pale px-3 py-2 text-[13px] leading-5 text-ink-soft;
+  }
+
+  /* ============ 三重编码标记 ============ */
+  .mark-good {
+    @apply inline-flex items-center gap-1 rounded-full bg-success/15 px-2 py-0.5
+           text-[13px] text-success-ink;
+  }
+
+  .mark-improvable {
+    @apply inline-flex items-center gap-1 rounded-full bg-warning/20 px-2 py-0.5
+           text-[13px] text-warning-ink;
+  }
+
+  .mark-neutral {
+    @apply inline-flex items-center gap-1 rounded-full bg-surface-subtle px-2 py-0.5
+           text-[13px] text-ink-faint;
+  }
+
+  /* ============ 抖动反馈 ============ */
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  .shake {
+    animation: shake 0.3s ease-in-out;
+  }
+
+  /* ============ 淡入上浮 ============ */
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .rise {
+    animation: rise 0.24s ease-out both;
+  }
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .fade-in {
+    animation: fade-in 0.2s ease-out both;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* 尊重系统的减少动效偏好 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

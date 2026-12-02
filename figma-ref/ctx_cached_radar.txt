@@ -1,0 +1,9 @@
+const imgFrame271 = "https://www.figma.com/api/mcp/asset/62e71b48-6b5d-412c-bab9-bd6e3d8a001c.svg";
+
+export default function Frame271() {
+  return (
+    <div className="relative size-full" data-node-id="1206:1094">
+      <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgFrame271} />
+    </div>
+  );
+}

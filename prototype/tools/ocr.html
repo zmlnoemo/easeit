@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>OCR Bridge · 设计稿文字提取</title>
+<style>
+  body { font-family: -apple-system, sans-serif; padding: 16px; }
+  #log { white-space: pre-wrap; font-size: 12px; background: #f5f4f8; padding: 12px; border-radius: 8px; }
+  .row { margin-bottom: 8px; padding: 6px; border-bottom: 1px solid #ddd; }
+  .row b { color: #3081EC; }
+  img { max-width: 320px; border: 1px solid #ddd; }
+</style>
+</head>
+<body>
+<h3>设计稿 OCR</h3>
+<div id="log">idle</div>
+<div id="out"></div>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+const FILES = window.__FILES__ || [];
+const log = (m) => { document.getElementById('log').textContent += "\n" + m; };
+
+async function ocrOne(url) {
+  const res = await fetch(url);
+  const blob = await res.blob();
+  const out = await Tesseract.recognize(blob, 'chi_sim+eng', {
+    logger: () => {},
+    preserve_interword_spaces: '1',
+  });
+  return out.data.text;
+}
+
+(async () => {
+  for (const f of FILES) {
+    try {
+      const t = await ocrOne(f.url);
+      const d = document.createElement('div');
+      d.className = 'row';
+      d.innerHTML = '<b>' + f.name + '</b>';
+      const p = document.createElement('pre');
+      p.textContent = t;
+      d.appendChild(p);
+      document.getElementById('out').appendChild(d);
+      await fetch('/__ocr_result', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: f.name, text: t }),
+      });
+      log('done ' + f.name);
+    } catch (e) {
+      log('ERR ' + f.name + ' ' + e);
+    }
+  }
+  log('ALLDONE');
+})();
+</script>
+</body>
+</html>

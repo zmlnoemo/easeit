@@ -1,0 +1,264 @@
+const imgEllipse81 = "https://www.figma.com/api/mcp/asset/08a99a27-3922-4dca-a836-3fd4b3f789f5.png";
+const img2131 = "https://www.figma.com/api/mcp/asset/19d6b56d-aefc-459f-b2e4-8760d1b23b99.png";
+const imgGroup82 = "https://www.figma.com/api/mcp/asset/705d6a65-89ce-4924-bc31-26012d6719b7.svg";
+const imgRectangle192 = "https://www.figma.com/api/mcp/asset/6f77bc1f-cdd1-4b13-8731-cb5658fb607c.svg";
+const imgEllipse82 = "https://www.figma.com/api/mcp/asset/75dfa67f-46b0-47c6-ab1c-4a90c7990dbf.svg";
+const imgEllipse86 = "https://www.figma.com/api/mcp/asset/327ad593-5788-4c73-a8ee-3fcaa94e4bcb.svg";
+const imgEllipse79 = "https://www.figma.com/api/mcp/asset/6da822a2-d003-4065-b7aa-8688c20a8b8b.svg";
+const imgEllipse80 = "https://www.figma.com/api/mcp/asset/8c3139bd-3c23-4e43-bc31-4b3d7f330054.svg";
+const imgBattery = "https://www.figma.com/api/mcp/asset/c833841f-3ec6-4507-a49a-b668035b29a5.svg";
+const imgWifi = "https://www.figma.com/api/mcp/asset/8d0f2da8-f7da-4c26-b734-caee2d970e90.svg";
+const imgCellularConnection = "https://www.figma.com/api/mcp/asset/aeb298ca-f2c0-4cb9-8b5b-29bce8cd1f34.svg";
+const imgEllipse13 = "https://www.figma.com/api/mcp/asset/1cb71349-43c9-471c-bcff-b3034b3102fd.svg";
+const imgEllipse14 = "https://www.figma.com/api/mcp/asset/fea0f7d4-9a96-44c0-a902-34916d3bedbd.svg";
+const imgEllipse15 = "https://www.figma.com/api/mcp/asset/894f4a16-21ec-4d5c-9286-d58ce78603b1.svg";
+const imgVector3 = "https://www.figma.com/api/mcp/asset/d8efec2a-14f9-43f8-a046-1495de8f2ce7.svg";
+const imgFrame112 = "https://www.figma.com/api/mcp/asset/f1794ef5-6d4f-40b8-bc04-d41a37e30e4a.svg";
+const imgGroup78 = "https://www.figma.com/api/mcp/asset/099c92d6-a601-453c-99ca-5b23c443c2d1.svg";
+const imgGroup27 = "https://www.figma.com/api/mcp/asset/36460722-878d-4107-be96-562c946cf124.svg";
+const imgGroup26 = "https://www.figma.com/api/mcp/asset/36cd605b-c8f9-46e0-88fb-e56a36b2167b.svg";
+const imgGroup25 = "https://www.figma.com/api/mcp/asset/f55a927a-3921-42df-addc-6b9fa08e7f2c.svg";
+const imgGroup74 = "https://www.figma.com/api/mcp/asset/e7f2b6fe-e025-4f7f-b1bd-82c759f8b0c7.svg";
+const imgGroup71 = "https://www.figma.com/api/mcp/asset/6aa990b0-8719-4331-8529-581bc01e2bb7.svg";
+const imgGroup65 = "https://www.figma.com/api/mcp/asset/71a082e7-aea7-414c-98ce-214922461034.svg";
+
+export default function Group94() {
+  return (
+    <div className="contents relative size-full" data-node-id="1288:1437">
+      <div className="absolute bg-[#3081ec] h-[852px] left-[3294px] overflow-clip rounded-[10px] top-[335px] w-[393px]" data-node-id="1288:1438" data-name="练习界面">
+        <div className="absolute bg-[var(--白色,white)] h-[756px] left-0 rounded-[27px] top-[113px] w-[393px]" data-node-id="1288:1439" />
+        <div className="absolute contents left-[15px] top-[337px]" data-node-id="1288:1440">
+          <div className="absolute h-[42px] left-[15px] top-[352px] w-[362.785px]" data-node-id="1288:1441">
+            <div className="absolute inset-[-26.19%_-2.82%_-26.19%_-2.93%]">
+              <img alt="" className="block max-w-none size-full" src={imgGroup82} />
+            </div>
+          </div>
+          <div className="absolute contents left-[65px] top-[337px]" data-node-id="1288:1444">
+            <div className="absolute h-[12.676px] left-[306.4px] top-[376.32px] w-[8.016px]" data-node-id="1288:1445">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgRectangle192} />
+            </div>
+            <div className="absolute contents left-[86px] top-[348px]" data-node-id="1288:1446">
+              <div className="absolute bg-gradient-to-r border border-[#d7e8fa] border-solid from-[#3081ec] h-[16.197px] left-[86px] rounded-[5.5px] to-[#d7e8fa] top-[348px] w-[8.016px]" data-node-id="1288:1447" />
+            </div>
+            <div className="absolute contents left-[110.2px] top-[368.44px]" data-node-id="1288:1448">
+              <div className="absolute bg-gradient-to-r border border-[rgba(255,166,15,0.52)] border-solid from-[#fa8102] h-[22.535px] left-[110.2px] rounded-[5.5px] to-[#9b4f00] top-[368.44px] w-[8.016px]" data-node-id="1288:1449" />
+            </div>
+            <div className="absolute bg-gradient-to-r border border-[rgba(255,245,170,0.56)] border-solid from-[#fecc4a] h-[19.014px] left-[138px] rounded-[5.5px] to-[#ffeb96] top-[337px] w-[8.016px]" data-node-id="1288:1450" />
+            <div className="absolute contents left-[65px] top-[347.31px]" data-node-id="1288:1451">
+              <div className="absolute contents left-[65px] top-[363px]" data-node-id="1288:1452">
+                <div className="absolute h-[9.859px] left-[65px] top-[363px] w-[10.202px]" data-node-id="1288:1453">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" height="9.859" src={imgEllipse81} width="10.202" />
+                </div>
+                <div className="absolute h-[9.859px] left-[165.8px] top-[363px] w-[10.202px]" data-node-id="1288:1454">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgEllipse82} />
+                </div>
+                <div className="absolute h-[9.859px] left-[140.6px] top-[363px] w-[10.202px]" data-node-id="1288:1455">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" height="9.859" src={imgEllipse81} width="10.202" />
+                </div>
+                <div className="absolute h-[9.859px] left-[241.41px] top-[363px] w-[10.202px]" data-node-id="1288:1456">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgEllipse82} />
+                </div>
+                <div className="absolute h-[9.859px] left-[266.61px] top-[363px] w-[10.202px]" data-node-id="1288:1457">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgEllipse86} />
+                </div>
+                <div className="absolute h-[9.859px] left-[317.01px] top-[363px] w-[10.202px]" data-node-id="1288:1458">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgEllipse82} />
+                </div>
+                <div className="absolute h-[9.859px] left-[291.81px] top-[363px] w-[10.202px]" data-node-id="1288:1459">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" height="9.859" src={imgEllipse81} width="10.202" />
+                </div>
+                <div className="absolute h-[9.859px] left-[90.2px] top-[363px] w-[10.202px]" data-node-id="1288:1460">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgEllipse79} />
+                </div>
+                <div className="absolute h-[9.859px] left-[115.4px] top-[363px] w-[10.202px]" data-node-id="1288:1461">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgEllipse80} />
+                </div>
+                <div className="absolute h-[9.859px] left-[191.01px] top-[363px] w-[10.202px]" data-node-id="1288:1462">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgEllipse86} />
+                </div>
+                <div className="absolute h-[9.859px] left-[216.21px] top-[363px] w-[10.202px]" data-node-id="1288:1463">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" height="9.859" src={imgEllipse81} width="10.202" />
+                </div>
+              </div>
+              <div className="absolute bg-gradient-to-r border border-[rgba(255,166,15,0.52)] border-solid from-[#fa8102] h-[22.535px] left-[220.96px] rounded-[5.5px] to-[#9b4f00] top-[347.31px] w-[8.016px]" data-node-id="1288:1464" />
+            </div>
+            <div className="absolute bg-gradient-to-r border border-[rgba(255,166,15,0.52)] border-solid from-[#fa8102] h-[29.577px] left-[249.38px] rounded-[5.5px] to-[#9b4f00] top-[355.76px] w-[8.016px]" data-node-id="1288:1465" />
+            <div className="absolute bg-gradient-to-r border border-[#d7e8fa] border-solid from-[#3081ec] h-[16.197px] left-[288px] rounded-[5.5px] to-[#d7e8fa] top-[352px] w-[8.016px]" data-node-id="1288:1466" />
+            <div className="absolute contents left-[188px] top-[368px]" data-node-id="1288:1467">
+              <div className="absolute bg-gradient-to-r border border-[rgba(255,245,170,0.56)] border-solid from-[#fecc4a] h-[30.282px] left-[188px] rounded-[5.5px] to-[#ffeb96] top-[368px] w-[8.016px]" data-node-id="1288:1468" />
+            </div>
+          </div>
+        </div>
+        <div className="-translate-x-1/2 absolute h-[46.123px] left-[calc(50%+0.05px)] top-[-0.16px] w-[393.09px]" data-node-id="1288:1469" data-name="iPhone X/Bars/StatusBar/On Light">
+          <div className="absolute h-[11.88px] right-[15.47px] top-[17.12px] w-[25.502px]" data-node-id="I1288:1469;229:997" data-name="Battery">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgBattery} />
+          </div>
+          <div className="absolute inset-[37.5%_11.79%_37.58%_84.13%]" data-node-id="I1288:1469;229:1001" data-name="Wifi">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgWifi} />
+          </div>
+          <div className="absolute inset-[37.5%_17.2%_38.26%_78.27%]" data-node-id="I1288:1469;229:1005" data-name="Cellular Connection">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCellularConnection} />
+          </div>
+          <p className="-translate-x-1/2 [word-break:break-word] absolute font-['PingFang_SC:Semibold'] h-[17.296px] leading-[0] left-[40.88px] not-italic text-[14.675px] text-black text-center top-[calc(50%-8.97px)] tracking-[-0.2935px] w-[56.605px]" data-node-id="I1288:1469;229:1010">
+            <span className="leading-[normal] tracking-[-0.3211px]">9:4</span>
+            <span className="leading-[normal]">1</span>
+          </p>
+        </div>
+        <div className="absolute contents left-0 top-[816px]" data-node-id="1288:1470" data-name="编组">
+          <div className="absolute h-[35.612px] left-0 top-[816px] w-[393px]" data-node-id="1288:1471" data-name="矩形" />
+          <div className="absolute contents left-[126.81px] top-[836.95px]" data-node-id="1288:1472" data-name="iPhone X/Bars/Tab Bar/5 Items备份">
+            <div className="absolute h-[5.237px] left-[126.81px] overflow-clip top-[836.95px] w-[140.432px]" data-node-id="1288:1473" data-name="iPhone X/Home Indicator/Home Indicator - On Light">
+              <div className="-translate-x-1/2 absolute bg-black bottom-[0.24px] h-[5px] left-[calc(50%-0.22px)] rounded-[100px] w-[134px]" data-node-id="1288:1474" />
+            </div>
+          </div>
+        </div>
+        <div className="absolute contents left-[228px] top-[691px]" data-node-id="1288:1475">
+          <div className="-translate-x-full -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['PingFang_SC:Light'] h-[10px] justify-center leading-[0] left-[360px] not-italic text-[#b6b6b6] text-[6px] text-right top-[696px] w-[132px]" data-node-id="1288:1476">
+            <p className="leading-[normal]">开启内容/语义提示会影响总评分数噢</p>
+          </div>
+          <div className="absolute left-[362px] size-[10px] top-[691px]" data-node-id="1288:1477">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgEllipse13} />
+          </div>
+          <div className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Inter:Medium'] font-medium h-[6px] justify-center leading-[0] left-[367px] not-italic text-[8px] text-center text-white top-[696px] w-[8px]" data-node-id="1288:1478">
+            <p className="leading-[normal]">?</p>
+          </div>
+        </div>
+        <div className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['PingFang_SC:Medium'] h-[23px] justify-center leading-[0] left-[207px] not-italic text-[20px] text-[color:var(--白色,white)] text-center top-[73.5px] w-[236px]" data-node-id="1288:1479">
+          <p className="leading-[normal]">{` 模拟练习进行中……`}</p>
+        </div>
+        <div className="absolute left-[102px] size-[11px] top-[68px]" data-node-id="1288:1480">
+          <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgEllipse14} />
+        </div>
+        <div className="absolute contents left-[38px] top-[628px]" data-node-id="1288:1481">
+          <div className="absolute contents left-[38px] top-[628px]" data-node-id="1288:1482">
+            <div className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['PingFang_SC:Regular'] justify-center leading-[0] left-[278px] not-italic text-[14px] text-black text-center top-[640px] whitespace-nowrap" data-node-id="1288:1483">
+              <p className="leading-[normal]">语义提示</p>
+            </div>
+            <div className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['PingFang_SC:Regular'] justify-center leading-[0] left-[278px] not-italic text-[14px] text-black text-center top-[670px] whitespace-nowrap" data-node-id="1288:1484">
+              <p className="leading-[normal]">内容提示</p>
+            </div>
+            <div className="absolute bg-[#fff8d3] h-[20px] left-[318px] rounded-[26px] top-[630px] w-[46px]" data-node-id="1288:1485" />
+            <div className="absolute bg-[#cbe1ff] h-[20px] left-[318px] rounded-[26px] top-[660px] w-[46px]" data-node-id="1288:1486" />
+            <div className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['Work_Sans:Medium'] font-medium h-[39px] justify-center leading-[0] left-[110.5px] text-[#2c4d7a] text-[32px] text-center top-[651.5px] w-[145px]" data-node-id="1288:1487">
+              <p className="leading-[99.7750015258789%]">- 00:09 -</p>
+            </div>
+            <div className="absolute left-[341px] size-[24px] top-[628px]" data-node-id="1288:1488">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgEllipse15} />
+            </div>
+          </div>
+          <div className="absolute left-[341px] size-[24px] top-[658px]" data-node-id="1288:1489">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgEllipse15} />
+          </div>
+        </div>
+        <div className="absolute h-[20px] left-[29px] top-[63px] w-[12px]" data-node-id="1288:1496">
+          <div className="absolute inset-[-2.5%_-4.17%]">
+            <img alt="" className="block max-w-none size-full" src={imgVector3} />
+          </div>
+        </div>
+        <div className="absolute contents left-[45px] top-[690px]" data-node-id="1288:1497">
+          <div className="absolute bg-[#3081ec] content-stretch flex flex-col items-start left-[269px] p-[8px] rounded-[4px] top-[742px]" data-node-id="1288:1498">
+            <div className="content-stretch flex gap-[6px] items-center relative shrink-0" data-node-id="1288:1499">
+              <div className="[word-break:break-word] flex flex-col font-['PingFang_SC:Medium'] justify-center leading-[0] not-italic relative shrink-0 text-[12px] text-[color:var(--白色,white)] text-center whitespace-nowrap" data-node-id="1288:1500">
+                <p className="leading-[normal]">结束并评估</p>
+              </div>
+              <div className="relative shrink-0 size-[12px]" data-node-id="1288:1501">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgFrame112} />
+              </div>
+            </div>
+          </div>
+          <div className="absolute left-[45px] size-[49px] top-[734px]" data-node-id="1288:1504">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGroup78} />
+          </div>
+          <div className="absolute contents left-[117px] top-[690px]" data-node-id="1288:1508">
+            <div className="absolute contents h-[132.815px] left-[117px] top-[690px] w-[134.606px]" data-node-id="1288:1509">
+              <div className="absolute contents h-[132.815px] left-[117px] top-[690px] w-[134.606px]" data-node-id="1288:1510">
+                <div className="absolute flex h-[127.78px] items-center justify-center left-[119.76px] top-[692.52px] w-[129.078px]" data-node-id="1288:1511">
+                  <div className="flex-none rotate-[-51.18deg]">
+                    <div className="h-[95.608px] relative w-[87.08px]">
+                      <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGroup27} />
+                    </div>
+                  </div>
+                </div>
+                <div className="absolute flex h-[109.819px] items-center justify-center left-[130.53px] top-[703.28px] w-[108.42px]" data-node-id="1288:1516">
+                  <div className="flex-none rotate-[-37.18deg]">
+                    <div className="h-[81.52px] relative w-[74.247px]">
+                      <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGroup26} />
+                    </div>
+                  </div>
+                </div>
+                <div className="absolute flex h-[92.103px] items-center justify-center left-[139.96px] top-[713.07px] w-[88.552px]" data-node-id="1288:1521">
+                  <div className="flex-none rotate-[-22.18deg]">
+                    <div className="h-[72.532px] relative w-[66.058px]">
+                      <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGroup25} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="absolute left-[140px] size-[87px] top-[721px]" data-node-id="1288:1526">
+              <div className="absolute left-[24px] size-[39px] top-[19px]" data-node-id="1288:1527" data-name="213麦克风 1">
+                <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={img2131} />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="absolute contents left-[48px] top-[147px]" data-node-id="1288:1528">
+          <div className="absolute h-[93.5px] left-[48px] top-[147px] w-[298px]" data-node-id="1288:1529">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGroup74} />
+          </div>
+          <div className="-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['PingFang_SC:Medium'] h-[32px] justify-center leading-[0] left-[58.69px] not-italic text-[#333] text-[14.675px] top-[174px] w-[275.442px]" data-node-id="1288:1532">
+            <p className="leading-[normal]">在表达赞赏的同时，适度谦虚和自我贬低，表现出对上司成就的尊重。</p>
+          </div>
+          <div className="absolute contents left-[48px] top-[208px]" data-node-id="1288:1533">
+            <div className="absolute contents left-[48px] top-[208px]" data-node-id="1288:1534">
+              <div className="absolute contents left-[48px] top-[208px]" data-node-id="1288:1535">
+                <div className="absolute flex h-[72.5px] items-center justify-center left-[48px] top-[208px] w-[293.251px]" data-node-id="1288:1536">
+                  <div className="-scale-y-100 flex-none rotate-180">
+                    <div className="h-[72.5px] relative w-[293.251px]">
+                      <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGroup71} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['PingFang_SC:Medium'] h-[32px] justify-center leading-[0] left-[65.81px] not-italic text-[#333] text-[14.675px] top-[235px] w-[252.884px]" data-node-id="1288:1539">
+                <p className="leading-[normal]">炫耀她丈夫的浪漫和能力，希望得到你的认可。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="absolute contents left-[-70px] top-[456px]" data-node-id="1288:1540">
+          <div className="absolute h-[149px] left-[-70px] top-[456px] w-[519px]" data-node-id="1288:1541">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGroup65} />
+          </div>
+          <p className="[word-break:break-word] absolute font-['PingFang_SC:Medium'] h-[42px] leading-[0] left-[34px] not-italic text-[#333] text-[14px] top-[537px] w-[325px]" data-node-id="1288:1544">
+            <span className="leading-[normal]">要不要跟我们一块去吃饭啊？我先生订了一个新开的法餐厅，真的难订啊。老公你是不是订了好</span>
+            <span className="leading-[normal] text-[#666]">几周？</span>
+          </p>
+          <p className="[word-break:break-word] absolute font-['PingFang_SC:Medium'] h-[21px] leading-[normal] left-[34px] not-italic text-[#666] text-[14px] top-[478px] w-[325px]" data-node-id="1288:1545">
+            美玲姐，你和姐夫真的是男才女貌，太登对了
+          </p>
+          <div className="absolute contents left-[34px] top-[520px]" data-node-id="1288:1546">
+            <div className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['PingFang_SC:Medium'] justify-center leading-[0] left-[calc(50%-147.5px)] not-italic text-[#3081ec] text-[10px] text-center top-[529px] whitespace-nowrap" data-node-id="1288:1547">
+              <p className="leading-[normal]">张美玲</p>
+            </div>
+            <div className="absolute contents left-[79px] top-[520px]" data-node-id="1288:1548">
+              <div className="absolute bg-[#3081ec] h-[3.148px] left-[79px] top-[526.93px] w-[3px]" data-node-id="1288:1549" />
+              <div className="absolute bg-[#666] h-[3.148px] left-[139px] top-[526.93px] w-[3px]" data-node-id="1288:1550" />
+              <div className="absolute bg-[#666] h-[4.407px] left-[134px] top-[526.3px] w-[3px]" data-node-id="1288:1551" />
+              <div className="absolute bg-[#666] h-[7.556px] left-[129px] top-[525.04px] w-[3px]" data-node-id="1288:1552" />
+              <div className="absolute bg-[#666] h-[14.481px] left-[124px] top-[521.26px] w-[3px]" data-node-id="1288:1553" />
+              <div className="absolute bg-[#666] h-[9.444px] left-[119px] top-[523.78px] w-[3px]" data-node-id="1288:1554" />
+              <div className="absolute bg-[#3081ec] h-[5.037px] left-[114px] top-[526.3px] w-[3px]" data-node-id="1288:1555" />
+              <div className="absolute bg-[#3081ec] h-[9.444px] left-[109px] top-[523.78px] w-[3px]" data-node-id="1288:1556" />
+              <div className="absolute bg-[#3081ec] h-[17px] left-[104px] top-[520px] w-[3px]" data-node-id="1288:1557" />
+              <div className="absolute bg-[#3081ec] h-[9.444px] left-[99px] top-[523.78px] w-[3px]" data-node-id="1288:1558" />
+              <div className="absolute bg-[#3081ec] h-[4.407px] left-[94px] top-[526.3px] w-[3px]" data-node-id="1288:1559" />
+              <div className="absolute bg-[#3081ec] h-[2.519px] left-[89px] top-[527.56px] w-[3px]" data-node-id="1288:1560" />
+              <div className="absolute bg-[#3081ec] h-[4.407px] left-[84px] top-[526.3px] w-[3px]" data-node-id="1288:1561" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

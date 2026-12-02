@@ -1,0 +1,15 @@
+[Unit]
+Description=Easeit OTA file relay (HTTP PUT receiver on port 8080)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/tmp/mcu2uart/ota-test-v2
+ExecStart=/usr/bin/python3 -u -c "from http.server import HTTPServer, SimpleHTTPRequestHandler; import os; H = type('H', (SimpleHTTPRequestHandler,), {'do_PUT': lambda self: (open(self.translate_path(self.path), 'wb').write(self.rfile.read(int(self.headers.get('Content-Length', 0)))), self.send_response(201), self.end_headers()), 'log_message': lambda self, fmt, *args: print('RELAY', fmt % args, flush=True)}); HTTPServer(('0.0.0.0', 8080), H).serve_forever()"
+Restart=always
+RestartSec=5
+StandardOutput=append:/var/log/ota-relay.log
+StandardError=append:/var/log/ota-relay.log
+
+[Install]
+WantedBy=multi-user.target

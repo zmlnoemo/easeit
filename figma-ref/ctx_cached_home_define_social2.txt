@@ -1,0 +1,207 @@
+const imgFrame60 = "https://www.figma.com/api/mcp/asset/4deee014-174f-4192-ba17-b70bce434a9a.svg";
+const img = "https://www.figma.com/api/mcp/asset/33488644-cfbd-46e0-b1d8-9a5a68c1ea22.svg";
+const img1 = "https://www.figma.com/api/mcp/asset/43c9b039-f779-405b-b3e7-5a9864d7d9c0.svg";
+const img2 = "https://www.figma.com/api/mcp/asset/c39287e2-0f8b-4c38-8588-f16272b48152.svg";
+const imgFrame250 = "https://www.figma.com/api/mcp/asset/d191fa5e-cdda-49fd-9447-d9c6a27cbe9b.svg";
+const imgVector = "https://www.figma.com/api/mcp/asset/44a6cc5b-a6ad-4bfb-af60-51d81dd1f4e4.svg";
+const imgVector1 = "https://www.figma.com/api/mcp/asset/6a455c3a-533e-49b8-9231-96dfbcbbbc8e.svg";
+const imgVector2 = "https://www.figma.com/api/mcp/asset/d1500a1c-0273-411c-b71a-ccf2a517fb52.svg";
+const imgVector3 = "https://www.figma.com/api/mcp/asset/f46ac9ba-0987-46f1-9475-74cefafa9744.svg";
+const imgVector4 = "https://www.figma.com/api/mcp/asset/cc7b3f2a-2577-4f6b-bebd-c6b9ad16432b.svg";
+const img3 = "https://www.figma.com/api/mcp/asset/76faf25a-436a-468c-ac64-390a00e604a4.svg";
+const img4 = "https://www.figma.com/api/mcp/asset/0ada6876-6822-4478-96ba-f685cd7b3129.svg";
+const imgArrow7 = "https://www.figma.com/api/mcp/asset/bce60329-bada-433a-ad72-9ef0fe46d4f4.svg";
+const imgFrame352 = "https://www.figma.com/api/mcp/asset/2744c0e6-37b3-4ae5-b5b1-28d57f9bfe5b.svg";
+const imgBattery = "https://www.figma.com/api/mcp/asset/8288380b-9b8d-4266-971c-a740f12f333d.svg";
+const imgWifi = "https://www.figma.com/api/mcp/asset/f60342dc-38aa-49f9-ad17-c323aa69fe9b.svg";
+const imgCellularConnection = "https://www.figma.com/api/mcp/asset/02631113-e708-4265-913e-719dc29c1a40.svg";
+
+type Frame63Props = {
+  className?: string;
+  property1?: "Default" | "Variant4";
+};
+
+function Frame63({ className, property1 = "Default" }: Frame63Props) {
+  const isDefault = property1 === "Default";
+  const isVariant4 = property1 === "Variant4";
+  return (
+    <div className={className || "content-stretch flex gap-[8px] items-start relative"} id={isVariant4 ? "node-1322_2599" : "node-1322_2531"}>
+      {isDefault && (
+        <div className="bg-white border border-[#3081ec] border-solid h-[80px] overflow-clip relative rounded-[12px] shrink-0 w-[74px]" data-node-id="1322:2503">
+          <div className="absolute left-[5px] size-[12px] top-[5px]" data-node-id="1322:2504">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgFrame60} />
+          </div>
+          <div className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute capitalize flex flex-col font-['PingFang_SC:Regular'] justify-center leading-[0] left-1/2 not-italic text-[#1a1a1a] text-[12px] text-center top-[67.5px] whitespace-nowrap" data-node-id="1322:2508">
+            <p className="leading-[normal]">朋友</p>
+          </div>
+          <div className="-translate-x-1/2 -translate-y-1/2 absolute left-1/2 size-[40px] top-[calc(50%-2px)]" data-node-id="1322:2509" data-name="社群">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={img} />
+          </div>
+        </div>
+      )}
+      <button className="bg-white block cursor-pointer h-[80px] overflow-clip relative rounded-[12px] shrink-0 w-[74px]" id={isVariant4 ? "node-1322_2600" : "node-1322_2514"}>
+        <div className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute capitalize flex flex-col font-['PingFang_SC:Regular'] justify-center leading-[0] left-1/2 not-italic text-[#1a1a1a] text-[12px] text-center top-[68.5px] whitespace-nowrap" id={isVariant4 ? "node-1322_2601" : "node-1322_2515"}>
+          <p className="leading-[normal]">{isVariant4 ? "朋友" : "同学"}</p>
+        </div>
+        <div className={`-translate-x-1/2 -translate-y-1/2 absolute left-1/2 ${isVariant4 ? "size-[40px] top-[calc(50%-2px)]" : "h-[37.037px] top-[calc(50%-2.48px)] w-[40px]"}`} id={isVariant4 ? "node-1322_2602" : "node-1322_2516"} data-name="社群">
+          <img alt="" className="absolute block inset-0 max-w-none size-full" src={isVariant4 ? img : img1} />
+        </div>
+      </button>
+      <button className="bg-white block cursor-pointer h-[80px] overflow-clip relative rounded-[12px] shrink-0 w-[74px]" id={isVariant4 ? "node-1322_2607" : "node-1322_2520"}>
+        <div className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute capitalize flex flex-col font-['PingFang_SC:Regular'] justify-center leading-[0] left-1/2 not-italic text-[#1a1a1a] text-[12px] text-center top-[68.5px] whitespace-nowrap" id={isVariant4 ? "node-1322_2608" : "node-1322_2521"}>
+          <p className="leading-[normal]">{isVariant4 ? "同学" : "同事"}</p>
+        </div>
+        <div className={`-translate-x-1/2 -translate-y-1/2 absolute left-1/2 ${isVariant4 ? "h-[37.037px] top-[calc(50%-2.48px)] w-[40px]" : "h-[35.889px] top-[calc(50%-1.89px)] w-[34px]"}`} id={isVariant4 ? "node-1322_2609" : "node-1322_2522"} data-name="社群">
+          <img alt="" className="absolute block inset-0 max-w-none size-full" src={isVariant4 ? img1 : img2} />
+        </div>
+      </button>
+      {isDefault && (
+        <div className="bg-white border border-[#3081ec] border-dashed h-[80px] overflow-clip relative rounded-[12px] shrink-0 w-[74px]" data-node-id="1322:2527">
+          <div className="-translate-x-1/2 -translate-y-1/2 absolute left-1/2 size-[24px] top-1/2" data-node-id="1322:2528">
+            <div className="absolute inset-[-4.17%]">
+              <img alt="" className="block max-w-none size-full" src={imgFrame250} />
+            </div>
+          </div>
+        </div>
+      )}
+      {isVariant4 && (
+        <>
+          <button className="bg-white block cursor-pointer h-[80px] overflow-clip relative rounded-[12px] shrink-0 w-[74px]" data-node-id="1322:2613">
+            <div className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute capitalize flex flex-col font-['PingFang_SC:Regular'] justify-center leading-[0] left-1/2 not-italic text-[#1a1a1a] text-[12px] text-center top-[68.5px] whitespace-nowrap" data-node-id="1322:2614">
+              <p className="leading-[normal]">同事</p>
+            </div>
+            <div className="-translate-x-1/2 -translate-y-1/2 absolute h-[35.889px] left-1/2 top-[calc(50%-1.89px)] w-[34px]" data-node-id="1322:2615" data-name="社群">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={img2} />
+            </div>
+          </button>
+          <div className="bg-white border border-[#3081ec] border-dashed h-[80px] overflow-clip relative rounded-[12px] shrink-0 w-[74px]" data-node-id="1322:2624">
+            <div className="-translate-x-1/2 -translate-y-1/2 absolute left-1/2 size-[24px] top-1/2" data-node-id="1322:2625">
+              <div className="absolute inset-[-4.17%]">
+                <img alt="" className="block max-w-none size-full" src={imgFrame250} />
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+type Frame268Props = {
+  className?: string;
+  property1?: "女" | "默认";
+};
+
+function Frame268({ className, property1 = "女" }: Frame268Props) {
+  const is = property1 === "默认";
+  return (
+    <div className={className || `h-[45px] relative w-[321px] ${is ? "cursor-pointer" : ""}`} id={is ? "node-1322_2423" : "node-1322_2406"}>
+      <button className={`absolute bg-white block h-[45px] left-0 overflow-clip rounded-[8px] top-0 w-[150px] ${is ? "" : "cursor-pointer"}`} id={is ? "node-1322_2424" : "node-1322_2392"}>
+        <div className="absolute h-[28px] left-[61px] overflow-clip right-[61px] top-[9px]" id={is ? "node-1322_2425" : "node-1322_2393"} data-name="男">
+          <div className="absolute inset-[33.93%_34.22%_6.25%_6.29%]" id={is ? "node-1322_2426" : "node-1322_2394"} data-name="Vector">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgVector} />
+          </div>
+          <div className="absolute inset-[6.31%_6.28%_19.99%_20.01%]" id={is ? "node-1322_2427" : "node-1322_2395"} data-name="Vector">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgVector1} />
+          </div>
+          <div className="absolute inset-[39.29%_56.07%_52.51%_35.73%]" id={is ? "node-1322_2428" : "node-1322_2396"} data-name="Vector">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgVector2} />
+          </div>
+          <div className="absolute inset-[56.12%_39.24%_35.68%_52.56%]" id={is ? "node-1322_2429" : "node-1322_2397"} data-name="Vector">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgVector3} />
+          </div>
+          <div className="absolute inset-[53.25%_52.63%_32.25%_32.86%]" id={is ? "node-1322_2430" : "node-1322_2398"} data-name="Vector">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgVector4} />
+          </div>
+        </div>
+      </button>
+      {property1 === "女" && (
+        <div className="absolute bg-[#3081ec] h-[45px] left-[171px] overflow-clip rounded-[8px] top-0 w-[150px]" data-node-id="1322:2399">
+          <div className="absolute left-[61px] size-[28px] top-[9px]" data-node-id="1322:2400" data-name="女">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={img3} />
+          </div>
+        </div>
+      )}
+      {is && (
+        <button className="absolute bg-[var(--白色,white)] block h-[45px] left-[171px] overflow-clip rounded-[8px] top-0 w-[150px]" data-node-id="1322:2445">
+          <div className="absolute left-[61px] size-[28px] top-[9px]" data-node-id="1322:2446" data-name="女">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={img4} />
+          </div>
+        </button>
+      )}
+    </div>
+  );
+}
+
+export default function Component1() {
+  return (
+    <div className="bg-[#cbe1ff] overflow-clip relative rounded-[10px] size-full" data-node-id="1362:2768" data-name="定义社交1">
+      <div className="-translate-x-1/2 -translate-y-1/2 absolute backdrop-blur-[2px] h-[852px] left-1/2 overflow-clip top-1/2 w-[393px]" data-node-id="1362:2830" data-name="iPhone 14 & 15 Pro - 7">
+        <a className="absolute bg-[#3081ec] block cursor-pointer drop-shadow-[2px_4px_4px_rgba(115,156,214,0.5)] h-[54px] left-[49px] rounded-[77px] top-[647px] w-[287px]" data-node-id="1362:2831">
+          <div className="-translate-x-1/2 -translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['PingFang_SC:Medium'] justify-center leading-[0] left-[calc(50%+0.5px)] not-italic text-[20px] text-center text-white top-[calc(50%-1px)] whitespace-nowrap" data-node-id="1362:2832">
+            <p className="leading-[normal]">进入实战</p>
+          </div>
+          <div className="absolute h-0 left-[247px] top-[27.16px] w-[20px]" data-node-id="1362:2833">
+            <div className="absolute inset-[-7.36px_-5%]">
+              <img alt="" className="block max-w-none size-full" src={imgArrow7} />
+            </div>
+          </div>
+        </a>
+        <button className="absolute block cursor-pointer left-[24px] size-[36px] top-[40px]" data-node-id="1362:2834">
+          <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgFrame352} />
+        </button>
+        <div className="-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['PingFang_SC:Medium'] justify-center leading-[0] left-[36px] not-italic text-[#3081ec] text-[24px] top-[204px] uppercase whitespace-nowrap" data-node-id="1362:2836">
+          <p className="leading-[normal]">定义你的社交场景</p>
+        </div>
+        <div className="-translate-y-1/2 [word-break:break-word] absolute flex flex-col font-['PingFang_SC:Regular'] justify-center leading-[0] left-[36px] not-italic text-[#666] text-[16px] top-[234px] uppercase whitespace-nowrap" data-node-id="1362:2837">
+          <p className="leading-[normal]">{`设置对话数字人&自定义主题`}</p>
+        </div>
+        <div className="absolute content-stretch flex flex-col gap-[16px] items-start left-[36px] top-[276px]" data-node-id="1362:2838">
+          <div className="[word-break:break-word] flex flex-col font-['PingFang_SC:Medium'] justify-center leading-[0] not-italic relative shrink-0 text-[#3081ec] text-[16px] uppercase whitespace-nowrap" data-node-id="1362:2839">
+            <p className="leading-[normal]">1.对话人姓名</p>
+          </div>
+          <div className="bg-white h-[45px] relative rounded-[12px] shrink-0 w-[321px]" data-node-id="1362:2840" />
+          <div className="[word-break:break-word] flex flex-col font-['PingFang_SC:Medium'] justify-center leading-[0] not-italic relative shrink-0 text-[#3081ec] text-[16px] uppercase whitespace-nowrap" data-node-id="1362:2841">
+            <p className="leading-[normal]">2.性别</p>
+          </div>
+          <Frame268 className="cursor-pointer h-[45px] relative shrink-0 w-[321px]" property1="默认" />
+          <div className="[word-break:break-word] flex flex-col font-['PingFang_SC:Medium'] justify-center leading-[0] not-italic relative shrink-0 text-[#3081ec] text-[16px] uppercase whitespace-nowrap" data-node-id="1362:2843">
+            <p className="leading-[normal]">3.关系</p>
+          </div>
+          <Frame63 className="content-stretch flex gap-[8px] items-start relative shrink-0" property1="Variant4" />
+        </div>
+        <div className="-translate-x-1/2 absolute bottom-[4.39px] contents left-1/2" data-node-id="1362:2845" data-name="编组">
+          <div className="-translate-x-1/2 absolute bottom-[4.39px] h-[35.612px] left-1/2 w-[393px]" data-node-id="1362:2846" data-name="矩形" />
+          <div className="-translate-x-1/2 absolute bottom-[13.81px] contents left-[calc(50%+0.52px)]" data-node-id="1362:2847" data-name="iPhone X/Bars/Tab Bar/5 Items备份">
+            <div className="-translate-x-1/2 absolute bottom-[13.81px] h-[5.237px] left-[calc(50%+0.52px)] overflow-clip w-[140.432px]" data-node-id="1362:2848" data-name="iPhone X/Home Indicator/Home Indicator - On Light">
+              <div className="-translate-x-1/2 absolute bg-black bottom-[0.24px] h-[5px] left-[calc(50%-0.22px)] rounded-[100px] w-[134px]" data-node-id="1362:2849" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="-translate-x-1/2 absolute bottom-[-263.61px] contents left-1/2" data-node-id="1362:2850" data-name="编组">
+        <div className="-translate-x-1/2 absolute bottom-[-263.61px] h-[35.612px] left-1/2 w-[393px]" data-node-id="1362:2851" data-name="矩形" />
+        <div className="-translate-x-1/2 absolute bottom-[-254.19px] contents left-[calc(50%+0.52px)]" data-node-id="1362:2852" data-name="iPhone X/Bars/Tab Bar/5 Items备份">
+          <div className="-translate-x-1/2 absolute bottom-[-254.19px] h-[5.237px] left-[calc(50%+0.52px)] overflow-clip w-[140.432px]" data-node-id="1362:2853" data-name="iPhone X/Home Indicator/Home Indicator - On Light">
+            <div className="-translate-x-1/2 absolute bg-black bottom-[0.24px] h-[5px] left-[calc(50%-0.22px)] rounded-[100px] w-[134px]" data-node-id="1362:2854" />
+          </div>
+        </div>
+      </div>
+      <div className="-translate-x-1/2 absolute h-[46.123px] left-[calc(50%+0.05px)] top-[-0.16px] w-[393.09px]" data-node-id="1362:2855" data-name="iPhone X/Bars/StatusBar/On Light">
+        <div className="absolute h-[11.88px] right-[15.47px] top-[17.12px] w-[25.502px]" data-node-id="I1362:2855;229:997" data-name="Battery">
+          <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgBattery} />
+        </div>
+        <div className="absolute inset-[37.5%_11.79%_37.58%_84.13%]" data-node-id="I1362:2855;229:1001" data-name="Wifi">
+          <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgWifi} />
+        </div>
+        <div className="absolute inset-[37.5%_17.2%_38.26%_78.27%]" data-node-id="I1362:2855;229:1005" data-name="Cellular Connection">
+          <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCellularConnection} />
+        </div>
+        <p className="-translate-x-1/2 [word-break:break-word] absolute font-['PingFang_SC:Semibold'] h-[17.296px] leading-[0] left-[40.88px] not-italic text-[14.675px] text-black text-center top-[calc(50%-8.97px)] tracking-[-0.2935px] w-[56.605px]" data-node-id="I1362:2855;229:1010">
+          <span className="leading-[normal] tracking-[-0.3211px]">9:4</span>
+          <span className="leading-[normal]">1</span>
+        </p>
+      </div>
+    </div>
+  );
+}

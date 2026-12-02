@@ -1,0 +1,153 @@
+{
+  "source": {
+    "fileKey": "9z8fa1Ht7mp0IsjbuB2z5I",
+    "fileName": "ASD低高保真",
+    "page": "02_组件与资源归档",
+    "section": "组件与UI参考 (4017:13170)",
+    "extractedAt": "2026-11-14",
+    "method": "Figma internal figma.* API via CDP Runtime.evaluate"
+  },
+  "paintStyles": [
+    { "name": "基础蓝", "type": "SOLID", "color": "#3081ec", "opacity": 1 },
+    { "name": "浅蓝", "type": "SOLID", "color": "#cbe1ff", "opacity": 1 },
+    { "name": "深蓝", "type": "SOLID", "color": "#2c4d7a", "opacity": 1 },
+    { "name": "基础黄", "type": "SOLID", "color": "#f0e487", "opacity": 1 },
+    { "name": "浅黄", "type": "SOLID", "color": "#fff8d3", "opacity": 1 },
+    { "name": "深黄", "type": "SOLID", "color": "#857e44", "opacity": 1 },
+    { "name": "深灰字", "type": "SOLID", "color": "#333333", "opacity": 1 },
+    { "name": "浅灰字", "type": "SOLID", "color": "#666666", "opacity": 1 },
+    { "name": "3", "type": "IMAGE", "color": null },
+    { "name": "1", "type": "IMAGE", "color": null },
+    { "name": "2", "type": "IMAGE", "color": null },
+    {
+      "name": "渐变黄", "type": "GRADIENT_LINEAR",
+      "stops": [
+        { "pos": 0, "color": "#e6d370" },
+        { "pos": 0.5, "color": "#f0e487" },
+        { "pos": 1, "color": "#f8f0b5" }
+      ]
+    },
+    {
+      "name": "边框渐变蓝", "type": "GRADIENT_LINEAR",
+      "stops": [
+        { "pos": 0, "color": "#739cd6" },
+        { "pos": 1, "color": "#9cb8e2" }
+      ]
+    },
+    {
+      "name": "Linear (2 paints)", "type": "GRADIENT_LINEAR + IMAGE",
+      "stops": [
+        { "pos": 0, "color": "#bed6fb" },
+        { "pos": 1, "color": "#3081ec" }
+      ]
+    },
+    {
+      "name": "渐变蓝2", "type": "GRADIENT_LINEAR",
+      "stops": [
+        { "pos": 0, "color": "#99c2f9" },
+        { "pos": 1, "color": "#3081ec" }
+      ]
+    },
+    {
+      "name": "按钮渐变蓝", "type": "GRADIENT_LINEAR",
+      "stops": [
+        { "pos": 0, "color": "#99c2f9", "alpha": 0.3 },
+        { "pos": 1, "color": "#99c2f9" }
+      ]
+    },
+    {
+      "name": "蓝色按钮渐变", "type": "GRADIENT_LINEAR",
+      "stops": [
+        { "pos": 0, "color": "#99c2f9", "alpha": 0.3 },
+        { "pos": 1, "color": "#99c2f9" }
+      ]
+    },
+    {
+      "name": "蓝黄渐变", "type": "GRADIENT_LINEAR",
+      "stops": [
+        { "pos": 0, "color": "#d7e8fa" },
+        { "pos": 0.821, "color": "#f4f7ec" },
+        { "pos": 1, "color": "#f6f3df" }
+      ]
+    },
+    {
+      "name": "蓝黄渐变2", "type": "GRADIENT_LINEAR",
+      "stops": [
+        { "pos": 0, "color": "#d7e8fa" },
+        { "pos": 0.631, "color": "#e6f0f4" },
+        { "pos": 1, "color": "#fffdea" }
+      ]
+    },
+    {
+      "name": "浅黄渐变", "type": "GRADIENT_LINEAR",
+      "stops": [
+        { "pos": 0, "color": "#fff8d3" },
+        { "pos": 1, "color": "#fff8d3", "alpha": 0 }
+      ]
+    },
+    {
+      "name": "橙黄渐变", "type": "GRADIENT_LINEAR",
+      "stops": [
+        { "pos": 0, "color": "#fecc4a" },
+        { "pos": 1, "color": "#f0e487" }
+      ]
+    }
+  ],
+  "effectStyles": [
+    {
+      "name": "蓝色阴影", "type": "DROP_SHADOW",
+      "color": "rgba(115, 156, 214, 0.5)", "offset": { "x": 2, "y": 4 }, "radius": 8, "spread": 0
+    },
+    {
+      "name": "黑色阴影1", "type": "DROP_SHADOW",
+      "color": "rgba(0, 0, 0, 0.25)", "offset": { "x": 2, "y": 2 }, "radius": 4, "spread": 0
+    },
+    {
+      "name": "按钮1", "type": "INNER_SHADOW ×2",
+      "effects": [
+        { "color": "rgba(255, 255, 255, 0.25)", "offset": { "x": -8, "y": 8 }, "radius": 8 },
+        { "color": "rgba(27, 120, 243, 0.25)", "offset": { "x": 4, "y": -4 }, "radius": 8 }
+      ]
+    },
+    {
+      "name": "黑色阴影淡", "type": "DROP_SHADOW",
+      "color": "rgba(0, 0, 0, 0.05)", "offset": { "x": 0, "y": 4 }, "radius": 8, "spread": 0
+    },
+    {
+      "name": "Drop Shadow", "type": "DROP_SHADOW",
+      "color": "rgba(115, 156, 214, 1)", "offset": { "x": 2, "y": 4 }, "radius": 12, "spread": 0
+    },
+    {
+      "name": "黄色阴影", "type": "DROP_SHADOW",
+      "color": "rgba(255, 166, 15, 0.2)", "offset": { "x": 2, "y": 4 }, "radius": 8, "spread": 0
+    },
+    {
+      "name": "选中蓝色阴影", "type": "DROP_SHADOW",
+      "color": "rgba(115, 156, 214, 1)", "offset": { "x": 2, "y": 4 }, "radius": 12, "spread": 0
+    }
+  ],
+  "textStyles": [],
+  "uiKitPanels": [
+    { "id": "4017:13172", "name": "01颜色", "w": 852, "h": 1098, "sections": ["主题色", "辅助色", "渐变"] },
+    { "id": "4017:13196", "name": "02文本", "w": 852, "h": 732, "sections": ["字号层级", "字重", "颜色对比度"] },
+    { "id": "4017:13239", "name": "03图标", "w": 852, "h": 1098, "sections": ["图标库 40×40 / 24×24"] },
+    { "id": "4017:13884", "name": "04布局", "w": 852, "h": 1098, "sections": ["间距 2×4 / 2×8 / 2×12"] },
+    { "id": "4017:13887", "name": "05圆角", "w": 852, "h": 1098, "sections": ["圆角阶梯"] },
+    { "id": "4017:13890", "name": "06按钮", "w": 852, "h": 1098, "sections": ["主/次/文本/图标/加载/禁用"] }
+  ],
+  "componentSets": [
+    { "id": "4017:13901", "name": "Frame 59", "type": "COMPONENT_SET", "x": 4100, "y": 120, "w": 136, "h": 170 },
+    { "id": "4017:13911", "name": "Frame 286", "type": "COMPONENT_SET", "x": 4416, "y": 120, "w": 140, "h": 1219 },
+    { "id": "4017:14007", "name": "Component 3", "type": "COMPONENT_SET", "x": 4736, "y": 120, "w": 353, "h": 113 },
+    { "id": "4017:14080", "name": "Frame 289", "type": "COMPONENT_SET", "x": 5269, "y": 120, "w": 588, "h": 460 },
+    { "id": "4017:14111", "name": "Component 6", "type": "COMPONENT_SET", "x": 6037, "y": 120, "w": 3400, "h": 112 },
+    { "id": "4017:14662", "name": "Frame 268", "type": "COMPONENT_SET", "x": 80, "y": 2785, "w": 361, "h": 215 },
+    { "id": "4017:14708", "name": "Component 7", "type": "COMPONENT_SET", "x": 621, "y": 2785, "w": 3501, "h": 94 },
+    { "id": "4017:15392", "name": "Frame 85", "type": "COMPONENT", "x": 5455, "y": 2785, "w": 200, "h": 40 },
+    { "id": "4017:15394", "name": "Frame 90", "type": "COMPONENT", "x": 5835, "y": 2785, "w": 200, "h": 40 },
+    { "id": "4049:26617", "name": "Group 25", "type": "GROUP", "x": 4892, "y": 327, "w": 42, "h": 46 },
+    { "id": "4049:26622", "name": "Frame 233", "type": "FRAME", "x": 4736, "y": 512, "w": 152, "h": 151 },
+    { "id": "4049:26629", "name": "Component 4", "type": "FRAME", "x": 4737, "y": 307, "w": 131, "h": 131 },
+    { "id": "4049:26649", "name": "Frame 290", "type": "FRAME", "x": 4956, "y": 512, "w": 152, "h": 151 }
+  ]
+}
