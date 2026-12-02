@@ -31,10 +31,18 @@ export type DimKey = (typeof SSIS_DIMS)[number]['key']
  *   容器 822×822，中心 (411,411)，五边形外接圆半径 351.6（822/2 × 0.855）
  *   沟通在正上方 (-90°)，其余顺时针每次 +72°
  *   标签框 71×64，位于各轴向外 338px 处
+ *
+ * 注意「标签框 71×64，轴向外 338px」：
+ *   338 < RADIUS(351.6)，所以标签中心**落在网格环内侧一点**，
+ *   靠 71px 的标签框宽度向外溢出到 338±35 = 303..373。
+ *   Figma 记录页实测：网格环包围盒 x 18–370，正好吻合。
+ *   所以标签中心半径取 338，不是 RADIUS+8 —— 之前那个值把标签推到框外被裁掉了。
  */
 const RADAR_SIZE = 822
 const CENTER = RADAR_SIZE / 2
 const RADIUS = 351.6
+/** 标签中心距圆心的距离（Figma: 338px） */
+const LABEL_RADIUS = 338
 
 function polar(angleDeg: number, r: number) {
   const rad = ((angleDeg - 90) * Math.PI) / 180
@@ -58,10 +66,13 @@ export function RadarChart({
   scores,
   size = 393,
   className = '',
+  /** 是否显示维度标签（中文 + 英文）。Figma 报告页有，记录页小图没有。 */
+  showLabels = true,
 }: {
   scores: Partial<Record<DimKey, number>>
   size?: number
   className?: string
+  showLabels?: boolean
 }) {
   const scale = size / RADAR_SIZE
   const toPct = (n: number) => `${(n * scale).toFixed(2)}px`
@@ -72,9 +83,18 @@ export function RadarChart({
     return polar(i * 72, (RADIUS * v) / 100)
   })
 
-  // 维度标签位置：轴向外 338px
+  /**
+   * 维度标签位置。
+   *
+   * Figma 稿里标签框 71×64 位于「网格外」，整个画面 822×822 里网格外半径是 351.6，
+   * 标签中心落在 338px 处 —— 也就是**标签压在网格环上/略微出框**。
+   * 之前按 RADIUS + 8 = 359.6 算，标签被推到 822 的框外，
+   * 再被外层 overflow-hidden 裁掉，记录页只剩「主张 / 沟通 / 控制」三行残缺标签。
+   *
+   * 现在按 Figma 的 338px 放，和原稿一致且仍在 822 框内。
+   */
   const labelPositions = SSIS_DIMS.map((_, i) => {
-    const p = polar(i * 72, RADIUS + 8)
+    const p = polar(i * 72, LABEL_RADIUS)
     return { x: p.x * scale, y: p.y * scale }
   })
 
@@ -144,19 +164,31 @@ export function RadarChart({
       </svg>
 
       {/* 维度标签（中文 + 英文） */}
-      {labelPositions.map((p, i) => {
-        const d = SSIS_DIMS[i]
-        return (
-          <div
-            key={d.key}
-            className="absolute -translate-x-1/2 -translate-y-1/2 text-center"
-            style={{ left: p.x, top: p.y }}
-          >
-            <p className="text-[16px] leading-tight text-[#333]">{d.cn}</p>
-            <p className="text-[12px] leading-tight text-[#666]">{d.en}</p>
-          </div>
-        )
-      })}
+      {showLabels
+        ? labelPositions.map((p, i) => {
+            const d = SSIS_DIMS[i]
+            return (
+              <div
+                key={d.key}
+                className="absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-center"
+                style={{ left: p.x, top: p.y }}
+              >
+                <p
+                  className="font-medium leading-tight text-[#333]"
+                  style={{ fontSize: `${Math.round((16 * size) / 393)}px` }}
+                >
+                  {d.cn}
+                </p>
+                <p
+                  className="leading-tight text-[#666]"
+                  style={{ fontSize: `${Math.round((12 * size) / 393)}px` }}
+                >
+                  {d.en}
+                </p>
+              </div>
+            )
+          })
+        : null}
     </div>
   )
 }

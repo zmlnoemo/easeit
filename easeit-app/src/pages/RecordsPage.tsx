@@ -110,33 +110,32 @@ export default function RecordsPage() {
         </section>
 
         {/* 雷达图 + 维度得分 */}
-        <section className="mt-4 overflow-hidden rounded-card bg-white p-4 shadow-card">
-          <div className="flex items-center gap-2">
-            {/* 雷达图（左侧，小尺寸） */}
-            <div className="w-[150px] shrink-0">
-              <RadarChart scores={trendScores} size={150} />
-            </div>
-
-            {/* 维度得分列表（右侧，编号 1–5） */}
-            <ul className="min-w-0 flex-1 space-y-2.5">
-              {DIMS.map((d, i) => (
-                <li key={d.key} className="flex items-center gap-2">
-                  <span
-                    className="flex size-[18px] shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-medium text-[#7A7339]"
-                    aria-hidden="true"
-                  >
-                    {i + 1}
-                  </span>
-                  <span className="min-w-0 flex-1 truncate text-[13px] text-[#333]">{d.cn}</span>
-                  <span className="shrink-0 text-[13px] font-medium tabular-nums text-[#3081EC]">
-                    {trendScores[d.key]}
-                  </span>
-                </li>
-              ))}
-            </ul>
+        <section className="mt-4 overflow-hidden rounded-card bg-[#F7F4E1] p-4 shadow-card">
+          {/* Figma 记录页：雷达图占满卡片宽度，五维标签环绕网格环 */}
+          <div className="flex justify-center">
+            <RadarChart scores={trendScores} size={393} className="w-full max-w-[345px]" />
           </div>
+
+          {/* 维度得分：编号 1–5 + 分数（Figma 记录页右侧列式排布） */}
+          <ul className="mt-3 space-y-1.5">
+            {DIMS.map((d, i) => (
+              <li key={d.key} className="flex items-center gap-2">
+                <span
+                  className="flex size-[18px] shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-medium text-[#7A7339]"
+                  aria-hidden="true"
+                >
+                  {i + 1}
+                </span>
+                <span className="min-w-0 flex-1 truncate text-[13px] text-[#333]">{d.cn}</span>
+                <span className="shrink-0 text-[13px] font-medium tabular-nums text-[#3081EC]">
+                  {trendScores[d.key]}
+                </span>
+              </li>
+            ))}
+          </ul>
+
           {trend?.count ? (
-            <p className="mt-2 text-center text-[11px] text-ink-faint">
+            <p className="mt-2.5 text-center text-[11px] text-ink-faint">
               基于最近 {trend.count} 次真实训练记录
             </p>
           ) : null}
