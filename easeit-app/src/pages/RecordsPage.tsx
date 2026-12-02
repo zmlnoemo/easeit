@@ -3,8 +3,21 @@ import { useNavigate } from 'react-router-dom'
 import { RadarChart, type DimKey } from '../components/figma'
 import { TabShell, UserMenu } from '../components/layout'
 import { NavBar, StatusBar } from '../components/ui'
-import { RELATIONS, type Relation } from '../data/model'
+import {
+  PURPOSES,
+  RELATIONS,
+  isPresetScenario,
+  type Purpose,
+  type Relation,
+} from '../data/model'
 import { useApp } from '../state/app'
+
+/** 存档里的 purpose 可能是任意字符串（旧数据），归一化到模型定义的值 */
+function normalizePurpose(p: string | undefined): Purpose {
+  return (PURPOSES as readonly string[]).includes(p ?? '')
+    ? (p as Purpose)
+    : '维系关系'
+}
 
 /**
  * 成长记录页 —— 按 Figma「记录页面」(node 4046:12394) 还原。
@@ -241,14 +254,33 @@ export default function RecordsPage() {
                     <button
                       type="button"
                       onClick={() => {
-                        startScenario({
-                          id: r.id,
-                          relationSelf: r.relation,
-                          relationOther: r.relation,
-                          peerTraits: '示例对话人',
-                          topic: r.topic,
-                          purpose: '维系关系',
-                        })
+                        // 重练要用**当初那一轮的真实场景**（后端把 scenario JSON 存进了库）。
+                        // 以前这里写死 peerTraits: '示例对话人'，重练出来的对话跟
+                        // 当时的训练完全不是一回事。现在优先还原存档的场景。
+                        const saved = r.scenario
+                        if (saved && saved.topic && saved.peerTraits) {
+                          // 预设场景要沿用原来的 id —— 这样重练时仍然拿到那条
+                          // 策划好的开场白，而不是重新生成一句。
+                          const presetId = isPresetScenario(saved.id) ? saved.id : undefined
+                          startScenario({
+                            id: presetId ?? `replay-${r.id}-${Date.now()}`,
+                            relationSelf: saved.relationSelf ?? r.relation,
+                            relationOther: saved.relationOther ?? saved.relationSelf ?? r.relation,
+                            peerTraits: saved.peerTraits,
+                            topic: saved.topic,
+                            purpose: normalizePurpose(saved.purpose),
+                          })
+                        } else {
+                          // 老记录没有存场景字段：退回到记录里的关系/主题
+                          startScenario({
+                            id: `replay-${r.id}-${Date.now()}`,
+                            relationSelf: r.relation,
+                            relationOther: r.relation,
+                            peerTraits: '示例对话人',
+                            topic: r.topic,
+                            purpose: '维系关系',
+                          })
+                        }
                         nav('/train')
                       }}
                       className="btn-outline mt-3 h-10 w-full text-[13px]"

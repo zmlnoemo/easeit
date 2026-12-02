@@ -30,6 +30,8 @@ export default function TrainPage() {
     focusIds,
     setFocus,
     online,
+    awaitOpener,
+    openerLoading,
   } = useApp()
 
   const [input, setInput] = useState('')
@@ -113,6 +115,12 @@ export default function TrainPage() {
     const text = input.trim()
     if (!text || typing) return
 
+    // 自定义场景的开场白是后端生成的，可能还在路上。
+    // 先等它落地再发 —— 这样对话顺序永远是「对方开场 → 我的发言」，
+    // 用户不会看到自己的话出现在开场白前面。
+    setTyping(true)
+    await awaitOpener()
+
     const myUtter = {
       id: `u-me-${Date.now()}`,
       seq: dialog.length + 1,
@@ -125,7 +133,6 @@ export default function TrainPage() {
     // 用函数式更新，避免闭包里的旧 dialog 覆盖掉刚加入的 myUtter
     setDialog((d) => [...d, myUtter])
     setInput('')
-    setTyping(true)
 
     const reply = await requestReply(text)
     setTyping(false)
@@ -331,6 +338,19 @@ export default function TrainPage() {
               <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-faint" />
               <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-faint [animation-delay:120ms]" />
               <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-faint [animation-delay:240ms]" />
+            </div>
+          </div>
+        ) : null}
+
+        {/* 自定义场景的开场白是后端按场景生成的，等待期间给出明确反馈，
+            免得用户以为对话区是空的 */}
+        {openerLoading ? (
+          <div className="flex justify-start">
+            <div className="flex items-center gap-2 rounded-2xl rounded-tl-md border border-primary-pale bg-white px-4 py-3">
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary-light" />
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary-light [animation-delay:120ms]" />
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary-light [animation-delay:240ms]" />
+              <span className="ml-1 text-[13px] text-ink-faint">对方正在开口…</span>
             </div>
           </div>
         ) : null}

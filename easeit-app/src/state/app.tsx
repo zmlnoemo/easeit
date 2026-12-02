@@ -18,6 +18,7 @@ import {
   DEMO_RECORDS,
   DEMO_REPORT,
   DEMO_SCENARIO,
+  presetOpener,
   type RecordItem,
   type Scenario,
   type Utterance,
@@ -87,6 +88,10 @@ interface AppApi extends AppState {
   setRecords: (r: RecordItem[]) => void
   /** 请求对方回复，失败回退 mock */
   requestReply: (input: string) => Promise<Utterance>
+  /** 等待开场白生成完成（发送前调用，保证对话顺序） */
+  awaitOpener: () => Promise<void>
+  /** 开场白是否还在生成中（训练页显示「对方正在开口…」气泡） */
+  openerLoading: boolean
   /** 请求评估报告；返回标注后的对话（失败返回 null） */
   requestReport: () => Promise<{ dialog: Utterance[]; report: Report } | null>
   /** 把本次训练存进历史记录（结束对话后调用） */
@@ -123,9 +128,13 @@ const API_BASE = '/api'
 /** 各链路的超时预算（毫秒）：
  *  - reply/assist 要求 3–4s 内出结果，给 20s 余量；
  *  - report 是 SSIS 五维长结构化推理，实测 14s，波动可到 30s+，
- *    必须给足预算，否则 AbortController 触发后前端会静默退回 demo 分数。 */
+ *    必须给足预算，否则 AbortController 触发后前端会静默退回 demo 分数。
+ *  - chat 走一次 JSON 调用（content/mood/imply/keywords 一起出），
+ *    实测 SiliconFlow 上 DeepSeek-V3.2 要 7–18s，波动偶尔到 30s，
+ *    原来的 20s 会超时回退到本地 mock —— 用户就永远看到「那几句」罐头话。
+ *    给到 45s：e2e 断言单次回复 < 50s，仍留有余量。 */
 const TIMEOUT = {
-  chat: 20000,
+  chat: 45000,
   assist: 20000,
   report: 90000,
 } as const
@@ -153,22 +162,34 @@ async function post<T>(
 
 /* ------------------------------------------------------- 本地 mock 回退 */
 
-function mockReply(input: string, seq: number): Utterance {
+/**
+ * 本地 mock 回退：后端不可用（离线 / 超时 / 5xx）时用。
+ *
+ * 关键点：**必须跟当前场景挂钩**。原来的三句罐头话（"我也是这么想的…"）
+ * 与场景完全无关，用户换了场景进去看到的还是那几句 —— 这正是
+ * 「自定义训练进去永远是那几句」的一半原因。
+ * 这里从场景的主题 / 目的 / 关系里取词，让兜底话也贴着场景走。
+ */
+function mockReply(_input: string, seq: number, scenario: Scenario): Utterance {
+  const topic = (scenario.topic || '').trim()
+  const topicHead = topic.replace(/[。！？.!?]/g, '').slice(0, 12) || '这件事'
+  const purpose = scenario.purpose || '维系关系'
+
   const bank: { content: string; mood: string; imply: string }[] = [
     {
-      content: '我也是这么想的，不过我这周排期有点满。',
+      content: `这个${topicHead}的事，你打算怎么处理？`,
       mood: '平静',
-      imply: '她在认同你的观点，同时在解释自己的难处，可以顺势问问能不能换时间。',
+      imply: `对方在问你对「${topicHead}」的打算，可以顺着说出你的具体想法。`,
     },
     {
-      content: '嗯嗯，那你先忙，回头我们再聊。',
-      mood: '期待',
-      imply: '她想先结束这一轮，但留了话头，之后可以再约。',
+      content: `我这边对${topicHead}还有点顾虑，你是怎么想的？`,
+      mood: '疑惑',
+      imply: '对方想先听你的态度，再决定怎么回应。',
     },
     {
-      content: '这样啊，那我把具体方案发你邮箱吧。',
+      content: `行，那就按你说的来，${topicHead}我们再细聊。`,
       mood: '平静',
-      imply: '她接受了这个安排，接下来需要你给出可执行的交付物。',
+      imply: '对方先接受了，接下来要给出可执行的细节。',
     },
   ]
   const b = bank[(seq - 1) % bank.length]
@@ -180,10 +201,27 @@ function mockReply(input: string, seq: number): Utterance {
     mood: b.mood,
     coach: {
       imply: b.imply,
-      say: { head: '把你的想法落到具体行动上', keywords: ['时间', '方案', '确认'] },
+      say: { head: `把你的想法落到${purpose}上`, keywords: ['时间', '方案', '确认'] },
     },
     feedback: { label: 'neutral' },
     t: 0,
+  }
+}
+
+/**
+ * 本地开场白兜底（后端不可用时用）。
+ * 同样必须贴着场景：预设场景有策划好的开场白；自定义场景没有，
+ * 就用主题拼一句，保证用户看到的不是「太登对了」。
+ */
+function mockOpener(scenario: Scenario): { content: string; mood: string; imply: string } {
+  const preset = presetOpener(scenario.id)
+  if (preset) return preset
+  const topic = (scenario.topic || '').trim().replace(/[。！？.!?]/g, '')
+  const topicHead = topic.slice(0, 14) || '我们这次要聊的事'
+  return {
+    content: `说到${topicHead}，我正好想跟你聊聊。`,
+    mood: '平静',
+    imply: `对方主动提起「${topicHead}」，等你接话。`,
   }
 }
 
@@ -329,19 +367,169 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setState((s) => ({ ...s, scenario, dialog: [], saved: false }))
   }, [])
 
+  /** 开场白是否还在加载中（训练页据此显示「对方正在开口…」气泡） */
+  const [openerLoading, setOpenerLoading] = useState(false)
+  /** 开场白是否仍在等待（自定义场景才为 true） */
+  const openerPendingRef = useRef(false)
+  /** 开场白加载完成的信号 —— TrainPage 发送前 await 它，保证顺序不乱 */
+  const openerPromiseRef = useRef<Promise<void> | null>(null)
+  /** 当前场景的镜像 —— 用来判断异步返回的开场白是不是已经过期 */
+  const scenarioRef = useRef(state.scenario)
+  scenarioRef.current = state.scenario
+
   /**
-   * 开始新场景时：保留开场白（对方的第一句），清掉后续对话。
+   * 拉取/生成自定义场景的开场白。
+   * 成功后替换掉对话里那条占位开场白（seq 1），失败则用本地按主题拼的兜底句。
+   */
+  const fetchOpener = useCallback(async (scenario: Scenario) => {
+    setOpenerLoading(true)
+    // 竞态守卫：生成期间用户可能已经切到别的场景了，
+    // 这时旧场景的开场白回来就不能再写进对话了。
+    const isStale = () => scenarioRef.current.id !== scenario.id
+    try {
+      const d = await post<{ content: string; mood?: string; imply?: string }>(
+        '/chat/opener',
+        { scenario },
+        TIMEOUT.chat,
+      )
+      const content = (d.content || '').trim()
+      if (content) {
+        if (isStale()) return
+        setState((s) => ({
+          ...s,
+          online: true,
+          dialog: s.dialog.map((u, i) =>
+            i === 0 && u.speaker === 'peer'
+              ? {
+                  ...u,
+                  content,
+                  mood: d.mood ?? '平静',
+                  coach: d.imply
+                    ? {
+                        imply: d.imply,
+                        say: { head: '顺着对方的话接下去', keywords: ['好奇', '细节'] },
+                      }
+                    : u.coach,
+                }
+              : u,
+          ),
+        }))
+        return
+      }
+      throw new Error('empty opener')
+    } catch {
+      // 后端不可用：用本地按场景拼的兜底开场白（仍然不是「太登对了」）
+      if (isStale()) return
+      const fb = mockOpener(scenario)
+      setState((s) => ({
+        ...s,
+        dialog: s.dialog.map((u, i) =>
+          i === 0 && u.speaker === 'peer'
+            ? {
+                ...u,
+                content: fb.content,
+                mood: fb.mood,
+                coach: { imply: fb.imply, say: { head: '顺着对方的话接下去', keywords: ['好奇', '细节'] } },
+              }
+            : u,
+        ),
+      }))
+    } finally {
+      if (!isStale()) {
+        setOpenerLoading(false)
+        openerPendingRef.current = false
+      }
+    }
+  }, [])
+
+  /**
+   * 等待开场白加载完成 —— 训练页发消息前先 await 它。
+   * 这样「用户先说话、开场白后到」也不会把顺序弄乱或把用户那句话丢掉。
+   */
+  const awaitOpener = useCallback(async (): Promise<void> => {
+    const p = openerPromiseRef.current
+    if (p) {
+      await p
+      return
+    }
+    if (!openerPendingRef.current) return
+    // 没有登记 promise（老路径）：等 loading 结束即可
+    while (openerPendingRef.current) {
+      await new Promise((r) => setTimeout(r, 120))
+    }
+  }, [])
+
+  /**
+   * 刷新恢复守卫：会话持久化到 localStorage，如果在「开场白还在生成」的窗口里
+   * 刷新了页面，恢复出来的对话会是一条**空内容**的开场白（甚至空数组）。
+   * 这里检测到这种情况就重新拉一次开场白，避免用户对着空白训练页。
+   */
+  useEffect(() => {
+    if (restored?.scenario === undefined) return
+    const d = restored.dialog
+    const needOpener =
+      !d || d.length === 0 || (d[0]?.speaker === 'peer' && !d[0]?.content?.trim())
+    if (!needOpener) return
+    const scenario = restored.scenario
+    const preset = presetOpener(scenario.id)
+    if (preset) {
+      // 预设场景：直接补上策划开场白，不用网络
+      setState((s) => ({
+        ...s,
+        dialog: [
+          {
+            id: `u-open-${Date.now()}`,
+            seq: 1,
+            speaker: 'peer',
+            content: preset.content,
+            mood: preset.mood,
+            coach: {
+              imply: preset.imply,
+              say: { head: '顺着对方的话接下去', keywords: ['好奇', '细节'] },
+            },
+            feedback: { label: 'neutral' },
+            t: 0,
+          },
+        ],
+      }))
+      return
+    }
+    // 自定义场景：重新生成开场白
+    openerPendingRef.current = true
+    const p = fetchOpener(scenario)
+    openerPromiseRef.current = p
+    void p.finally(() => {
+      if (openerPromiseRef.current === p) openerPromiseRef.current = null
+    })
+    // 只在挂载时跑一次
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  /**
+   * 开始新场景时：放一个**开场白**（对方的第一句），清掉后续对话。
    * PRD F1.2 要求模拟以对方发起的真实开场，用户才有可回应的内容。
+   *
+   * 以前这里硬编码 DEMO_DIALOG[0].content（「太登对了」），不管什么场景
+   * 进去都是这一句 —— 用户报的就是「自定义训练进去永远是太登对了这几句」。
+   * 现在分两条路：
+   *   · 预设场景 → 用 model.ts 里策划好的开场白（立即可见，不依赖网络）；
+   *   · 自定义场景 → 走后端 /api/chat/opener 生成一句紧扣主题的开场白，
+   *     网络不通时退回本地按主题拼的兜底句。
    */
   const startScenario = useCallback((scenario: Scenario) => {
+    const preset = presetOpener(scenario.id)
+    // 预设：立刻把策划开场白放进对话
+    // 自定义：先放一个占位开场白，等后端生成好再替换（内容由 fetchOpener 负责）
     const opener: Utterance[] = [
       {
         id: `u-open-${Date.now()}`,
         seq: 1,
         speaker: 'peer',
-        content: DEMO_DIALOG[0].content,
-        mood: DEMO_DIALOG[0].mood,
-        coach: DEMO_DIALOG[0].coach,
+        content: preset?.content ?? '',
+        mood: preset?.mood ?? '平静',
+        coach: preset
+          ? { imply: preset.imply, say: { head: '顺着对方的话接下去', keywords: ['好奇', '细节'] } }
+          : undefined,
         feedback: { label: 'neutral' },
         t: 0,
       },
@@ -357,7 +545,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
       report: DEMO_REPORT,
     }))
     seqRef.current = 1
-  }, [])
+    openerPendingRef.current = !preset
+    if (!preset) {
+      // 登记 promise，训练页发送前 await 它 —— 保证「开场白在前、用户发言在后」
+      const p = fetchOpener(scenario)
+      openerPromiseRef.current = p
+      void p.finally(() => {
+        if (openerPromiseRef.current === p) openerPromiseRef.current = null
+      })
+    } else {
+      openerPromiseRef.current = null
+    }
+  }, [fetchOpener])
 
   const setSemanticHint = useCallback((semanticHint: boolean) => {
     setState((s) => ({ ...s, semanticHint }))
@@ -427,7 +626,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         }
       } catch {
         setState((s) => ({ ...s, online: false }))
-        return mockReply(input, seq)
+        return mockReply(input, seq, state.scenario)
       }
     },
     [state.scenario],
@@ -582,6 +781,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AppApi>(
     () => ({
       ...state,
+      openerLoading,
       setScenario,
       startScenario,
       setSemanticHint,
@@ -589,6 +789,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setDialog,
       setRecords,
       requestReply,
+      awaitOpener,
       requestReport,
       requestAssist,
       saveRecord,
@@ -598,6 +799,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }),
     [
       state,
+      openerLoading,
       setScenario,
       startScenario,
       setSemanticHint,
@@ -605,6 +807,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setDialog,
       setRecords,
       requestReply,
+      awaitOpener,
       requestReport,
       requestAssist,
       saveRecord,

@@ -217,6 +217,12 @@ class ReplyRequest(BaseModel):
     history: list[Utterance] = Field(default_factory=list)
 
 
+class OpenerRequest(BaseModel):
+    """自定义场景的开场白请求（只需要场景本身）。"""
+
+    scenario: Scenario
+
+
 class ReportRequest(BaseModel):
     scenario: Scenario
     dialog: list[Utterance] = Field(default_factory=list)
@@ -247,7 +253,8 @@ class RecordCreateRequest(BaseModel):
 ROLEPLAY_SYSTEM = """你正在扮演一位真实的人，和用户进行一场日常社交对话。
 
 ## 你的身份（人设）
-- 你是「{peer_name}」，与用户的关系是「用户的{relation}」。
+- 你扮演的人是「{peer_name}」。他/她正和你（用户）面对面说话。
+- 你和用户的关系是：{relation}。
 - 性格与说话风格：{traits}
 
 ## 这场对话的目的（回复逻辑）
@@ -261,7 +268,40 @@ ROLEPLAY_SYSTEM = """你正在扮演一位真实的人，和用户进行一场�
 4. 用自然口语，1-3 句话，长度和真实聊天一致。
 5. 不要使用书面语、不要用 emoji、不要用「作为AI」之类的表述。
 6. 你有自己的立场和情绪：可以炫耀、可以期待、可以不满，要真实。
-7. 这一轮用户说的话是：「{last_input}」——请直接回应它。"""
+7. 不要给用户安性别、年龄或称呼（如"哥""姐""老师"）；只说场景里已有信息能支撑的话。
+8. 这一轮用户说的话是：「{last_input}」——请直接回应它。
+
+## 输出格式（严格 JSON，不要 markdown 代码块）
+{{"content": "你这一轮说的话", "mood": "一个情绪词", "imply": "你这句话背后的真实意思，一句话不超过30字", "keywords": ["用户可以接着说的关键词，2到4个"]}}
+情绪词从这些里选：得意、开心、期待、平静、失落、不满、疑惑、惊喜。
+
+注意：content 字段里只写「{peer_name}」说的话，不要加引号、不要解释、不要描述动作或情绪。"""
+
+# 开场白：自定义场景进入训练时，对方说的第一句（PRD F1.2「以对方发起的真实开场」）。
+# 必须紧扣四要素（身份关系 × 对话人特点 × 社交主题 × 社交目的），
+# 否则用户会觉得「换了场景进去还是那几句」。
+OPENER_SYSTEM = """你要写一句真实社交对话的**开场白**——这是对话里对方说的第一句话。
+
+## 对话双方
+- 你扮演的人是「{peer_name}」。他/她正和你（用户）面对面说话。
+- 你和用户的关系是：{relation}。
+- 你自己的性格与说话风格：{traits}
+
+## 这场对话
+- 社交主题：{topic}
+- 社交目的：{purpose}
+
+## 严格规则
+1. 「content」只写「{peer_name}」说的第一句话，不要加引号、不要解释、不要描述动作或情绪。
+2. 这句话必须**紧扣上面的社交主题**，让用户一眼看出这场对话跟你填的场景有关。
+3. 用自然口语，1-2 句话，长度和真实聊天里的第一句一致。
+4. 不要用书面语、不要用 emoji、不要用「作为AI」之类的表述。
+5. 你要有自己的立场和情绪，可以期待、可以不满、可以热情，要真实。
+6. 不要给用户安性别、年龄或称呼（如"哥""姐""老师"）；只说场景里已有信息能支撑的话。
+
+## 输出格式（严格 JSON，不要 markdown 代码块）
+{{"content": "开场白", "mood": "一个情绪词", "imply": "对方这句话背后的真实意思，一句话不超过30字"}}
+情绪词从这些里选：得意、开心、期待、平静、失落、不满、疑惑、惊喜。"""
 
 ASSIST_SYSTEM = """你在给一位轻度自闭谱系障碍的成年用户做实时对话辅助。用户正在真实的对话中卡住了。
 
@@ -383,15 +423,63 @@ DETAIL_SYSTEM = """你是社交能力评估专家，为轻度自闭谱系障碍�
 
 
 def peer_name(scenario: Scenario) -> str:
-    """从对话人特点里取人名；取不到就用关系称呼。"""
-    # 找「XXX，」或「XXX 」形式的人名
-    m = re.search(r"([一-鿿]{2,4})[，,、]", scenario.peerTraits)
-    if m:
-        return m.group(1)
-    m = re.search(r"([一-鿿]{2,4})\s", scenario.peerTraits)
-    if m:
-        return m.group(1)
+    """从对话人特点里取人名；取不到就用关系称呼。
+
+    「对话人特点」是自由文本，开头常常是名字（"张美玲，最近很幸福…"），
+    但也常常直接写性格（"性格随和，喜欢聊最近的新闻…"）。
+    这里按「候选前缀 → 是否像人名」逐个判断，避免把"性格随和"当成人名。
+    """
+    traits = (scenario.peerTraits or "").strip()
+    if not traits:
+        return f"你的{scenario.relationOther}"
+
+    # 候选切分：按中英文标点 / 空白 / 顿号切成短语
+    parts = re.split(r"[，,。；;、\s\.\!\?\:：\n]+", traits)
+    parts = [p for p in parts if p]
+
+    for part in parts:
+        # 只看开头的 2-4 个字（中文人名长度）
+        head = part[:4]
+        for n in (4, 3, 2):
+            cand = head[:n]
+            if len(cand) < 2:
+                continue
+            if _looks_like_name(cand):
+                return cand
+
+    # 兜底：整串开头 2-3 字，若不像人名就用关系称呼
+    m = re.match(r"^([一-鿿]{2,4})", traits)
+    if m and _looks_like_name(m.group(1)[:3]):
+        return m.group(1)[:3]
     return f"你的{scenario.relationOther}"
+
+
+# 「像人名」的判定：中文姓氏 + 非性格描述词
+_NAME_STOPWORDS = (
+    "性格", "说话", "喜欢", "最近", "很会", "比较", "有点", "总是", "经常",
+    "不太", "容易", "习惯", "脾气", "态度", "语速", "节奏", "情绪", "心思",
+    "想法", "观点", "口头", "平时", "平时", "习惯", "喜欢", "讨厌", "关注",
+    "在意", "重视", "看重", "说话", "沉默", "内向", "外向", "热情", "冷淡",
+    "工作", "生活", "最近", "今天", "昨天", "平时", "一般", "总是",
+)
+
+_COMMON_SURNAMES = (
+    "张", "王", "李", "赵", "刘", "陈", "杨", "黄", "周", "吴", "徐", "孙",
+    "马", "朱", "胡", "郭", "何", "高", "林", "罗", "郑", "梁", "谢", "宋",
+    "唐", "许", "邓", "冯", "韩", "曹", "曾", "彭", "萧", "蔡", "潘", "田",
+    "董", "袁", "于", "余", "叶", "蒋", "杜", "苏", "魏", "程", "吕", "丁",
+    "任", "沈", "姚", "卢", "姜", "崔", "钟", "谭", "陆", "汪", "范", "金",
+)
+
+
+def _looks_like_name(cand: str) -> bool:
+    """判断一个中文短语是否像人名。"""
+    if len(cand) < 2 or not re.fullmatch(r"[一-鿿]+", cand):
+        return False
+    if cand[0] not in _COMMON_SURNAMES:
+        return False
+    # 含性格描述词就不是名字
+    return not any(w in cand for w in _NAME_STOPWORDS)
 
 
 def hint_state(scenario: Scenario) -> str:
@@ -468,7 +556,14 @@ async def health() -> dict[str, Any]:
 
 @app.post("/api/chat/reply")
 async def reply(req: ReplyRequest) -> dict[str, Any]:
-    """角色模拟：对方对用户上一句的回应。"""
+    """角色模拟：对方对用户上一句的回应。
+
+    情绪标注（F5.1）与引申意义原本是第二次 LLM 调用（_enrich），
+    两次串行让整条链路要 18–45s，前端 20s 超时后回退到本地 mock，
+    用户看到的就永远是「那几句」罐头话。
+    现在改成**一次** JSON 调用同时产出 content / mood / imply / keywords；
+    只有 JSON 解析失败时才退回「纯文本 + 单独 enrich」的旧路径。
+    """
     if not API_KEY:
         raise HTTPException(status_code=503, detail="EASEIT_API_KEY not configured")
 
@@ -490,6 +585,39 @@ async def reply(req: ReplyRequest) -> dict[str, Any]:
         messages.append({"role": "user", "content": req.input})
 
     started = time.time()
+
+    # —— 快路径：一次 JSON 调用拿到全部字段 ——
+    try:
+        text, usage = await chat(
+            MODEL_ROLEPLAY,
+            messages,
+            max_tokens=400,
+            temperature=0.85,
+            timeout=TIMEOUT_ROLEPLAY,
+            json_mode=True,
+            fallback=MODEL_FALLBACK,
+        )
+        d = parse_json(text)
+        content = str(d.get("content") or "").strip().strip('"').strip()
+        if content:
+            mood = str(d.get("mood") or "平静")
+            imply = d.get("imply")
+            kws = d.get("keywords") or []
+            if not isinstance(kws, list):
+                kws = []
+            return {
+                "content": content,
+                "mood": mood,
+                "imply": str(imply) if imply else None,
+                "keywords": [str(k) for k in kws][:4],
+                "elapsed": round(time.time() - started, 2),
+                "usage": usage,
+            }
+    except (HTTPException, ValueError, TypeError, KeyError):
+        # JSON 模式不可用 / 模型没吐合法 JSON —— 走下面的旧路径
+        pass
+
+    # —— 兜底路径：纯文本生成 + 单独 enrich（保持原有行为） ——
     content, usage = await chat(
         MODEL_ROLEPLAY,
         messages,
@@ -508,6 +636,53 @@ async def reply(req: ReplyRequest) -> dict[str, Any]:
         "mood": mood,
         "imply": imply,
         "keywords": keywords,
+        "elapsed": round(time.time() - started, 2),
+        "usage": usage,
+    }
+
+
+@app.post("/api/chat/opener")
+async def opener(req: OpenerRequest) -> dict[str, Any]:
+    """自定义场景的开场白：对方说的第一句话。
+
+    以前自定义场景的开场白是前端写死的「太登对了」（DEMO_DIALOG[0]），
+    用户换了场景进去看到的还是那一句 —— 这正是「自定义训练进去永远是太登对了
+    这几句」的由来。这里按场景四要素生成一句紧扣主题的开场白。
+    """
+    if not API_KEY:
+        raise HTTPException(status_code=503, detail="EASEIT_API_KEY not configured")
+
+    s = req.scenario
+    system = OPENER_SYSTEM.format(
+        peer_name=peer_name(s),
+        relation=s.relationOther,
+        traits=s.peerTraits or "性格随和，说话直接",
+        topic=s.topic,
+        purpose=s.purpose,
+    )
+    started = time.time()
+    text, usage = await chat(
+        MODEL_ROLEPLAY,
+        [
+            {"role": "system", "content": system},
+            {"role": "user", "content": "请写这句开场白"},
+        ],
+        max_tokens=220,
+        temperature=0.85,
+        timeout=TIMEOUT_ROLEPLAY,
+        json_mode=True,
+        fallback=MODEL_FALLBACK,
+    )
+    d = parse_json(text)
+    content = str(d.get("content") or "").strip().strip('"').strip()
+    if not content:
+        raise HTTPException(status_code=502, detail="opener: empty content")
+    mood = str(d.get("mood") or "平静")
+    imply = d.get("imply")
+    return {
+        "content": content,
+        "mood": mood,
+        "imply": str(imply) if imply else None,
         "elapsed": round(time.time() - started, 2),
         "usage": usage,
     }
@@ -966,6 +1141,9 @@ def _row_to_record(row: "sqlite3.Row") -> dict[str, Any]:
         "summary": row["summary"] if "summary" in row.keys() else "",
         "advice": row["advice"] if "advice" in row.keys() else "",
         "shortTopic": _short_topic(row["topic"]),
+        # 完整场景（四要素）—— 「再练一次这个场景」要靠它还原真实配置，
+        # 否则重练会用一份写死的示例场景，训练内容跟当初完全不符。
+        "scenario": _json(row["scenario"], {}) if "scenario" in row.keys() else {},
     }
 
 

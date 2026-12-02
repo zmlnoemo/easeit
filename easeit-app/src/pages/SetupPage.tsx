@@ -11,6 +11,7 @@ import {
   scenarioLabel,
   type Purpose,
   type Relation,
+  type Scenario,
 } from '../data/model'
 import { useApp } from '../state/app'
 
@@ -90,7 +91,22 @@ export default function SetupPage() {
       return
     }
 
-    startScenario({ ...scenario, relationSelf: relation, peerTraits: traits, topic, purpose })
+    // 关键：不要 `{ ...scenario }` —— 那会把上一轮的 relationOther / id 一起带过来。
+    // 自定义场景必须自己拼一份全新的：
+    //   · id 用自定义前缀 + 时间戳，绝不能撞上预设 id（撞了会被当成预设，
+    //     拿到「太登对了」那条策划开场白）；
+    //   · relationOther 用当前选的身份关系 —— 自定义构建器的 chip 表达的是
+    //     双方相互的身份（模型里 relationSelf/relationOther 是同一套角色关系），
+    //     沿用旧值会让后端提示词里的关系张冠李戴。
+    const custom: Scenario = {
+      id: `custom-${Date.now()}`,
+      relationSelf: relation,
+      relationOther: relation,
+      peerTraits: traits.trim(),
+      topic: topic.trim(),
+      purpose,
+    }
+    startScenario(custom)
     nav('/train')
   }
 

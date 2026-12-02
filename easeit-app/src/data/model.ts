@@ -48,6 +48,17 @@ export const EXAMPLE_TOPIC = '分享浪漫生活，希望得到你的认可。'
 export const EXAMPLE_PURPOSE: Purpose = '维系关系'
 
 /**
+ * 开场白：对方说的第一句话（PRD F1.2「以对方发起的真实开场」）。
+ * 预设场景用**人工策划**的开场白 —— 立刻可见、不依赖网络，也保住设计稿里
+ * 「太登对了」那种精心设计过的语感。
+ */
+export interface ScenarioOpener {
+  content: string
+  mood: string
+  imply: string
+}
+
+/**
  * 预设场景 —— 对应 Figma「社交训练功能页面」(node 4021:6836) 顶部的场景分类。
  * 点一下就能直接开始训练，不用自己填四项。
  */
@@ -59,6 +70,8 @@ export interface PresetScenario {
   peerTraits: string
   topic: string
   purpose: Purpose
+  /** 策划好的开场白 */
+  opener: ScenarioOpener
 }
 
 export const PRESET_SCENARIOS: PresetScenario[] = [
@@ -70,6 +83,11 @@ export const PRESET_SCENARIOS: PresetScenario[] = [
     peerTraits: '张美玲，最近很幸福，话里带着明显的炫耀，喜欢把话题引到她的新包和法餐厅上。',
     topic: '在电梯里第一次遇到新同事，想自然地打个招呼认识一下。',
     purpose: '融入社会',
+    opener: {
+      content: '欸，你也住这层？我看你就面熟——我们是不是在楼下那家咖啡店见过？',
+      mood: '开心',
+      imply: '她主动找话说，想跟你熟络起来。',
+    },
   },
   {
     id: 'chat',
@@ -79,6 +97,11 @@ export const PRESET_SCENARIOS: PresetScenario[] = [
     peerTraits: '性格随和，喜欢聊最近的新闻和周末的安排。',
     topic: '周末聚会刚结束，想接着聊聊今天发生的事。',
     purpose: '维系关系',
+    opener: {
+      content: '今天那场聚会上你人呢？我找了半天没瞧见你，是不是又提前跑了？',
+      mood: '疑惑',
+      imply: '她在找你，顺着问一句能把话题接下去。',
+    },
   },
   {
     id: 'share',
@@ -88,6 +111,11 @@ export const PRESET_SCENARIOS: PresetScenario[] = [
     peerTraits: '张美玲，最近很幸福，话里带着明显的炫耀，喜欢把话题引到她的新包和法餐厅上。',
     topic: '分享浪漫生活，希望得到你的认可。',
     purpose: '维系关系',
+    opener: {
+      content: '太登对了',
+      mood: '得意',
+      imply: '她在等你接话，想分享自己的新发现。',
+    },
   },
   {
     id: 'emotion',
@@ -97,6 +125,11 @@ export const PRESET_SCENARIOS: PresetScenario[] = [
     peerTraits: '情绪敏感，说话时容易带一点委屈。',
     topic: '朋友最近工作不顺，想说出自己的感受。',
     purpose: '表达情感',
+    opener: {
+      content: '你最近是不是在躲着我？给你发消息都隔半天才回。',
+      mood: '失落',
+      imply: '她有点委屈，想知道你是不是疏远她了。',
+    },
   },
   {
     id: 'request',
@@ -106,8 +139,27 @@ export const PRESET_SCENARIOS: PresetScenario[] = [
     peerTraits: '节奏很快，说话直接，重视结果。',
     topic: '想在项目排期上和同事达成共识。',
     purpose: '寻求帮助',
+    opener: {
+      content: '这个需求你评估得怎么样了？我下午就要给排期表了。',
+      mood: '不满',
+      imply: '她在催进度，语气很急，得直接说结论。',
+    },
   },
 ]
+
+/** 预设场景 id 集合 —— 用来区分「预设」和「自定义」 */
+export const PRESET_IDS = new Set(PRESET_SCENARIOS.map((p) => p.id))
+
+/** 这个场景是不是预设场景（预设走策划开场白，自定义走后端生成） */
+export function isPresetScenario(id: string | undefined): boolean {
+  return !!id && PRESET_IDS.has(id)
+}
+
+/** 取预设场景的策划开场白；不是预设就返回 null */
+export function presetOpener(id: string | undefined): ScenarioOpener | null {
+  if (!id) return null
+  return PRESET_SCENARIOS.find((p) => p.id === id)?.opener ?? null
+}
 
 /** 三段式场景标识：身份-主题-目的 */
 export function scenarioLabel(s: Pick<Scenario, 'relationSelf' | 'topic' | 'purpose'>): string {
@@ -272,6 +324,8 @@ export interface RecordItem {
   summary?: string
   /** 改进建议 */
   advice?: string
+  /** 存档时的完整场景（四要素）—— 「再练一次这个场景」靠它还原真实配置 */
+  scenario?: Partial<Scenario>
 }
 
 /** Figma 首页记录行 chip 用的短日期（4月29日） */
