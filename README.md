@@ -106,7 +106,7 @@ Easeit 就是围绕这一个缺口设计的：**把真实社交场景拆成可�
 
 **成长记录页**
 
-- **五维雷达**（来自后端聚合的真实训练记录）
+- **七维柱状趋势图**（来自后端聚合的真实训练记录）：沟通 / 合作 / 主张 / 责任 / 同理心 / 参与 / 控制，含数值徽章、情绪图标与 Avg 参考虚线
 - 按**关系**筛选：全部 / 朋友 / 同事 / 领导 …
 - 训练记录列表，展开可见总结、建议、情绪轨迹、五维得分，并可「再练一次这个场景」
 
@@ -152,7 +152,7 @@ Easeit 就是围绕这一个缺口设计的：**把真实社交场景拆成可�
 5. 报告底部双 CTA：**查看对话复盘** 或 **举一反三**
 6. **复盘页** 逐句查看 → **重听原声** → 进入针对练习
 7. **针对练习页** → 「开始这一轮练习」→ 训练页带聚焦横幅 → 重练后重新评估，达标句自动消失
-8. 全部达标后回到 **成长记录**，看到雷达图与趋势变化
+8. 全部达标后回到 **成长记录**，看到柱状趋势图与变化
 
 ### 3.2 考中教习：实战辅助
 
@@ -166,7 +166,7 @@ Easeit 就是围绕这一个缺口设计的：**把真实社交场景拆成可�
 
 - 首页「复盘解析」区块的历史记录行 → 进入成长记录页
 - 或底部 Tab「记录」直接进入
-- 查看五维雷达、关系筛选、逐条记录详情，并「再练一次这个场景」
+- 查看七维柱状趋势图、关系筛选、逐条记录详情，并「再练一次这个场景」
 
 > 首次体验建议从**首页 → 模拟训练 → 打招呼搭讪**（预设胶囊）开始，30 秒就能走完第一轮对话与报告。
 
@@ -221,6 +221,10 @@ easeit/
 │   │   └── data/                #     场景四要素与数据模型
 │   ├── server/app/main.py       #   FastAPI 后端（LLM 调用 / 记录 / 趋势）
 │   └── tools/                   #   Figma 还原与视觉测量脚本
+├── ease-code/                   # ease_code 交互流程移植版（React 19 + Vite + Express）
+│   ├── server.ts                #   Express 服务端：SiliconFlow API + 五个接口
+│   └── src/                     #   前端源码（沿用 ease_code 的交互流程）
+├── portfolio/                   # 毕业设计作品集单页（静态，无构建）
 ├── prototype/tools/              # 工程工具集（部署、e2e、视觉比对、Figma 抓取）
 ├── figma-ref/                    # Figma 权威参照：规格 ctx、截图、MANIFEST
 └── *.md                          # 项目文档（见下节）
@@ -266,6 +270,25 @@ python3 prototype/tools/deploy.py       # 上传 dist/ 与后端 → 远端安�
 - `prototype/tools/a11y_audit.py` —— 无障碍审计
 - `prototype/tools/verify_https.py` —— HTTPS 与安全上下文验证
 
+### 5.4 ease_code 移植版（`/v2/` 路径）
+
+`ease-code/` 是在 Google AI Studio 上做的 `ease_code` 版本的移植：**保留它更成熟的交互流程**，但把后端的 `@google/genai` 全部换成自建的 SiliconFlow 接入。
+
+- 后端 `server.ts` 用 Node 原生 `fetch` 调用 SiliconFlow 的 OpenAI 兼容接口，主模型 `deepseek-ai/DeepSeek-V3.2`，兜底 `Qwen/Qwen3.8-27B`
+- 原先依赖 Google `responseSchema` 强制结构化输出，改为**把 JSON Schema 写进提示词 + `response_format: json_object`**，再由服务端做字段归一化兜底
+- 五个接口：`/api/simulate/start`、`/api/simulate/turn`、`/api/assist/hint`、`/api/evaluate`、`/api/health`
+- 子路径部署：构建时 `EASEIT_BASE_PATH=/v2/`，前端 `src/api.ts` 依据 `import.meta.env.BASE_URL` 自动拼 `/v2/api/...`
+
+本地运行：
+
+```bash
+cd ease-code
+npm install
+cp .env.example .env          # 填入 EASEIT_API_KEY
+EASEIT_BASE_PATH=/v2/ npx vite build
+npx tsx server.ts             # 默认 PORT=3000
+```
+
 ---
 
 ## 六、项目文档
@@ -289,11 +312,17 @@ python3 prototype/tools/deploy.py       # 上传 dist/ 与后端 → 远端安�
 
 已知限制：
 
-- 页面与 Figma 仍有约 30% 像素级差异（首页背景渐变高度、入口卡异形造型、底部 Tab、报告页雷达几何）
+- **高保真还原仍有像素级差异**。成长记录页已按 Figma 原稿重做（原为雷达图，实际应为七柱柱状图），实测平均像素差从 **35.6 降到 23.4**，记录行区域差异从 **50.4% 降到 15.3%**；剩余差异主要在首页背景渐变高度、入口卡异形造型、底部 Tab 与报告页雷达几何
 - 暂无用户账号与多用户隔离，当前为单用户本地 SQLite
 - 逐句亮点接口 `/api/report/detail` 后端已实现，前端暂未接入（报告页走聚合视图）
 - 语音识别仅在 Chromium 上验证过，Safari 未验证
 - 离线仅保证功能降级，不保证页面可加载（非 PWA）
+
+---
+
+## 九、作品集页
+
+毕业设计作品集单页（图文并茂，含高保真对照、AI 验证方法与反馈迭代记录）见 [`portfolio/index.html`](portfolio/index.html)，源码在 [`portfolio/`](portfolio/) 目录，无构建步骤，直接用浏览器打开即可预览。
 
 ---
 
