@@ -1,0 +1,6 @@
+{
+  "name": "Easeit 易思 — ASD成人日常社交模拟与沟通辅助",
+  "description": "面向轻度自闭谱系障碍（ASD）成人的日常必要社交模拟练习与实时沟通辅助工具，基于 ABA 正向强化原则与 SSIS 多维评估体系。",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_SILICONFLOW_API"]
+}
