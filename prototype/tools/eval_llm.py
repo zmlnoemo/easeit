@@ -82,17 +82,27 @@ LANE_LABELS = {
 # ---------------------------------------------------------------------------
 # 判定阈值（与文档 §3 一致）
 # ---------------------------------------------------------------------------
-# 延迟阈值按**服务端超时**的 60% 设定（ease-code/server.ts 的
-# TIMEOUT_SIMULATE=45s、TIMEOUT_EVALUATE=150s）。超过这个线说明模型在退化，
-# 但还没到挂死的程度 —— 超时本身由服务端兜底。
+# 延迟阈值来自**裸调用实测**（prototype/tools/bench_latency.py +
+# 线上 timing 埋点，DeepSeek-V3.2）：
 #
-# 实测基线（2026-12-03，DeepSeek-V3.2）：roleplay 15–25s、report 35–48s。
-# 所以 10s/30s 这种理想值不现实 —— 真正要抓的是「比基线慢一倍」。
+#   短 prompt（40 字）   6.0–8.1s
+#   真实 prompt（468 字）11.6–17.9s   ← 我们的实际用量
+#   长报告（输出 2500+ 字符）57.5–83.0s
+#
+# 慢的根源是**模型吞吐**，不是我们的代码：
+#   · prompt 越长，首 token 越慢（40 字 → 468 字，慢一倍多）
+#   · json_schema 模式比 json_object 慢约 40%，但 json_object 不保证字段
+#     结构（实测会返回 {"role":"对方","content":...} 这种错位结构），
+#     所以宁可慢也要用 json_schema
+#   · 报告要生成 2500+ 字符 JSON，60s 是合理量级
+#
+# 阈值按实测上界留余量，用来抓「比平时慢一倍」的退化，而不是抓正常波动。
+# 服务端超时 TIMEOUT_SIMULATE=45s / TIMEOUT_EVALUATE=150s，超时由服务端兜底。
 GUIDANCE_MIN, GUIDANCE_MAX = 15, 40
 LINE_MIN, LINE_MAX = 5, 60
 ECHO_THRESHOLD = 0.6
-ROLEPLAY_MAX_S = 27.0  # TIMEOUT_SIMULATE 45s × 60%
-REPORT_MAX_S = 90.0  # TIMEOUT_EVALUATE 150s × 60%
+ROLEPLAY_MAX_S = 25.0  # 实测真实 prompt 上界 17.9s，留 40% 余量
+REPORT_MAX_S = 120.0  # 实测长报告上界 83.0s，留 40% 余量
 
 EMOTIONS = {"proud", "happy", "expectant", "warm", "neutral", "confused", "impatient"}
 

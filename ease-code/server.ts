@@ -94,7 +94,7 @@ const FEEDBACK_MAX_CHARS = 40;
  */
 const LINE_MAX_CHARS = 60;
 
-function isTransientError(err: unknown): boolean {
+export function isTransientError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err);
   return (
     /\b(429|500|502|503|504)\b/.test(msg) ||
@@ -117,7 +117,7 @@ function isTransientError(err: unknown): boolean {
   );
 }
 
-function formatReadableError(
+export function formatReadableError(
   err: unknown,
   contextLabel: string
 ): { status: number; message: string } {
@@ -263,6 +263,7 @@ async function callSiliconFlow(opts: ChatOptions): Promise<string> {
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), opts.timeoutMs);
+    const callStartedAt = Date.now();
     try {
       const res = await fetch(`${API_BASE}/chat/completions`, {
         method: 'POST',
@@ -297,8 +298,20 @@ async function callSiliconFlow(opts: ChatOptions): Promise<string> {
       if (typeof content !== 'string' || !content.trim()) {
         throw new UpstreamError('empty upstream content', 502, true);
       }
+      if (process.env.EASEIT_TRACE_TIMING === '1') {
+        console.log(
+          `[timing] mode=${mode} model=${opts.model} ${Date.now() - callStartedAt}ms ` +
+            `promptChars=${opts.prompt.length} outChars=${content.length}`
+        );
+      }
       return content;
     } catch (err) {
+      if (process.env.EASEIT_TRACE_TIMING === '1') {
+        console.log(
+          `[timing] mode=${mode} FAILED after ${Date.now() - callStartedAt}ms: ` +
+            String(err).slice(0, 160)
+        );
+      }
       if (err instanceof UpstreamError && !err.retryable) {
         // A hard 4xx (e.g. unsupported response_format) — try the next mode.
         lastError = err;
@@ -326,7 +339,7 @@ async function callSiliconFlow(opts: ChatOptions): Promise<string> {
  * Tolerant JSON parser: strips ```json fences, tolerates surrounding prose,
  * and falls back to extracting the outermost {...} block.
  */
-function parseJsonLoose(text: string): any {
+export function parseJsonLoose(text: string): any {
   let s = (text || '').trim();
   if (s.startsWith('```')) {
     s = s.split('```')[1] ?? s;
@@ -394,7 +407,24 @@ async function generateJsonWithRetry<T>(params: {
         temperature: params.temperature,
         timeoutMs: params.timeoutMs,
       });
-      return parseJsonLoose(content) as T;
+      const parsed = parseJsonLoose(content);
+
+      // parseJsonLoose can return a non-object: a bare string, a number, null,
+      // or an array — all of which parse fine as JSON but carry none of the
+      // fields the response contract needs. Returning one of those made every
+      // downstream normalizer read `undefined` and the endpoint answered HTTP
+      // 200 with an empty object, which the frontend renders as a blank
+      // bubble. Treat it as a transient failure and let the retry chain (and
+      // then the fallback model) have a go.
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        throw new UpstreamError(
+          `upstream returned a non-object JSON payload: ${String(content).slice(0, 120)}`,
+          502,
+          true
+        );
+      }
+
+      return parsed as T;
     } catch (err) {
       lastError = err;
       if (!isTransientError(err)) {
@@ -453,7 +483,7 @@ const EMOTION_ALIASES: Record<string, string> = {
   焦虑: 'impatient',
 };
 
-function normalizeEmotion(raw: unknown): string {
+export function normalizeEmotion(raw: unknown): string {
   const s = String(raw ?? '').trim();
   if (!s) return 'neutral';
   const direct = EMOTION_KEYS.find((k) => k === s.toLowerCase());
@@ -544,6 +574,11 @@ function strSane(value: unknown, fallback = ''): string {
   return fallback;
 }
 
+/**
+ * Plain string coercion. `strSane` additionally rejects text that looks like a
+ * model malfunction (truncated markdown, control characters); `str` is the
+ * lenient variant used where a fallback string is always preferable.
+ */
 function str(value: unknown, fallback = ''): string {
   if (typeof value === 'string') return value.trim() || fallback;
   if (typeof value === 'number' && Number.isFinite(value)) return String(value);
@@ -562,12 +597,41 @@ const EMOTION_LABEL_ZH: Record<string, string> = {
 };
 
 /**
+ * Derives the opening emotion from the scenario instead of letting the model
+ * pick freely.
+ *
+ * The emotion enum has seven values with overlapping meanings — for a wedding
+ * toast the model alternated between `warm` and `happy` across runs of the
+ * *same* scenario. Both are defensible, but the user sees the app contradicting
+ * itself, and the growth-record chart inherits the noise.
+ *
+ * Mapping the scenario's traits and topic onto one emotion makes the opening
+ * deterministic, and keeps the emotion consistent with the character the user
+ * was told about (a "严肃" colleague should not open on `happy`).
+ */
+export function deriveExpectedEmotion(traits: string, topic: string, purpose: string): string {
+  const t = `${traits} ${topic} ${purpose}`.toLowerCase();
+
+  // 「严肃」「冷静」说的是说话方式稳重，不是对方生气 —— 那是 neutral
+  // 而不是 impatient。impatient 只留给明确带情绪词的描述。
+  if (/生气|不满|抱怨|催促|焦躁/.test(t)) return 'impatient';
+  if (/困惑|疑惑|不解|迷茫|意外|惊讶/.test(t)) return 'confused';
+  if (/期待|等待|好奇|希望|关注/.test(t)) return 'expectant';
+  if (/炫耀|得意|自豪|骄傲|成就/.test(t)) return 'proud';
+  // 「温柔」「热情」「亲切」都是 warm；「开心/兴奋」才是 happy。
+  // 先判 warm，否则「热情」会被 happy 抢走。
+  if (/温柔|热情|开朗|活泼|外向|亲切|温暖|随和|温和/.test(t)) return 'warm';
+  if (/开心|高兴|喜悦|兴奋|愉快/.test(t)) return 'happy';
+  return 'neutral';
+}
+
+/**
  * The frontend renders `emotionLabel` as a Chinese badge. Models sometimes
  * echo the English key or return a long phrase, so we normalise here: map the
  * English key to its Chinese label, keep short Chinese labels as-is, and
  * truncate anything longer.
  */
-function normalizeEmotionLabel(raw: unknown, emotionKey: string): string {
+export function normalizeEmotionLabel(raw: unknown, emotionKey: string): string {
   const s = String(raw ?? '').trim();
   if (!s) return EMOTION_LABEL_ZH[emotionKey] || '温和随和';
   const lower = s.toLowerCase();
@@ -586,8 +650,9 @@ function normalizeEmotionLabel(raw: unknown, emotionKey: string): string {
   // canonical label for the emotion key instead.
   if (s.length > 5) return EMOTION_LABEL_ZH[emotionKey] || '温和随和';
 
-  // Also reject descriptions that are really sentences rather than labels.
-  if (/[，。！？；、]/.test(s)) return EMOTION_LABEL_ZH[emotionKey] || '温和随和';
+  // Also reject descriptions that are really sentences rather than labels, and
+  // compound labels like "热情/催促" — the badge shows one word.
+  if (/[，。！？；、/／]/.test(s)) return EMOTION_LABEL_ZH[emotionKey] || '温和随和';
 
   return s;
 }
@@ -604,7 +669,7 @@ function strArray(value: unknown): string[] {
  * Strips markdown noise (bold/italic markers, brackets, list bullets, headings)
  * and collapses whitespace, so the UI never renders raw model formatting.
  */
-function stripMarkdown(text: string): string {
+export function stripMarkdown(text: string): string {
   return text
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/^\s*[-*+]\s+/gm, '')
@@ -626,7 +691,7 @@ function stripMarkdown(text: string): string {
  * sized for short lines, so anything longer has to be trimmed here rather
  * than blowing up the layout.
  */
-function capLine(text: string, max = LINE_MAX_CHARS): string {
+export function capLine(text: string, max = LINE_MAX_CHARS): string {
   const t = str(text, '');
   if (!t) return '';
   if (t.length <= max) return t;
@@ -642,7 +707,7 @@ function capLine(text: string, max = LINE_MAX_CHARS): string {
  * Keeps the first sentence, strips markdown, and caps the length. When the
  * result is unusable we fall back to a neutral, non-judgemental line.
  */
-function normalizeFeedback(raw: unknown, fallback: string): string {
+export function normalizeFeedback(raw: unknown, fallback: string): string {
   let text = str(raw, '');
   if (!text) return fallback;
 
@@ -678,7 +743,7 @@ function normalizeFeedback(raw: unknown, fallback: string): string {
  * renders this as a compact hint chip, so we keep only the guidance and drop
  * the worked examples and any second paragraph.
  */
-function normalizeGuidance(raw: unknown, fallback: string): string {
+export function normalizeGuidance(raw: unknown, fallback: string): string {
   let text = str(raw, '');
   if (!text) return fallback;
 
@@ -725,7 +790,7 @@ function normalizeGuidance(raw: unknown, fallback: string): string {
  * fall back to a generic-but-usable starter, so the button never shows a
  * label where a sentence is expected.
  */
-function normalizeStarters(raw: unknown, fallback: string[]): string[] {
+export function normalizeStarters(raw: unknown, fallback: string[]): string[] {
   const list = strArray(raw);
   if (list.length === 0) return fallback;
 
@@ -764,10 +829,25 @@ function normalizeStarters(raw: unknown, fallback: string[]): string[] {
   });
 
   if (looksLikeLabels) return fallback;
-  return cleaned;
+
+  // Per-item cleanup: a batch is only discarded wholesale when *every* entry
+  // looks like a label. When the model mixes labels and real sentences, the
+  // labels survive the `every()` check and end up as one-tap reply buttons
+  // reading "询问具体的分次方案。" — which is a topic, not something anyone
+  // can say. Drop those individually and keep the usable sentences.
+  const usable = cleaned.filter((item) => {
+    const t = item.trim();
+    if (t.length > 20) return true;
+    if (/[、/／|]/.test(t)) return false;
+    if (/^(关于|有关|针对|围绕|主题)/.test(t)) return false;
+    if (/[吗呢吧啊呀哦嗯谢请说说想要打算]/.test(t)) return true;
+    return false;
+  });
+
+  return usable.length > 0 ? usable : fallback;
 }
 
-function clampScore(value: unknown, min = 0, max = 10): number {
+export function clampScore(value: unknown, min = 0, max = 10): number {
   const n = typeof value === 'number' ? value : Number(value);
   if (!Number.isFinite(n)) return min;
   return Math.round(Math.min(max, Math.max(min, n)) * 10) / 10;
@@ -955,6 +1035,11 @@ app.post('/api/simulate/start', async (req, res) => {
 
     const partnerName = scenario.partnerName?.trim() || `${scenario.relationship}`;
     const isMistakeDrill = scenario.mode === 'mistake_review';
+    const expectedEmotion = deriveExpectedEmotion(
+      scenario.partnerTraits || '',
+      scenario.topic || '',
+      scenario.purpose || ''
+    );
 
     const prompt = `
 你现在是一个面向轻度自闭谱系障碍（ASD）成人的社交模拟训练引擎（Easeit 易思）。
@@ -972,20 +1057,37 @@ app.post('/api/simulate/start', async (req, res) => {
 
 请用自然口语化的简体中文生成开场第一句话（仅1~3句，符合真实日常成人对话），不要出现机器人腔调，并给出对方当前情绪与给用户的“双引导”。
 注意：文案遵循 ABA 正向强化原则，零评判、具体、可执行。
+
+【emotion 请直接使用这个值】${expectedEmotion}
+（这是根据对方特点「${scenario.partnerTraits || '日常真实交流风格'}」与社交主题「${scenario.topic}」推导出的情绪，请勿换成别的情绪。）
 `;
 
     const parsed = await generateJsonWithRetry<Record<string, unknown>>({
       prompt,
       responseSchema: START_SCHEMA,
       maxTokens: 700,
-      temperature: 0.75,
+      // Lower than the turn temperature on purpose. The opening line is
+      // determined by the scenario's four elements — there is no genuine
+      // ambiguity to sample from. At temperature 0.75 the model returned
+      // `neutral` on one run and `warm` on the next for the *same* scenario,
+      // which reads to the user as the app being inconsistent.
+      temperature: 0.5,
       timeoutMs: TIMEOUT_SIMULATE,
     });
 
     res.json({
       partnerMessage: capLine(str(parsed.partnerMessage, '我们随便聊聊吧。')),
-      emotion: normalizeEmotion(parsed.emotion),
-      emotionLabel: str(parsed.emotionLabel, '温和随和'),
+      // The derived emotion wins: it is derived from the scenario, so it is
+      // stable across runs. The model's own pick is only a fallback for the
+      // rare case where the derivation lands on `neutral`.
+      emotion:
+        expectedEmotion !== 'neutral'
+          ? expectedEmotion
+          : normalizeEmotion(parsed.emotion),
+      emotionLabel: normalizeEmotionLabel(
+        parsed.emotionLabel,
+        expectedEmotion !== 'neutral' ? expectedEmotion : normalizeEmotion(parsed.emotion)
+      ),
       emotionCue: str(parsed.emotionCue, '语气平和地看着你'),
       whatToSay: normalizeGuidance(
         parsed.whatToSay,
@@ -1145,7 +1247,10 @@ ${formattedHistory}
       ),
       partnerMessage: capLine(repaired.partnerMessage),
       emotion: normalizeEmotion(parsed.emotion),
-      emotionLabel: str(parsed.emotionLabel, '温和随和'),
+      emotionLabel: normalizeEmotionLabel(
+        parsed.emotionLabel,
+        normalizeEmotion(parsed.emotion)
+      ),
       emotionCue: str(parsed.emotionCue, '点点头，语气放松'),
       whatToSay:
         repaired.whatToSay || '顺着对方的话补充你自己的感受或细节。',
@@ -1539,4 +1644,12 @@ async function startServer() {
   });
 }
 
-startServer();
+// Only auto-start when executed directly. Importing this module (e.g. from the
+// contract-check tool) must not bind a port.
+const invokedDirectly =
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+
+if (invokedDirectly) {
+  startServer();
+}

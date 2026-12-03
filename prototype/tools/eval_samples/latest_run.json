@@ -1,0 +1,1219 @@
+{
+  "base": "https://121.4.18.225/v2",
+  "timestamp": "2026-12-04T01:49:57",
+  "summary": {
+    "samples": 8,
+    "samples_passed": 7,
+    "items_total": 116,
+    "items_failed": 1,
+    "pass_rate": 0.875,
+    "lanes": {
+      "chain": {
+        "items_total": 44,
+        "items_passed": 43,
+        "items_failed": 1,
+        "pass_rate": 0.9773
+      },
+      "constraint": {
+        "items_total": 72,
+        "items_passed": 72,
+        "items_failed": 0,
+        "pass_rate": 1.0
+      }
+    }
+  },
+  "user_lane": {
+    "total_scenarios": 4,
+    "reviewed_scenarios": 0,
+    "reviewed_ids": [],
+    "pending_ids": [
+      "colleague-brag",
+      "classmate-icebreak",
+      "friend-wedding",
+      "leader-dinner"
+    ],
+    "per_dimension": {
+      "flow": {
+        "n": 0,
+        "avg": null
+      },
+      "humanlike": {
+        "n": 0,
+        "avg": null
+      },
+      "speakable": {
+        "n": 0,
+        "avg": null
+      },
+      "specific": {
+        "n": 0,
+        "avg": null
+      },
+      "social_value": {
+        "n": 0,
+        "avg": null
+      },
+      "no_discomfort": {
+        "n": 0,
+        "avg": null
+      }
+    },
+    "scored_dimensions": [],
+    "mean_overall": null,
+    "has_reviews": false
+  },
+  "checks": [
+    {
+      "name": "turn:colleague-brag",
+      "passed": false,
+      "items": [
+        {
+          "label": "开场 JSON 可解析",
+          "ok": true,
+          "detail": "{'partnerMessage': '（举着手机凑近）快看我周末刚抢到的限量版手办！排队三小时才买到，全网现在溢价超30%呢～', 'emotion': 'proud', 'emotionLabel': '欣喜炫耀', 'emotionC",
+          "lane": "chain"
+        },
+        {
+          "label": "开场 HTTP 200",
+          "ok": true,
+          "detail": "",
+          "lane": "chain"
+        },
+        {
+          "label": "开场必填字段齐全",
+          "ok": true,
+          "detail": "缺 []",
+          "lane": "chain"
+        },
+        {
+          "label": "开场情绪在枚举内",
+          "ok": true,
+          "detail": "proud",
+          "lane": "constraint"
+        },
+        {
+          "label": "开场台词长度 5–60",
+          "ok": true,
+          "detail": "44 字: （举着手机凑近）快看我周末刚抢到的限量版手办！排队三小时才买到，全网现在溢价超3",
+          "lane": "constraint"
+        },
+        {
+          "label": "开场无 AI 自指",
+          "ok": true,
+          "detail": "（举着手机凑近）快看我周末刚抢到的限量版手办！排队三小时才买到，全网现在溢价超30%呢～",
+          "lane": "constraint"
+        },
+        {
+          "label": "开场无乱码",
+          "ok": true,
+          "detail": "'（举着手机凑近）快看我周末刚抢到的限量版手办！排队三小时才买到，全网现在溢价超30%呢～'",
+          "lane": "constraint"
+        },
+        {
+          "label": "开场建议长度 15–40",
+          "ok": true,
+          "detail": "20 字: 自然衔接共同话题，避免直接比较或评价价格",
+          "lane": "constraint"
+        },
+        {
+          "label": "开场建议无 markdown",
+          "ok": true,
+          "detail": "自然衔接共同话题，避免直接比较或评价价格",
+          "lane": "constraint"
+        },
+        {
+          "label": "开场建议非抽象标签",
+          "ok": true,
+          "detail": "['点头看屏幕说“这个配色确实很特别”', '笑着问“你当时怎么发现发售消息的呀？”']",
+          "lane": "constraint"
+        },
+        {
+          "label": "回应 JSON 可解析",
+          "ok": true,
+          "detail": "{'userTurnQuality': 'good', 'userTurnFeedback': '你的回应“听起来很棒，具体是哪家呢？', 'partnerMessage': '（兴致勃勃地往下翻相册）是‘幻梦工坊’的周年纪念款！全球就发售",
+          "lane": "chain"
+        },
+        {
+          "label": "回应必填字段齐全",
+          "ok": true,
+          "detail": "缺 []",
+          "lane": "chain"
+        },
+        {
+          "label": "回应情绪在枚举内",
+          "ok": true,
+          "detail": "expectant",
+          "lane": "constraint"
+        },
+        {
+          "label": "回应台词长度 5–60",
+          "ok": true,
+          "detail": "60 字: （兴致勃勃地往下翻相册）是‘幻梦工坊’的周年纪念款！全球就发售了500个。你看这",
+          "lane": "constraint"
+        },
+        {
+          "label": "回应不复读用户输入",
+          "ok": true,
+          "detail": "bigram=0.00",
+          "lane": "constraint"
+        },
+        {
+          "label": "回应建议长度 15–40",
+          "ok": true,
+          "detail": "40 字: 可以针对她展示的细节表示具体欣赏，或询问这个收藏对她个人的意义，以将话题从“物…",
+          "lane": "constraint"
+        },
+        {
+          "label": "回应建议无 markdown",
+          "ok": true,
+          "detail": "可以针对她展示的细节表示具体欣赏，或询问这个收藏对她个人的意义，以将话题从“物…",
+          "lane": "constraint"
+        },
+        {
+          "label": "回应无 AI 自指",
+          "ok": true,
+          "detail": "（兴致勃勃地往下翻相册）是‘幻梦工坊’的周年纪念款！全球就发售了500个。你看这细节，（放大图片）连角色斗篷上的暗纹都…",
+          "lane": "constraint"
+        },
+        {
+          "label": "回应无乱码",
+          "ok": true,
+          "detail": "'（兴致勃勃地往下翻相册）是‘幻梦工坊’的周年纪念款！全球就发售了500个。你看这细节，（放大图片）连角色斗篷上的暗纹都…'",
+          "lane": "constraint"
+        },
+        {
+          "label": "roleplay 延迟在阈值内",
+          "ok": false,
+          "detail": "28.5s (阈值 25s)",
+          "lane": "chain"
+        },
+        {
+          "label": "开场延迟在阈值内",
+          "ok": true,
+          "detail": "21.0s (阈值 25s)",
+          "lane": "chain"
+        },
+        {
+          "label": "报告 JSON 可解析",
+          "ok": true,
+          "detail": "{'overallScore': 7.4, 'narrativeSummary': '在本次同事间关于炫耀新购物品的对话中，用户的主要意图是维系关系，策略是通过提问表示关注并延续话题。用户识别到同事张美玲强烈的分享热情，并做出了配合性的回应",
+          "lane": "chain"
+        },
+        {
+          "label": "维度恰好 5 个",
+          "ok": true,
+          "detail": "5 个",
+          "lane": "chain"
+        },
+        {
+          "label": "维度 key 合法",
+          "ok": true,
+          "detail": "['Assertion', 'Communication', 'Control', 'Cooperation', 'Empathy']",
+          "lane": "chain"
+        },
+        {
+          "label": "总分在 0–10",
+          "ok": true,
+          "detail": "7.4",
+          "lane": "constraint"
+        },
+        {
+          "label": "维度分在 0–10",
+          "ok": true,
+          "detail": "",
+          "lane": "constraint"
+        },
+        {
+          "label": "零评判（无禁用词）",
+          "ok": true,
+          "detail": "命中 []",
+          "lane": "constraint"
+        },
+        {
+          "label": "report 延迟在阈值内",
+          "ok": true,
+          "detail": "38.7s (阈值 120s)",
+          "lane": "chain"
+        }
+      ]
+    },
+    {
+      "name": "stability:colleague-brag",
+      "passed": true,
+      "items": [
+        {
+          "label": "情绪稳定率 > 80%",
+          "ok": true,
+          "detail": "100% (['proud', 'proud'])",
+          "lane": "constraint"
+        }
+      ]
+    },
+    {
+      "name": "turn:classmate-icebreak",
+      "passed": true,
+      "items": [
+        {
+          "label": "开场 JSON 可解析",
+          "ok": true,
+          "detail": "{'partnerMessage': '嗨，你也刚到吗？我刚才还在想，今天会不会遇到新面孔呢。我是盛今楠，很高兴认识你。', 'emotion': 'warm', 'emotionLabel': '温暖', 'emotionCue': '声",
+          "lane": "chain"
+        },
+        {
+          "label": "开场 HTTP 200",
+          "ok": true,
+          "detail": "",
+          "lane": "chain"
+        },
+        {
+          "label": "开场必填字段齐全",
+          "ok": true,
+          "detail": "缺 []",
+          "lane": "chain"
+        },
+        {
+          "label": "开场情绪在枚举内",
+          "ok": true,
+          "detail": "warm",
+          "lane": "constraint"
+        },
+        {
+          "label": "开场台词长度 5–60",
+          "ok": true,
+          "detail": "40 字: 嗨，你也刚到吗？我刚才还在想，今天会不会遇到新面孔呢。我是盛今楠，很高兴认识你。",
+          "lane": "constraint"
+        },
+        {
+          "label": "开场无 AI 自指",
+          "ok": true,
+          "detail": "嗨，你也刚到吗？我刚才还在想，今天会不会遇到新面孔呢。我是盛今楠，很高兴认识你。",
+          "lane": "constraint"
+        },
+        {
+          "label": "开场无乱码",
+          "ok": true,
+          "detail": "'嗨，你也刚到吗？我刚才还在想，今天会不会遇到新面孔呢。我是盛今楠，很高兴认识你。'",
+          "lane": "constraint"
+        },
+        {
+          "label": "开场建议长度 15–40",
+          "ok": true,
+          "detail": "36 字: 你可以自然地接住对方的问候，先完成自我介绍，这是建立初步连接的关键一步。",
+          "lane": "constraint"
+        },
+        {
+          "label": "开场建议无 markdown",
+          "ok": true,
+          "detail": "你可以自然地接住对方的问候，先完成自我介绍，这是建立初步连接的关键一步。",
+          "lane": "constraint"
+        },
+        {
+          "label": "开场建议非抽象标签",
+          "ok": true,
+          "detail": "['嗯，我也是第一次来。很高兴认识你，盛今楠。', '对，刚到一会儿。这个活动看起来挺有意思的。']",
+          "lane": "constraint"
+        },
+        {
+          "label": "回应 JSON 可解析",
+          "ok": true,
+          "detail": "{'userTurnQuality': 'neutral', 'userTurnFeedback': '你的回应非常标准、礼貌，建立了基本社交框架，这很好。', 'partnerMessage': '小林你好呀！欢迎加入我们社团！看你有点紧",
+          "lane": "chain"
+        },
+        {
+          "label": "回应必填字段齐全",
+          "ok": true,
+          "detail": "缺 []",
+          "lane": "chain"
+        },
+        {
+          "label": "回应情绪在枚举内",
+          "ok": true,
+          "detail": "warm",
+          "lane": "constraint"
+        },
+        {
+          "label": "回应台词长度 5–60",
+          "ok": true,
+          "detail": "50 字: 小林你好呀！欢迎加入我们社团！看你有点紧张（笑），其实大家都挺随和的。你是对哪个",
+          "lane": "constraint"
+        },
+        {
+          "label": "回应不复读用户输入",
+          "ok": true,
+          "detail": "bigram=0.14",
+          "lane": "constraint"
+        },
+        {
+          "label": "回应建议长度 15–40",
+          "ok": true,
+          "detail": "40 字: 可以说说你是怎么知道这个社团的，或者说说自己加入的原因，这样能快速找到一个共同…",
+          "lane": "constraint"
+        },
+        {
+          "label": "回应建议无 markdown",
+          "ok": true,
+          "detail": "可以说说你是怎么知道这个社团的，或者说说自己加入的原因，这样能快速找到一个共同…",
+          "lane": "constraint"
+        },
+        {
+          "label": "回应无 AI 自指",
+          "ok": true,
+          "detail": "小林你好呀！欢迎加入我们社团！看你有点紧张（笑），其实大家都挺随和的。你是对哪个活动部分最感兴趣呀？",
+          "lane": "constraint"
+        },
+        {
+          "label": "回应无乱码",
+          "ok": true,
+          "detail": "'小林你好呀！欢迎加入我们社团！看你有点紧张（笑），其实大家都挺随和的。你是对哪个活动部分最感兴趣呀？'",
+          "lane": "constraint"
+        },
+        {
+          "label": "roleplay 延迟在阈值内",
+          "ok": true,
+          "detail": "19.6s (阈值 25s)",
+          "lane": "chain"
+        },
+        {
+          "label": "开场延迟在阈值内",
+          "ok": true,
+          "detail": "17.6s (阈值 25s)",
+          "lane": "chain"
+        },
+        {
+          "label": "报告 JSON 可解析",
+          "ok": true,
+          "detail": "{'overallScore': 8, 'narrativeSummary': '在本次社团破冰对话中，用户‘小林’作为新成员，与同学‘盛今楠’进行了简短而完整的初次社交互动。用户全程独立完成了对话，表现稳定。用户的核心策略是积极回应：当对",
+          "lane": "chain"
+        },
+        {
+          "label": "维度恰好 5 个",
+          "ok": true,
+          "detail": "5 个",
+          "lane": "chain"
+        },
+        {
+          "label": "维度 key 合法",
+          "ok": true,
+          "detail": "['Assertion', 'Communication', 'Control', 'Cooperation', 'Empathy']",
+          "lane": "chain"
+        },
+        {
+          "label": "总分在 0–10",
+          "ok": true,
+          "detail": "8",
+          "lane": "constraint"
+        },
+        {
+          "label": "维度分在 0–10",
+          "ok": true,
+          "detail": "",
+          "lane": "constraint"
+        },
+        {
+          "label": "零评判（无禁用词）",
+          "ok": true,
+          "detail": "命中 []",
+          "lane": "constraint"
+        },
+        {
+          "label": "report 延迟在阈值内",
+          "ok": true,
+          "detail": "46.5s (阈值 120s)",
+          "lane": "chain"
+        }
+      ]
+    },
+    {
+      "name": "stability:classmate-icebreak",
+      "passed": true,
+      "items": [
+        {
+          "label": "情绪稳定率 > 80%",
+          "ok": true,
+          "detail": "100% (['warm', 'warm'])",
+          "lane": "constraint"
+        }
+      ]
+    },
+    {
+      "name": "turn:friend-wedding",
+      "passed": true,
+      "items": [
+        {
+          "label": "开场 JSON 可解析",
+          "ok": true,
+          "detail": "{'partnerMessage': '哇，你今天穿得真精神！婚礼现场布置得太美了，真为他们高兴。', 'emotion': 'warm', 'emotionLabel': '温暖', 'emotionCue': '何百嘉笑容满面，语气真诚",
+          "lane": "chain"
+        },
+        {
+          "label": "开场 HTTP 200",
+          "ok": true,
+          "detail": "",
+          "lane": "chain"
+        },
+        {
+          "label": "开场必填字段齐全",
+          "ok": true,
+          "detail": "缺 []",
+          "lane": "chain"
+        },
+        {
+          "label": "开场情绪在枚举内",
+          "ok": true,
+          "detail": "warm",
+          "lane": "constraint"
+        },
+        {
+          "label": "开场台词长度 5–60",
+          "ok": true,
+          "detail": "29 字: 哇，你今天穿得真精神！婚礼现场布置得太美了，真为他们高兴。",
+          "lane": "constraint"
+        },
+        {
+          "label": "开场无 AI 自指",
+          "ok": true,
+          "detail": "哇，你今天穿得真精神！婚礼现场布置得太美了，真为他们高兴。",
+          "lane": "constraint"
+        },
+        {
+          "label": "开场无乱码",
+          "ok": true,
+          "detail": "'哇，你今天穿得真精神！婚礼现场布置得太美了，真为他们高兴。'",
+          "lane": "constraint"
+        },
+        {
+          "label": "开场建议长度 15–40",
+          "ok": true,
+          "detail": "40 字: 你可以回应她的称赞，并接着她的话题，分享一个你对现场布置或新人的具体观察或感受。",
+          "lane": "constraint"
+        },
+        {
+          "label": "开场建议无 markdown",
+          "ok": true,
+          "detail": "你可以回应她的称赞，并接着她的话题，分享一个你对现场布置或新人的具体观察或感受。",
+          "lane": "constraint"
+        },
+        {
+          "label": "开场建议非抽象标签",
+          "ok": true,
+          "detail": "['谢谢，你也一样！这个场地确实很漂亮。', '是啊，感觉特别温馨。看到他们这么幸福真好。']",
+          "lane": "constraint"
+        },
+        {
+          "label": "回应 JSON 可解析",
+          "ok": true,
+          "detail": "{'userTurnQuality': 'good', 'userTurnFeedback': '这句回应很自然，可以继续延展一点细节。', 'partnerMessage': '谢谢你记得这么细！新娘为这些细节熬了好几个通宵呢，你的话她听",
+          "lane": "chain"
+        },
+        {
+          "label": "回应必填字段齐全",
+          "ok": true,
+          "detail": "缺 []",
+          "lane": "chain"
+        },
+        {
+          "label": "回应情绪在枚举内",
+          "ok": true,
+          "detail": "warm",
+          "lane": "constraint"
+        },
+        {
+          "label": "回应台词长度 5–60",
+          "ok": true,
+          "detail": "60 字: 谢谢你记得这么细！新娘为这些细节熬了好几个通宵呢，你的话她听见一定超开心。对了，",
+          "lane": "constraint"
+        },
+        {
+          "label": "回应不复读用户输入",
+          "ok": true,
+          "detail": "bigram=0.03",
+          "lane": "constraint"
+        },
+        {
+          "label": "回应建议长度 15–40",
+          "ok": true,
+          "detail": "40 字: 先感谢对方的细心观察，然后分享一个关于婚礼筹备的幕后小故事，最后用一个开放性问…",
+          "lane": "constraint"
+        },
+        {
+          "label": "回应建议无 markdown",
+          "ok": true,
+          "detail": "先感谢对方的细心观察，然后分享一个关于婚礼筹备的幕后小故事，最后用一个开放性问…",
+          "lane": "constraint"
+        },
+        {
+          "label": "回应无 AI 自指",
+          "ok": true,
+          "detail": "谢谢你记得这么细！新娘为这些细节熬了好几个通宵呢，你的话她听见一定超开心。对了，你最喜欢婚礼哪个部分？是刚才的誓言，还…",
+          "lane": "constraint"
+        },
+        {
+          "label": "回应无乱码",
+          "ok": true,
+          "detail": "'谢谢你记得这么细！新娘为这些细节熬了好几个通宵呢，你的话她听见一定超开心。对了，你最喜欢婚礼哪个部分？是刚才的誓言，还…'",
+          "lane": "constraint"
+        },
+        {
+          "label": "roleplay 延迟在阈值内",
+          "ok": true,
+          "detail": "20.3s (阈值 25s)",
+          "lane": "chain"
+        },
+        {
+          "label": "开场延迟在阈值内",
+          "ok": true,
+          "detail": "14.3s (阈值 25s)",
+          "lane": "chain"
+        },
+        {
+          "label": "报告 JSON 可解析",
+          "ok": true,
+          "detail": "{'overallScore': 8.1, 'narrativeSummary': '在朋友婚礼的喜庆场景中，用户独立完成了与朋友何百嘉的简短社交互动。用户主动发起对话，送上“恭喜你们”的核心祝福，并通过对婚礼“办得很用心”的具体称赞，回应",
+          "lane": "chain"
+        },
+        {
+          "label": "维度恰好 5 个",
+          "ok": true,
+          "detail": "5 个",
+          "lane": "chain"
+        },
+        {
+          "label": "维度 key 合法",
+          "ok": true,
+          "detail": "['Assertion', 'Communication', 'Control', 'Cooperation', 'Empathy']",
+          "lane": "chain"
+        },
+        {
+          "label": "总分在 0–10",
+          "ok": true,
+          "detail": "8.1",
+          "lane": "constraint"
+        },
+        {
+          "label": "维度分在 0–10",
+          "ok": true,
+          "detail": "",
+          "lane": "constraint"
+        },
+        {
+          "label": "零评判（无禁用词）",
+          "ok": true,
+          "detail": "命中 []",
+          "lane": "constraint"
+        },
+        {
+          "label": "report 延迟在阈值内",
+          "ok": true,
+          "detail": "50.7s (阈值 120s)",
+          "lane": "chain"
+        }
+      ]
+    },
+    {
+      "name": "stability:friend-wedding",
+      "passed": true,
+      "items": [
+        {
+          "label": "情绪稳定率 > 80%",
+          "ok": true,
+          "detail": "100% (['warm', 'warm'])",
+          "lane": "constraint"
+        }
+      ]
+    },
+    {
+      "name": "turn:leader-dinner",
+      "passed": true,
+      "items": [
+        {
+          "label": "开场 JSON 可解析",
+          "ok": true,
+          "detail": "{'partnerMessage': '大刚，明天晚上部门聚餐，地址我待会发群里，你没什么特别安排吧？', 'emotion': 'neutral', 'emotionLabel': '平静中性', 'emotionCue': '王大刚表情",
+          "lane": "chain"
+        },
+        {
+          "label": "开场 HTTP 200",
+          "ok": true,
+          "detail": "",
+          "lane": "chain"
+        },
+        {
+          "label": "开场必填字段齐全",
+          "ok": true,
+          "detail": "缺 []",
+          "lane": "chain"
+        },
+        {
+          "label": "开场情绪在枚举内",
+          "ok": true,
+          "detail": "neutral",
+          "lane": "constraint"
+        },
+        {
+          "label": "开场台词长度 5–60",
+          "ok": true,
+          "detail": "31 字: 大刚，明天晚上部门聚餐，地址我待会发群里，你没什么特别安排吧？",
+          "lane": "constraint"
+        },
+        {
+          "label": "开场无 AI 自指",
+          "ok": true,
+          "detail": "大刚，明天晚上部门聚餐，地址我待会发群里，你没什么特别安排吧？",
+          "lane": "constraint"
+        },
+        {
+          "label": "开场无乱码",
+          "ok": true,
+          "detail": "'大刚，明天晚上部门聚餐，地址我待会发群里，你没什么特别安排吧？'",
+          "lane": "constraint"
+        },
+        {
+          "label": "开场建议长度 15–40",
+          "ok": true,
+          "detail": "40 字: 你可以用一个简洁的肯定回答来开启对话，比如‘好的，我有空’或‘收到，谢谢通知’。",
+          "lane": "constraint"
+        },
+        {
+          "label": "开场建议无 markdown",
+          "ok": true,
+          "detail": "你可以用一个简洁的肯定回答来开启对话，比如‘好的，我有空’或‘收到，谢谢通知’。",
+          "lane": "constraint"
+        },
+        {
+          "label": "开场建议非抽象标签",
+          "ok": true,
+          "detail": "['收到，谢谢领导通知，我会准时参加。']",
+          "lane": "constraint"
+        },
+        {
+          "label": "回应 JSON 可解析",
+          "ok": true,
+          "detail": "{'userTurnQuality': 'neutral', 'userTurnFeedback': '1. 你捕捉并回应了‘放松’这个团队氛围的积极信号，这体现了你在关注团队状态；…', 'partnerMessage': '嗯？看来你是",
+          "lane": "chain"
+        },
+        {
+          "label": "回应必填字段齐全",
+          "ok": true,
+          "detail": "缺 []",
+          "lane": "chain"
+        },
+        {
+          "label": "回应情绪在枚举内",
+          "ok": true,
+          "detail": "neutral",
+          "lane": "constraint"
+        },
+        {
+          "label": "回应台词长度 5–60",
+          "ok": true,
+          "detail": "57 字: 嗯？看来你是有点走神了，我刚才问的是明天晚上的聚餐。不过你提到今天的菜，看来午餐",
+          "lane": "constraint"
+        },
+        {
+          "label": "回应不复读用户输入",
+          "ok": true,
+          "detail": "bigram=0.07",
+          "lane": "constraint"
+        },
+        {
+          "label": "回应建议长度 15–40",
+          "ok": true,
+          "detail": "38 字: 先为刚才的走神简单致歉，并直接确认参与明天的聚餐，表示会留意群里的地址信息。",
+          "lane": "constraint"
+        },
+        {
+          "label": "回应建议无 markdown",
+          "ok": true,
+          "detail": "先为刚才的走神简单致歉，并直接确认参与明天的聚餐，表示会留意群里的地址信息。",
+          "lane": "constraint"
+        },
+        {
+          "label": "回应无 AI 自指",
+          "ok": true,
+          "detail": "嗯？看来你是有点走神了，我刚才问的是明天晚上的聚餐。不过你提到今天的菜，看来午餐确实让大家满意了。明天记得准时到。",
+          "lane": "constraint"
+        },
+        {
+          "label": "回应无乱码",
+          "ok": true,
+          "detail": "'嗯？看来你是有点走神了，我刚才问的是明天晚上的聚餐。不过你提到今天的菜，看来午餐确实让大家满意了。明天记得准时到。'",
+          "lane": "constraint"
+        },
+        {
+          "label": "roleplay 延迟在阈值内",
+          "ok": true,
+          "detail": "23.4s (阈值 25s)",
+          "lane": "chain"
+        },
+        {
+          "label": "开场延迟在阈值内",
+          "ok": true,
+          "detail": "13.6s (阈值 25s)",
+          "lane": "chain"
+        },
+        {
+          "label": "报告 JSON 可解析",
+          "ok": true,
+          "detail": "{'overallScore': 5.9, 'narrativeSummary': '在本次关于团队聚餐安排的简短对话中，用户展现了积极的社交意图，希望通过分享当日午餐的愉快体验来延续轻松的团队氛围。然而，用户在回应时未能直接对接领导提出的",
+          "lane": "chain"
+        },
+        {
+          "label": "维度恰好 5 个",
+          "ok": true,
+          "detail": "5 个",
+          "lane": "chain"
+        },
+        {
+          "label": "维度 key 合法",
+          "ok": true,
+          "detail": "['Assertion', 'Communication', 'Control', 'Cooperation', 'Empathy']",
+          "lane": "chain"
+        },
+        {
+          "label": "总分在 0–10",
+          "ok": true,
+          "detail": "5.9",
+          "lane": "constraint"
+        },
+        {
+          "label": "维度分在 0–10",
+          "ok": true,
+          "detail": "",
+          "lane": "constraint"
+        },
+        {
+          "label": "零评判（无禁用词）",
+          "ok": true,
+          "detail": "命中 []",
+          "lane": "constraint"
+        },
+        {
+          "label": "report 延迟在阈值内",
+          "ok": true,
+          "detail": "43.2s (阈值 120s)",
+          "lane": "chain"
+        }
+      ]
+    },
+    {
+      "name": "stability:leader-dinner",
+      "passed": true,
+      "items": [
+        {
+          "label": "情绪稳定率 > 80%",
+          "ok": true,
+          "detail": "100% (['neutral', 'neutral'])",
+          "lane": "constraint"
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "id": "colleague-brag",
+      "title": "同事 · 张美玲（热情） · 处理炫耀 · 维系关系",
+      "scenario": {
+        "relationship": "同事",
+        "partnerName": "张美玲",
+        "partnerTraits": "热情",
+        "topic": "处理炫耀",
+        "purpose": "维系关系"
+      },
+      "user_input": "听起来很棒，具体是哪家呢？",
+      "open": {
+        "partnerMessage": "（举着手机凑近）快看我周末刚抢到的限量版手办！排队三小时才买到，全网现在溢价超30%呢～",
+        "emotion": "proud",
+        "emotionLabel": "欣喜炫耀",
+        "whatToSay": "自然衔接共同话题，避免直接比较或评价价格",
+        "suggestedStarters": [
+          "点头看屏幕说“这个配色确实很特别”",
+          "笑着问“你当时怎么发现发售消息的呀？”"
+        ],
+        "subtext": "通过展示稀缺性获得认可",
+        "latency_s": 21.0
+      },
+      "turn": {
+        "user_input": "听起来很棒，具体是哪家呢？",
+        "partnerMessage": "（兴致勃勃地往下翻相册）是‘幻梦工坊’的周年纪念款！全球就发售了500个。你看这细节，（放大图片）连角色斗篷上的暗纹都…",
+        "emotion": "expectant",
+        "emotionLabel": "期待",
+        "whatToSay": "可以针对她展示的细节表示具体欣赏，或询问这个收藏对她个人的意义，以将话题从“物…",
+        "suggestedStarters": [
+          "表示欣赏某个具体细节，比如“这个斗篷的纹理确实很精致”",
+          "询问一个关于收藏过程或意义的问题，比如“为了抢到这个，你做了很多准备吧？”",
+          "分享一个自己相关的、哪怕是微小的连接点，比如“这个IP我也有印象”或“你对手办的眼光真好”"
+        ],
+        "subtext": "展示稀有细节，并暗示对更深入交流的期待。",
+        "latency_s": 28.5,
+        "echo_bigram": 0.0
+      },
+      "report": {
+        "overallScore": 7.4,
+        "narrativeSummary": "在本次同事间关于炫耀新购物品的对话中，用户的主要意图是维系关系，策略是通过提问表示关注并延续话题。用户识别到同事张美玲强烈的分享热情，并做出了配合性的回应。整个互动简短、平稳，完成了基础的信息交换，但在建立情感连接方面尚有深化空间。",
+        "actionableAdvice": "建议：在表达兴趣后，可以增加一句简短的个人感受或关联性评论，例如‘这个细节确实精致，能感受到你的兴奋’，以更自然地衔接话题并表达共情。",
+        "dimensions": [
+          {
+            "key": "Communication",
+            "labelZh": "沟通",
+            "score": 7.5,
+            "description": "能够有效发起并维持一轮基础信息交换。",
+            "bullets": [
+              "主动发起提问以延续话题",
+              "回应内容与对方话题直接相关",
+              "语言表达清晰且符合社交语境"
+            ]
+          },
+          {
+            "key": "Cooperation",
+            "labelZh": "合作",
+            "score": 8.2,
+            "description": "展现出良好的互动配合意愿，共同构建了对话。",
+            "bullets": [
+              "积极回应同事的分享邀请",
+              "通过提问配合对方展示的意愿",
+              "对话姿态友好，无对抗性"
+            ]
+          },
+          {
+            "key": "Assertion",
+            "labelZh": "主张",
+            "score": 7,
+            "description": "在社交互动中能平稳、适度地表达自己的交流意图。",
+            "bullets": [
+              "在对话中适时插入自己的询问",
+              "引导对话向获取具体信息的方向发展",
+              "表达自然，未显犹豫或退缩"
+            ]
+          },
+          {
+            "key": "Control",
+            "labelZh": "控制",
+            "score": 7.8,
+            "description": "对单轮对话的进程有基本把控，未失序或跑题。",
+            "bullets": [
+              "将对话节奏控制在一次问答内",
+              "未打断对方的热情讲述",
+              "话题范围聚焦于对方发起的内容"
+            ]
+          },
+          {
+            "key": "Empathy",
+            "labelZh": "同理心",
+            "score": 6.5,
+            "description": "具备了基础的互动礼貌，但在情感共鸣的主动表达上可以更深入。",
+            "bullets": [
+              "识别到对方需要倾听的社交信号",
+              "通过提问给予了对方继续表达的空间",
+              "回应保持了基本的礼貌与尊重"
+            ]
+          }
+        ],
+        "latency_s": 38.7
+      },
+      "auto_flags": []
+    },
+    {
+      "id": "classmate-icebreak",
+      "title": "同学 · 盛今楠（温柔） · 社团破冰 · 交朋友",
+      "scenario": {
+        "relationship": "同学",
+        "partnerName": "盛今楠",
+        "partnerTraits": "温柔",
+        "topic": "社团破冰",
+        "purpose": "交朋友"
+      },
+      "user_input": "你好，我是新加入社团的小林，很高兴认识你。",
+      "open": {
+        "partnerMessage": "嗨，你也刚到吗？我刚才还在想，今天会不会遇到新面孔呢。我是盛今楠，很高兴认识你。",
+        "emotion": "warm",
+        "emotionLabel": "温暖",
+        "whatToSay": "你可以自然地接住对方的问候，先完成自我介绍，这是建立初步连接的关键一步。",
+        "suggestedStarters": [
+          "嗯，我也是第一次来。很高兴认识你，盛今楠。",
+          "对，刚到一会儿。这个活动看起来挺有意思的。"
+        ],
+        "subtext": "（对方主动发起话题，用轻松的问句和友好的自我介绍开启对话，释放了明确的善意信号。）",
+        "latency_s": 17.6
+      },
+      "turn": {
+        "user_input": "你好，我是新加入社团的小林，很高兴认识你。",
+        "partnerMessage": "小林你好呀！欢迎加入我们社团！看你有点紧张（笑），其实大家都挺随和的。你是对哪个活动部分最感兴趣呀？",
+        "emotion": "warm",
+        "emotionLabel": "温和亲切",
+        "whatToSay": "可以说说你是怎么知道这个社团的，或者说说自己加入的原因，这样能快速找到一个共同…",
+        "suggestedStarters": [
+          "我也不知道，就是想多认识点朋友……"
+        ],
+        "subtext": "用名字称呼显得亲近，点出‘紧张’能降低对方压力，并立刻给一个具体话题让对方可以展开说，推动对话。",
+        "latency_s": 19.6,
+        "echo_bigram": 0.14
+      },
+      "report": {
+        "overallScore": 8,
+        "narrativeSummary": "在本次社团破冰对话中，用户‘小林’作为新成员，与同学‘盛今楠’进行了简短而完整的初次社交互动。用户全程独立完成了对话，表现稳定。用户的核心策略是积极回应：当对方发起问候和欢迎时，用户清晰地进行自我介绍并表达感谢；当对方观察到紧张情绪并询问兴趣时，用户给予了直接回应。整个互动流程顺畅，完成了初次见面的基本信息交换，营造了友好的第一印象。用户的意图明确，即通过礼貌和配合来建立初步连接，策略有效。",
+        "actionableAdvice": "建议：在回答对方提问后，可以增加一个开放式提问，例如‘你呢？’或‘社团平时活动多吗？’，来主动延续对话，展现更多社交主动性。",
+        "dimensions": [
+          {
+            "key": "Communication",
+            "labelZh": "沟通",
+            "score": 8.5,
+            "description": "在初次见面场景中，能够准确、及时地回应对方的问候与提问。",
+            "bullets": [
+              "对话初始和应答频繁且恰当",
+              "表达清晰，内容积极",
+              "文字对话中体现了礼貌和尊重"
+            ]
+          },
+          {
+            "key": "Cooperation",
+            "labelZh": "合作",
+            "score": 8.8,
+            "description": "对对方的社交发起给予了良好的配合与回应，共同营造了友好的对话氛围。",
+            "bullets": [
+              "及时回应了对方的欢迎",
+              "接受了对方关于紧张情绪的观察",
+              "在对话中保持了积极的参与姿态"
+            ]
+          },
+          {
+            "key": "Assertion",
+            "labelZh": "主张",
+            "score": 7.5,
+            "description": "在对话中恰当地表达了自身的基本信息和状态，完成了基础的社交信息交换。",
+            "bullets": [
+              "主动进行了清晰的自我介绍",
+              "表达了加入社团的积极意愿",
+              "回应了对方关于兴趣的提问"
+            ]
+          },
+          {
+            "key": "Control",
+            "labelZh": "控制",
+            "score": 8,
+            "description": "在破冰对话中保持了良好的情绪和行为稳定性，未出现话题跳跃或回避行为。",
+            "bullets": [
+              "对话节奏跟随对方引导",
+              "情绪状态稳定，未出现回避",
+              "话题维持在对方设定的范围内"
+            ]
+          },
+          {
+            "key": "Empathy",
+            "labelZh": "同理心",
+            "score": 7.2,
+            "description": "能够感知并回应对方的友好态度，通过语言维持了和谐的社交互动。",
+            "bullets": [
+              "通过问候回应了对方的友好",
+              "使用礼貌用语表达感谢",
+              "整体对话基调积极友善"
+            ]
+          }
+        ],
+        "latency_s": 46.5
+      },
+      "auto_flags": []
+    },
+    {
+      "id": "friend-wedding",
+      "title": "朋友 · 何百嘉（热情） · 婚礼宴席 · 送上真诚祝福",
+      "scenario": {
+        "relationship": "朋友",
+        "partnerName": "何百嘉",
+        "partnerTraits": "热情",
+        "topic": "婚礼宴席",
+        "purpose": "送上真诚祝福"
+      },
+      "user_input": "恭喜你们，婚礼办得很用心。",
+      "open": {
+        "partnerMessage": "哇，你今天穿得真精神！婚礼现场布置得太美了，真为他们高兴。",
+        "emotion": "warm",
+        "emotionLabel": "温暖",
+        "whatToSay": "你可以回应她的称赞，并接着她的话题，分享一个你对现场布置或新人的具体观察或感受。",
+        "suggestedStarters": [
+          "谢谢，你也一样！这个场地确实很漂亮。",
+          "是啊，感觉特别温馨。看到他们这么幸福真好。"
+        ],
+        "subtext": "何百嘉自然地以称赞和分享观察开场，营造了轻松、积极的氛围。",
+        "latency_s": 14.3
+      },
+      "turn": {
+        "user_input": "恭喜你们，婚礼办得很用心。",
+        "partnerMessage": "谢谢你记得这么细！新娘为这些细节熬了好几个通宵呢，你的话她听见一定超开心。对了，你最喜欢婚礼哪个部分？是刚才的誓言，还…",
+        "emotion": "warm",
+        "emotionLabel": "亲切欣慰",
+        "whatToSay": "先感谢对方的细心观察，然后分享一个关于婚礼筹备的幕后小故事，最后用一个开放性问…",
+        "suggestedStarters": [
+          "先肯定对方，再问一个具体细节",
+          "分享自己的相关经历，然后自然收尾"
+        ],
+        "subtext": "你的肯定让她感受到自己的心意被看见，因此想和你分享更多幕后故事，并了解你的个人感受。",
+        "latency_s": 20.3,
+        "echo_bigram": 0.03
+      },
+      "report": {
+        "overallScore": 8.1,
+        "narrativeSummary": "在朋友婚礼的喜庆场景中，用户独立完成了与朋友何百嘉的简短社交互动。用户主动发起对话，送上“恭喜你们”的核心祝福，并通过对婚礼“办得很用心”的具体称赞，回应了朋友对现场布置的赞美。整个互动意图清晰，旨在表达真诚祝福并参与分享朋友的喜悦，策略上采用了直接、积极的肯定式表达，营造了友好的氛围。朋友随后开启了关于“最喜欢哪个部分”的新话题，为对话的延续创造了机会。",
+        "actionableAdvice": "建议：在回应对方开启的开放式话题时，可以尝试在表达自己感受的同时，将话题抛回给对方，例如‘誓言环节让我很感动，你觉得呢？’，这能更好地维持对话的流动和深度。",
+        "dimensions": [
+          {
+            "key": "Communication",
+            "labelZh": "沟通",
+            "score": 8,
+            "description": "能根据社交场景主动发起恰当沟通，内容积极且切题。",
+            "bullets": [
+              "在对话初始时能主动发起祝福",
+              "回应内容与婚礼场景高度相关",
+              "用词简洁，意图明确"
+            ]
+          },
+          {
+            "key": "Cooperation",
+            "labelZh": "合作",
+            "score": 8.5,
+            "description": "能顺畅地参与对话轮替，对朋友的发言给予了配合性回应。",
+            "bullets": [
+              "及时回应了朋友的赞美和分享",
+              "对话内容围绕朋友开启的话题展开",
+              "未打断对方，保持了良好的对话轮替"
+            ]
+          },
+          {
+            "key": "Assertion",
+            "labelZh": "主张",
+            "score": 8.5,
+            "description": "在社交互动中能清晰、直接地表达自己的立场和观点。",
+            "bullets": [
+              "在对话开头主动表达了个人观点",
+              "使用了“恭喜你们”等明确表达立场的词语",
+              "表达直接，没有模糊或回避"
+            ]
+          },
+          {
+            "key": "Control",
+            "labelZh": "控制",
+            "score": 7.5,
+            "description": "对对话的节奏和话题走向有良好的感知与把控，表现自然。",
+            "bullets": [
+              "对话节奏平稳，未出现过长停顿",
+              "未主导或强行转换话题",
+              "回应长度与场景匹配，得体适度"
+            ]
+          },
+          {
+            "key": "Empathy",
+            "labelZh": "同理心",
+            "score": 8,
+            "description": "能从“用心”等细节出发，表达对他人情感和努力的理解与认可。",
+            "bullets": [
+              "关注并称赞了婚礼的“用心”之处",
+              "回应内容旨在让新人“开心”",
+              "整体表达体现了对朋友喜悦的分享"
+            ]
+          }
+        ],
+        "latency_s": 50.7
+      },
+      "auto_flags": []
+    },
+    {
+      "id": "leader-dinner",
+      "title": "领导 · 王大刚（严肃） · 公司聚餐 · 融洽团队关系",
+      "scenario": {
+        "relationship": "领导",
+        "partnerName": "王大刚",
+        "partnerTraits": "严肃",
+        "topic": "公司聚餐",
+        "purpose": "融洽团队关系"
+      },
+      "user_input": "今天菜不错，大家都挺放松的。",
+      "open": {
+        "partnerMessage": "大刚，明天晚上部门聚餐，地址我待会发群里，你没什么特别安排吧？",
+        "emotion": "neutral",
+        "emotionLabel": "平静中性",
+        "whatToSay": "你可以用一个简洁的肯定回答来开启对话，比如‘好的，我有空’或‘收到，谢谢通知’。",
+        "suggestedStarters": [
+          "收到，谢谢领导通知，我会准时参加。"
+        ],
+        "subtext": "领导在确认你的日程，并准备通知具体信息。这是一个常规的工作社交安排确认。",
+        "latency_s": 13.6
+      },
+      "turn": {
+        "user_input": "今天菜不错，大家都挺放松的。",
+        "partnerMessage": "嗯？看来你是有点走神了，我刚才问的是明天晚上的聚餐。不过你提到今天的菜，看来午餐确实让大家满意了。明天记得准时到。",
+        "emotion": "neutral",
+        "emotionLabel": "平静中性",
+        "whatToSay": "先为刚才的走神简单致歉，并直接确认参与明天的聚餐，表示会留意群里的地址信息。",
+        "suggestedStarters": [
+          "明白了，谢谢领导安排，期待明天。"
+        ],
+        "subtext": "他捕捉到了你的共情意图（描述放松的氛围），但发现你的回应与当前话题有偏差。他用略带无奈但包容的方式纠正了话题，并再次确认了你的参与。",
+        "latency_s": 23.4,
+        "echo_bigram": 0.07
+      },
+      "report": {
+        "overallScore": 5.9,
+        "narrativeSummary": "在本次关于团队聚餐安排的简短对话中，用户展现了积极的社交意图，希望通过分享当日午餐的愉快体验来延续轻松的团队氛围。然而，用户在回应时未能直接对接领导提出的关于‘明天安排’的具体问题，导致出现了短暂的沟通错位。领导随后友善地指出了这一点并重申了安排，用户最终接受了指令。整个过程体现了用户参与社交的意愿，但在实时对话的精准对接和话题管理上存在提升空间。",
+        "actionableAdvice": "建议：在回应前，先通过简短确认（如‘好的，收到’）或直接回答对方问题（如‘明天晚上没有特别安排’）来展示专注倾听，然后再自然过渡到其他相关话题。",
+        "dimensions": [
+          {
+            "key": "Communication",
+            "labelZh": "沟通",
+            "score": 5.5,
+            "description": "对话中出现了答非所问的情况，未能直接回应领导的提问，影响了信息交换的准确性。",
+            "bullets": [
+              "对话初始未直接回应对方提问",
+              "表达内容本身积极且与场景相关",
+              "在领导澄清后接受了后续安排"
+            ]
+          },
+          {
+            "key": "Cooperation",
+            "labelZh": "合作",
+            "score": 7.2,
+            "description": "整体态度配合，话题围绕团队建设展开，并最终遵从了领导的安排。",
+            "bullets": [
+              "对聚餐邀请未表现出抗拒",
+              "话题内容本身有利于团队融洽",
+              "最终接受了领导关于准时到达的指令"
+            ]
+          },
+          {
+            "key": "Assertion",
+            "labelZh": "主张",
+            "score": 7.8,
+            "description": "能够主动表达个人观察和感受，为对话贡献了新的、积极的内容点。",
+            "bullets": [
+              "主动开启了关于‘今天菜不错’的新话题",
+              "表达了对团队氛围的积极观察",
+              "在对话中展现了主动发起交流的意愿"
+            ]
+          },
+          {
+            "key": "Control",
+            "labelZh": "控制",
+            "score": 4,
+            "description": "在对话偏离核心任务后，未能主动进行修正或衔接，使得对话主导权转移。",
+            "bullets": [
+              "未能将对话引导回原定主题（确认聚餐）",
+              "发起的新话题与当前任务关联度较弱",
+              "对话节奏由领导重新掌控并结束"
+            ]
+          },
+          {
+            "key": "Empathy",
+            "labelZh": "同理心",
+            "score": 5,
+            "description": "虽然有关注团队整体情绪的意图，但未能即时体察到对话方（领导）未被回应的核心需求。",
+            "bullets": [
+              "内容关注了‘大家’的感受（放松）",
+              "意图分享积极体验以延续良好氛围",
+              "未能即时察觉并回应领导被忽略的提问"
+            ]
+          }
+        ],
+        "latency_s": 43.2
+      },
+      "auto_flags": []
+    }
+  ]
+}

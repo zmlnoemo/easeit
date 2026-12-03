@@ -22,7 +22,7 @@ TS_SERVER = ROOT / "ease-code" / "server.ts"
 TS_NODE = ROOT / "ease-code" / "node_modules" / ".bin" / "tsx"
 
 RUNNER_TS = r"""
-import { normalizeGuidance, normalizeFeedback, normalizeEmotion, normalizeEmotionLabel, normalizeStarters, capLine } from './norm_extract.ts';
+import { normalizeGuidance, normalizeFeedback, normalizeEmotion, normalizeEmotionLabel, normalizeStarters, capLine, deriveExpectedEmotion } from './norm_extract.ts';
 
 const CASES = JSON.parse(process.argv[2]);
 const out = CASES.map((c) => {
@@ -40,6 +40,8 @@ const out = CASES.map((c) => {
         return { value: capLine(c.input) };
       case 'label':
         return { value: normalizeEmotionLabel(c.input, c.key) };
+      case 'derive':
+        return { value: deriveExpectedEmotion(c.traits, c.topic, c.purpose) };
       default:
         return { value: null };
     }
@@ -61,6 +63,7 @@ FUNCTIONS = [
     "function str(",
     "function normalizeStarters(",
     "function capLine(",
+    "function deriveExpectedEmotion(",
 ]
 
 # 依赖的模块级常量
@@ -142,6 +145,7 @@ def build_module(src: str) -> str:
     out = out.replace("function normalizeStarters(", "export function normalizeStarters(")
     out = out.replace("function capLine(", "export function capLine(")
     out = out.replace("function normalizeEmotionLabel(", "export function normalizeEmotionLabel(")
+    out = out.replace("function deriveExpectedEmotion(", "export function deriveExpectedEmotion(")
     return out
 
 
@@ -192,6 +196,18 @@ LINE_CASES = [
     ("正常台词", "小林你好呀！我也很高兴认识你。", 60),
     ("超长台词截断", "小林你好，我是盛今楠，也很高兴认识你。刚才我在想，新来的同学可能对社团还不熟悉，不过没关系的，我第一次来的时候也什么都不懂，慢慢来就好。", 60),
     ("刚好在界内", "啊" * 60, 60),
+]
+
+DERIVE_CASES = [
+    # (名称, traits, topic, purpose, 期望 emotion)
+    ("热情同事炫耀", "热情", "处理炫耀", "维系关系", "proud"),
+    ("温柔同学破冰", "温柔", "社团破冰", "交朋友", "warm"),
+    ("热情朋友婚礼", "热情", "婚礼宴席", "送上真诚祝福", "warm"),
+    ("严肃领导聚餐", "严肃", "公司聚餐", "融洽团队关系", "neutral"),
+    ("期待语气", "好奇", "面试结果", "得到认可", "expectant"),
+    ("困惑语气", "疑惑", "听不懂的地方", "搞清楚", "confused"),
+    ("不满语气", "抱怨", "被占便宜", "维护边界", "impatient"),
+    ("无特征兜底", "", "", "", "neutral"),
 ]
 
 LABEL_CASES = [
@@ -312,6 +328,21 @@ def main() -> int:
             print(f"  FAIL {name:16} 期望 {expected} 条，实得 {len(val)} → {val}")
         else:
             print(f"  ok   {name:16} ({len(val)} 条) → {val}")
+
+    # ---- deriveExpectedEmotion ----
+    payload = [
+        {"kind": "derive", "traits": c[1], "topic": c[2], "purpose": c[3]}
+        for c in DERIVE_CASES
+    ]
+    results = run(payload)
+    print("\n-- deriveExpectedEmotion --")
+    for (name, traits, topic, purpose, want), r in zip(DERIVE_CASES, results):
+        val = r.get("value", "")
+        if val != want:
+            failures += 1
+            print(f"  FAIL {name:16} want={want} got={val}")
+        else:
+            print(f"  ok   {name:16} → {val}")
 
     # ---- emotionLabel ----
     payload = [{"kind": "label", "input": c[1], "key": c[2]} for c in LABEL_CASES]
