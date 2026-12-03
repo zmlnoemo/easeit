@@ -1307,6 +1307,10 @@ app.post('/api/simulate/start', async (req, res) => {
 - ✓ 正确：「明晚部门聚餐定在老地方，你记得准时到。」—— 这是对方在通知用户
 注意：文案遵循 ABA 正向强化原则，零评判、具体、可执行。
 
+⚠️ **零评判 = 不做任何评价，包括夸奖。** 不要写「很棒」「非常成功」
+「表现出色」这类肯定用户表现的句子 —— 那同样是在评判。
+只描述对方做了什么、话题往哪走、用户可以接什么。
+
 【emotion 请直接使用这个值】${expectedEmotion}
 （这是根据对方特点「${scenario.partnerTraits || '日常真实交流风格'}」与社交主题「${scenario.topic}」推导出的情绪，请勿换成别的情绪。）
 `;
@@ -1314,7 +1318,12 @@ app.post('/api/simulate/start', async (req, res) => {
     const parsed = await generateJsonWithRetry<Record<string, unknown>>({
       prompt,
       responseSchema: START_SCHEMA,
-      maxTokens: 700,
+      // 700 was not enough: the emotionCue alone can run 40 characters, and
+      // with all seven fields the object regularly lands around 900–1100
+      // tokens. Hitting the cap truncated the JSON mid-object, and
+      // parseJsonLoose() then failed with "not json" — the endpoint answered
+      // with an error instead of a conversation.
+      maxTokens: 1400,
       // Lower than the turn temperature on purpose. The opening line is
       // determined by the scenario's four elements — there is no genuine
       // ambiguity to sample from. At temperature 0.75 the model returned
@@ -1465,7 +1474,9 @@ ${formattedHistory}
     const parsed = await generateJsonWithRetry<Record<string, unknown>>({
       prompt,
       responseSchema: TURN_SCHEMA,
-      maxTokens: 900,
+      // Same reasoning as the opener: the turn carries a partner line plus
+      // two starters plus feedback, which overflowed 900 tokens.
+      maxTokens: 1600,
       temperature: 0.8,
       timeoutMs: TIMEOUT_SIMULATE,
     });
@@ -1753,7 +1764,10 @@ ${formattedTranscript}
 
 【输出规范（严格遵守 Figma 高保真报告与 PRD 5.4/5.5）】
 1. 分数统一采用 **0.0 到 10.0 的十分制（保留一位小数，例如 7.8）**。
-2. 零评判表述：多用肯定性、建设性语言（如“表达清晰，内容积极”），绝不使用“你这次说得不好”“你失败了”等挫败性词汇。
+2. 零评判表述：只描述**行为**与**可执行的下一步**，不做任何评价。
+   既不要负面词（“你这次说得不好”“你失败了”），
+   也不要正面评价（“非常成功”“很棒”“表现出色”“这是一段成功的对话”）——
+   后者同样是评判，一样禁止。写“表达清晰，内容积极”这种**描述性**表述即可。
 3. 叙事总结（narrativeSummary）：自然语言概括整段对话双方的互动与用户的意图、策略。
 4. SSIS 五维度（dimensions）：必须精确包含以下 5 个维度，key 使用英文且首字母大写：
    - Communication（沟通）

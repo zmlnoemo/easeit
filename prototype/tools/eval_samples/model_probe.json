@@ -1,0 +1,107 @@
+[
+  {
+    "model": "deepseek-ai/DeepSeek-V4-Flash",
+    "score": 1.0,
+    "notes": [
+      "通过率 100%",
+      "延迟中位 6.7s 上界 13.1s"
+    ],
+    "runs": 4,
+    "ok_runs": 4,
+    "latencies": [
+      3.29,
+      13.11,
+      2.79,
+      10.05
+    ],
+    "check_failures": {},
+    "errors": []
+  },
+  {
+    "model": "THUDM/GLM-4-32B-0414",
+    "score": 1.0,
+    "notes": [
+      "通过率 100%",
+      "延迟中位 3.9s 上界 4.8s"
+    ],
+    "runs": 4,
+    "ok_runs": 4,
+    "latencies": [
+      4.03,
+      2.83,
+      4.81,
+      3.79
+    ],
+    "check_failures": {},
+    "errors": []
+  },
+  {
+    "model": "deepseek-ai/DeepSeek-V3.2",
+    "score": 0.9825,
+    "notes": [
+      "通过率 98%",
+      "延迟中位 12.9s 上界 20.2s",
+      "零评判（正向） 失败 1 次：classmate-icebreak#1: 命中 ['很棒']"
+    ],
+    "runs": 4,
+    "ok_runs": 4,
+    "latencies": [
+      15.33,
+      10.48,
+      20.24,
+      9.71
+    ],
+    "check_failures": {
+      "零评判（正向）": [
+        "classmate-icebreak#1: 命中 ['很棒']"
+      ]
+    },
+    "errors": []
+  },
+  {
+    "model": "Qwen/Qwen3.8-27B",
+    "score": 0.9139,
+    "notes": [
+      "通过率 100%",
+      "延迟中位 35.1s 上界 48.0s"
+    ],
+    "runs": 4,
+    "ok_runs": 4,
+    "latencies": [
+      38.91,
+      47.98,
+      26.47,
+      31.23
+    ],
+    "check_failures": {},
+    "errors": []
+  },
+  {
+    "model": "zai-org/GLM-5.3",
+    "score": 0.836,
+    "notes": [
+      "通过率 92%",
+      "延迟中位 39.8s 上界 52.4s",
+      "零评判（正向） 失败 2 次：classmate-icebreak#1: 命中 ['成功', '很棒']",
+      "台词长度 5–60 失败 1 次：classmate-icebreak#3: 61 字"
+    ],
+    "runs": 4,
+    "ok_runs": 4,
+    "latencies": [
+      42.66,
+      36.92,
+      16.94,
+      52.43
+    ],
+    "check_failures": {
+      "零评判（正向）": [
+        "classmate-icebreak#1: 命中 ['成功', '很棒']",
+        "leader-dinner#2: 命中 ['很棒']"
+      ],
+      "台词长度 5–60": [
+        "classmate-icebreak#3: 61 字"
+      ]
+    },
+    "errors": []
+  }
+]

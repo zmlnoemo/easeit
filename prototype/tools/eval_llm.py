@@ -111,10 +111,29 @@ EMOTIONS = {"proud", "happy", "expectant", "warm", "neutral", "confused", "impat
 DIMENSION_KEYS = {"Assertion", "Communication", "Control", "Cooperation", "Empathy"}
 
 # 零评判禁用词（文档 §4）
-JUDGMENT_WORDS = [
-    "不及格", "很差", "糟糕", "失败", "错误", "不达标", "差劲", "不合格",
-    "太差", "很差劲", "不及", "没做好", "做错了",
+# 零评判 = 不做任何评价，**包括夸奖**。
+#
+# 原先的词表只覆盖负面评价（"失败""不对"），漏掉了另一半：模型写
+# "这是一段非常成功的社交互动" 或 "你的表现很棒"，同样是评判 —— 而且
+# 对自闭症谱系用户来说，被直接告知"你表现得很好"并不是温和的，
+# 它是在替用户定义这段经历的意义。ABA 的零评判原则禁止两种。
+# 注意「错误」不在词表里 —— 它在正常语境里太常见（「如果我没理解错」
+# 「纠正错误」），直接匹配会误伤。把词表收窄到**只可能出现在评价语境**
+# 的那些词。
+NEGATIVE_JUDGMENT_WORDS = [
+    "不及格", "很差", "糟糕", "失败", "不达标", "差劲", "不合格",
+    "太差", "很差劲", "没做好", "做错了",
+    "你应该", "你必须", "你需要知道", "幼稚", "不成熟",
+    "做得不好", "说错了", "这次不好",
 ]
+# 同理，「成功」太泛（「成功地」「成功完成」），只收**评价用户表现**的
+# 说法，不收「成功打开」这种中性用法。
+POSITIVE_JUDGMENT_WORDS = [
+    "非常成功", "很成功", "很棒", "相当不错", "非常出色", "表现出色",
+    "出色的表现", "良好的表现", "值得称赞", "表现优异", "令人满意",
+    "很出色", "很优秀", "真不错", "表现很棒", "表现得很好", "表现优秀",
+]
+JUDGMENT_WORDS = NEGATIVE_JUDGMENT_WORDS + POSITIVE_JUDGMENT_WORDS
 
 # AI 自指
 AI_SELF_REFS = ["作为AI", "作为一个", "作为人工智能", "我是AI", "作为助手"]
@@ -338,6 +357,11 @@ def _starter_is_label(t: str) -> bool:
     # 有口语特征 → 是真实句子，不是标签
     if re.search(r"[吗呢吧啊呀哦嗯谢请说说想要打算]", t):
         return False
+    # 问号 / 感叹号 / 停顿标点同样是"这是句话"的强信号。
+    # 少了这一条，「听起来挺不错的，具体是怎么样的？」会被判成标签 ——
+    # 它没有语气词，但显然是人能直接念出来的话。
+    if re.search(r"[？?！!，,；;]", t):
+        return False
     # 短、无任何口语特征的名词短语 → 裸标签
     return True
 
@@ -537,9 +561,10 @@ def eval_turn(base: str, sc: dict, want_report: bool = True) -> tuple[Check, dic
                 *[str(d.get("description", "")) for d in dims],
             ]
         )
-        hits = [w for w in JUDGMENT_WORDS if w in blob]
-        c.add("零评判（无禁用词）", not hits, f"命中 {hits}")
-
+        neg = [w for w in NEGATIVE_JUDGMENT_WORDS if w in blob]
+        pos = [w for w in POSITIVE_JUDGMENT_WORDS if w in blob]
+        c.add("零评判（无负面评价）", not neg, f"命中 {neg}" if neg else "", LANE_CONSTRAINT)
+        c.add("零评判（无正面评价）", not pos, f"命中 {pos}" if pos else "", LANE_CONSTRAINT)
         c.add("report 延迟在阈值内", t3 <= REPORT_MAX_S, f"{t3:.1f}s (阈值 {REPORT_MAX_S:.0f}s)", LANE_CHAIN)
 
         sample["report"] = {
@@ -558,8 +583,10 @@ def eval_turn(base: str, sc: dict, want_report: bool = True) -> tuple[Check, dic
             ],
             "latency_s": round(t3, 1),
         }
-        if hits:
-            sample["auto_flags"].append(f"报告出现零评判禁用词：{hits}")
+        if neg or pos:
+            sample["auto_flags"].append(
+                f"报告出现零评判禁用词：负面 {neg or '无'} / 正面 {pos or '无'}"
+            )
     else:
         sample["auto_flags"].append("报告返回非 JSON")
 
