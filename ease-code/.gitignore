@@ -6,3 +6,7 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# AI Studio 原始素材：两个大体积 PDF（9 MB / 11 MB）不入库，
+# 只保留 PRD markdown 供后续查阅。
+public/assets/aistudio/*.pdf

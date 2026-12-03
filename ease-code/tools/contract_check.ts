@@ -20,6 +20,7 @@ import {
   normalizeGuidance,
   normalizeFeedback,
   isTransientError,
+  isModelUnavailableError,
   formatReadableError,
   clampScore,
 } from '../server.ts';
@@ -74,17 +75,45 @@ check(
 );
 check(
   'all labels -> fallback',
-  normalizeStarters(['询问具体的分次方案。', '先感谢他的理解。'], ['fb']).length === 1
+  normalizeStarters(['询问具体的分次方案。', '先感谢他的理解。'], ['fb1', 'fb2']).length === 2
 );
 check(
-  'mixed -> labels dropped, sentences kept',
+  'all labels -> generic fallback used',
+  normalizeStarters(['询问具体的分次方案。', '先感谢他的理解。'], ['fb1', 'fb2'])[0] === 'fb1'
+);
+check(
+  'mixed -> label dropped, sentence kept',
   normalizeStarters(
     ['询问具体的分次方案。', '嗯，我记得，关于价格我想再了解一下。'],
-    ['fb']
+    ['fb1', 'fb2']
   )[0] === '嗯，我记得，关于价格我想再了解一下。'
 );
 check('empty -> fallback', normalizeStarters([], ['fb'])[0] === 'fb');
 check('non-array -> fallback', normalizeStarters('x', ['fb'])[0] === 'fb');
+check(
+  'instruction-style starter: quoted payload extracted',
+  normalizeStarters(
+    ["如果他提到了具体不同，你可以接着问'具体是哪些地方不一样？'，把话题深入下去。"],
+    ['fb1', 'fb2']
+  )[0] === '具体是哪些地方不一样？'
+);
+check(
+  'instruction-style starter: colon form extracted',
+  normalizeStarters(["他提到新工作氛围不错，你可以问：'那新同事好相处吗？'"], ['fb1', 'fb2'])[0] ===
+    '那新同事好相处吗？'
+);
+check(
+  'single surviving starter is padded to 2 (UI needs >=2)',
+  normalizeStarters(
+    ["如果他提到了具体不同，你可以接着问'具体是哪些地方不一样？'，把话题深入下去。"],
+    ['fb1', 'fb2']
+  ).length === 2
+);
+check(
+  'no usable starters -> generic fallback',
+  normalizeStarters(['回应他的分享并追问一个具体细节', '先认可他的近况，再问一个新公司的问题'], ['fb1', 'fb2'])[0] ===
+    'fb1'
+);
 
 console.log('normalizeGuidance / normalizeFeedback');
 check(
@@ -113,6 +142,18 @@ for (const m of [
   check(`transient: ${m}`, isTransientError(new Error(m)));
 }
 check('non-transient: 400', !isTransientError(new Error('400 Bad Request: invalid key')));
+
+console.log('isModelUnavailableError');
+check(
+  'siliconflow 20012 model does not exist',
+  isModelUnavailableError(
+    new Error(
+      'upstream 400: {"code":20012,"message":"Model does not exist. Please check it carefully."}'
+    )
+  )
+);
+check('model_not_found', isModelUnavailableError(new Error('model_not_found')));
+check('not a model error: invalid key', !isModelUnavailableError(new Error('invalid_api_key')));
 
 console.log('formatReadableError');
 check('503 -> 503', formatReadableError(new Error('upstream 503'), '模拟初始化失败').status === 503);
