@@ -84,7 +84,24 @@ const RETRYABLE_STATUS = new Set([408, 409, 425, 429, 500, 502, 503, 504]);
 //   userTurnFeedback   最多 40 个字，一句话
 // These constants are the single source of truth for both the normalizers
 // below and the regression checks in prototype/tools/eval_llm.py.
+const GUIDANCE_MIN_CHARS = 15;
 const GUIDANCE_MAX_CHARS = 40;
+
+/**
+ * Guidance that only names an intent rather than a concrete move — the user
+ * still does not know what to say. Real guidance names an action
+ * ("先肯定对方，再问一个具体细节").
+ */
+const INTENT_ONLY_PAT = /^(试着|尝试|可以)?(回应|表达|展现|传递|释放|给予|展现|表示|保持)(对方|她|他|她(?:的)?|对方的)?[^，。；]{0,3}(信号|态度|意图|情绪|想法|需求|友好|积极)?[。！]?$/;
+
+/**
+ * Guidance that comments on the interaction instead of directing the user.
+ *
+ * "她开启了对话，这是一个很好的开始。" reads like a coach's aside, but the
+ * user still has no idea what to say. These describe the *state* of the
+ * conversation rather than the user's next move, so they fall back too.
+ */
+const META_COMMENT_PAT = /^(这|那|她|他|对方|对方)[^，。；]{0,8}(是|打?开|开?始|说|问|回|表示|显得|很|真)[^，。；]{0,12}(信号|对话|会话|回应|消息|一个|很好|不错|成功|自然|顺利|开头|开场)/;
 const FEEDBACK_MAX_CHARS = 40;
 
 /**
@@ -114,6 +131,29 @@ export function isTransientError(err: unknown): boolean {
     msg.includes('fetch failed') ||
     msg.includes('socket hang up') ||
     msg.includes('network')
+  );
+}
+
+/**
+ * A 400 that means "this model doesn't exist / isn't usable right now" is not
+ * a bad request from the user — it is a bad *routing* decision on our side, and
+ * the fix is to try the next model in the chain rather than to fail the
+ * request. SiliconFlow signals this as:
+ *   {"code":20012,"message":"Model does not exist. Please check it carefully."}
+ * Verified on the deployed server: without this, a bad EASEIT_MODEL_PRIMARY
+ * produced an immediate 500 instead of falling back to the secondary model.
+ */
+export function isModelUnavailableError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err);
+  return (
+    msg.includes('Model does not exist') ||
+    msg.includes('model_not_found') ||
+    msg.includes('model not found') ||
+    msg.includes('does not support') ||
+    msg.includes('not supported') ||
+    msg.includes('model_not_available') ||
+    msg.includes('20012') ||
+    msg.includes('20013')
   );
 }
 
@@ -152,6 +192,22 @@ export function formatReadableError(
     return {
       status: 429,
       message: `${contextLabel}：当前请求配额已满（429），请稍后再试。`,
+    };
+  }
+  // A transport-level failure (DNS, TLS, connection refused, socket hang-up)
+  // never reaches the provider, so the raw message ("fetch failed") tells the
+  // user nothing actionable.
+  if (
+    raw.includes('fetch failed') ||
+    raw.includes('ECONNREFUSED') ||
+    raw.includes('ENOTFOUND') ||
+    raw.includes('EAI_AGAIN') ||
+    raw.includes('socket hang up') ||
+    raw.includes('network')
+  ) {
+    return {
+      status: 503,
+      message: `${contextLabel}：无法连接 AI 服务（网络异常），请稍后重试。`,
     };
   }
   return {
@@ -427,6 +483,11 @@ async function generateJsonWithRetry<T>(params: {
       return parsed as T;
     } catch (err) {
       lastError = err;
+      // A model that doesn't exist (or isn't served) must not abort the
+      // request — try the next model in the chain.
+      if (isModelUnavailableError(err)) {
+        continue;
+      }
       if (!isTransientError(err)) {
         throw err;
       }
@@ -779,8 +840,39 @@ export function normalizeGuidance(raw: unknown, fallback: string): string {
   // The schema asks for 15–40 Chinese characters. Truncate to the spec rather
   // than letting an over-long line blow up the fixed-height hint chip.
   if (line.length > GUIDANCE_MAX_CHARS) {
-    line = `${line.slice(0, GUIDANCE_MAX_CHARS - 1)}…`;
+    // Cut at a sentence boundary when one is close enough, so the chip does
+    // not end mid-word with an ellipsis ("…问一个具体问题，这…").
+    const head = line.slice(0, GUIDANCE_MAX_CHARS);
+    const stop = Math.max(
+      head.lastIndexOf('。'),
+      head.lastIndexOf('；'),
+      head.lastIndexOf('，')
+    );
+    if (stop >= GUIDANCE_MIN_CHARS - 4) {
+      line = head.slice(0, stop + 1);
+    } else {
+      line = `${head.slice(0, GUIDANCE_MAX_CHARS - 1)}…`;
+    }
   }
+
+  // The lower bound matters as much as the upper one — but a plain length
+  // check is too blunt. "先肯定对方，再问一个具体细节" is 14 characters and
+  // perfectly usable, while "试着回应她的友好信号" (10) names the *goal* but
+  // not the *move*, so the user still does not know what to say.
+  //
+  // So: below the length floor → fall back. And even above it, a phrase that
+  // only names an intent ("回应…信号", "表达…态度", "展现…") is not actionable
+  // → fall back too. The default is written to be a concrete, speakable move.
+  if (line.length < GUIDANCE_MIN_CHARS) {
+    return fallback;
+  }
+  if (INTENT_ONLY_PAT.test(line)) {
+    return fallback;
+  }
+  if (META_COMMENT_PAT.test(line)) {
+    return fallback;
+  }
+
   return line || fallback;
 }
 
@@ -800,12 +892,67 @@ export function normalizeStarters(raw: unknown, fallback: string[]): string[] {
   // starters are one-tap fills, so the parenthetical is noise. Same ordering
   // constraint as normalizeGuidance(): remove the brackets before
   // stripMarkdown() can delete them.
+  // A balanced quoted span anywhere in the raw item is the sentence the user
+  // would say. Extract it FIRST, before the cleanup below strips the quotes —
+  // for an instruction-style starter the quoted span is the only usable part.
+  const quoteOf = (raw: string): string | null => {
+    const m = raw.match(/[「『“"‘']([^」』”"’']{2,})[」』”"’']/);
+    return m ? m[1].trim() : null;
+  };
+
   const cleaned = list
     .map((item) => {
       let t = item;
+      const quotedPayload = quoteOf(item);
       t = t.replace(/[（(][^（()）]*[）)]/g, '').trim();
       t = t.replace(/[（(][^（()）]*[）)]/g, '').trim();
       t = stripMarkdown(t).trim();
+      // The model also writes the example *without* brackets:
+      // 「回应问候并介绍自己，例如："你好，我叫你的名字…"」. The leading
+      // instruction is a description, not the sentence the user would say, so
+      // keep only the part after the example marker.
+      const exIdx = t.search(/(例如|比如|如：|如:|e\.?g\.?|for example)/);
+      if (exIdx > 0) {
+        const after = t.slice(exIdx).replace(/^[^：:]*[：:]?\s*/, '');
+        const quoted = after.match(/[「“"']([^」”"']{2,})[」”"']/);
+        t = (quoted ? quoted[1] : after).trim();
+      }
+      // Stage directions ("点头说\"好的王总，我会准时参加\"") describe how
+      // to say it, not what to say. The one-tap button fills the input box,
+      // so the spoken words are what belongs there.
+      t = t.replace(
+        /^(点头|微笑|皱眉|点头微笑|轻轻点头|停顿|稍作停顿|保持微笑|点头表示|微笑回应|轻声说|笑着说|认真地说|平静地说|自然地)/,
+        ''
+      );
+      t = t.replace(/^(说|回应|表示|回答|开口)[：:]?/, '');
+      t = t.trim();
+      // Unwrap the quotes once the stage direction is gone.
+      const bare = t.match(/^[「“"']([^」”"']{2,})[」”"']$/);
+      if (bare) t = bare[1].trim();
+      // The model mixes quote styles and often leaves a stray one behind
+      // ("…可以说：'对，我第一次来…'”"). Strip any unbalanced leftovers so
+      // the button shows a clean sentence.
+      //
+      // BUT: a *balanced* quoted span is the payload of an instruction-style
+      // starter ("如果他提到了具体不同，你可以接着问'具体是哪些地方不一样？'").
+      // Pass 2 below needs that quote to recover the sayable line, so it is
+      // preserved here and only the *stray* leftovers are removed.
+      t = t.replace(/[「」『』“”"'\u201c\u201d]/g, '').trim();
+      // The model sometimes leaves a template placeholder in place of the
+      // user's name ("我叫你的名字"). It reads as a bug to the user, so
+      // replace the whole placeholder with something a person can say.
+      t = t.replace(/我叫你的名字/g, '我叫小林');
+      t = t.replace(/你的名字/g, '小林');
+
+      // If the item is an instruction ("如果…你可以接着问…") then the quoted
+      // span is the payload; without it there is nothing sayable.
+      const isInstruction =
+        /^(?:如果|当|若)[^，。]{0,24}[，,]/u.test(t) ||
+        /你可以(?:说|问|回答|回|接话|回应)/u.test(t) ||
+        /^(?:建议|提示|注意|请)[：:]/u.test(t);
+      if (isInstruction && quotedPayload) {
+        return quotedPayload;
+      }
       return t;
     })
     .filter((t) => t.length > 0);
@@ -824,27 +971,88 @@ export function normalizeStarters(raw: unknown, fallback: string[]): string[] {
     if (/^(关于|有关|针对|围绕|主题)/.test(t)) return true;
     // A real starter line almost always contains a spoken-particle or verb.
     if (/[吗呢吧啊呀哦嗯谢请说说想要打算]/.test(t)) return false;
+    // Question marks and pauses are just as strong a signal as a particle.
+    // Without this, a single short line like "挺特别的，多少钱？" was treated
+    // as a label and the whole batch fell back to the generic starters.
+    // Note: a trailing "。" is deliberately NOT in this set — see the
+    // per-item filter below for why.
+    if (/[？?！!，,；;]/.test(t)) return false;
     // No speech marker at all → it's a bare label like "积极肯定".
     return true;
   });
 
   if (looksLikeLabels) return fallback;
 
+  // ---- Pass 2: extract the sayable sentence out of instruction-style items ----
+  //
+  // The model sometimes writes a starter as an instruction to the user rather
+  // than a line the user could say:
+  //   「如果他提到了具体不同，你可以接着问'具体是哪些地方不一样？'，把话题深入下去。」
+  //   「他提到新工作氛围不错，你可以问：'那新同事好相处吗？'」
+  // The one-tap button fills the input box, so only the quoted part belongs
+  // there. When there is no quote, such an item is guidance and has to go.
+  const extracted = cleaned.map((item) => {
+    const t = item.trim();
+
+    // "你可以问：xxx" / "可以接着问：xxx" — a colon introduces the line.
+    const lead = t.match(
+      /^(?:如果[^，。]{0,20}[，,])?[^，。]{0,12}?(?:你可以|可以)?(?:说|问|回答|回|接话|回应)[：:]\s*(.+)$/
+    );
+    if (lead) return lead[1].trim();
+
+    // Instruction verbs with no quoted payload — this is guidance, not a
+    //    line the user can say. Flag it for removal.
+    if (
+      /^(?:如果|当|若)[^，。]{0,24}[，,]/u.test(t) ||
+      /你可以(?:说|问|回答|回|接话|回应)/u.test(t) ||
+      /^(?:建议|提示|注意|请)[：:]/u.test(t)
+    ) {
+      return '';
+    }
+
+    return t;
+  });
+
+  const withText = extracted.filter((t) => t.length > 0);
+
   // Per-item cleanup: a batch is only discarded wholesale when *every* entry
   // looks like a label. When the model mixes labels and real sentences, the
   // labels survive the `every()` check and end up as one-tap reply buttons
   // reading "询问具体的分次方案。" — which is a topic, not something anyone
   // can say. Drop those individually and keep the usable sentences.
-  const usable = cleaned.filter((item) => {
+  const usable = withText.filter((item) => {
     const t = item.trim();
     if (t.length > 20) return true;
+    // Enumeration ("积极肯定/深入追问") and topic stems are never speakable.
     if (/[、/／|]/.test(t)) return false;
     if (/^(关于|有关|针对|围绕|主题)/.test(t)) return false;
+    // A spoken particle is the strongest signal of a real sentence.
     if (/[吗呢吧啊呀哦嗯谢请说说想要打算]/.test(t)) return true;
+    // Short, particle-less text can still be a perfectly usable line —
+    // "挺特别的，多少钱？" is 9 characters with no 吗/呢, but it is exactly
+    // what a person would say. Dropping it left users with a single starter
+    // button, and the fallback repeated across every scenario.
+    //
+    // The only thing that reliably marks a non-speakable label is that it is
+    // a bare noun phrase: no verb, no particle, and no question/pause mark.
+    // A comma, question mark or exclamation mark means this is a real
+    // sentence. A trailing "。" does NOT: "询问具体的分次方案。" is an
+    // imperative topic, not something anyone would say out loud. Treating
+    // "。" as a speech marker let those through as one-tap reply buttons.
+    if (/[？?！!，,；;]/.test(t)) return true;
+    // Two or more words without any of the above is still most likely a
+    // topic. Keep the conservative behaviour for those.
     return false;
   });
 
-  return usable.length > 0 ? usable : fallback;
+  // The UI renders the starters as one-tap reply buttons; one button is a
+  // dead end, and the frontend contract expects at least two. When only a
+  // single usable line survived, keep it and pad the list rather than
+  // throwing it away — losing the one real sentence the model produced is
+  // worse than showing a generic companion.
+  if (usable.length === 0) return fallback;
+  if (usable.length === 1) return [usable[0], fallback[0]];
+  return usable;
 }
 
 export function clampScore(value: unknown, min = 0, max = 10): number {
@@ -1056,6 +1264,11 @@ app.post('/api/simulate/start', async (req, res) => {
     }
 
 请用自然口语化的简体中文生成开场第一句话（仅1~3句，符合真实日常成人对话），不要出现机器人腔调，并给出对方当前情绪与给用户的“双引导”。
+
+⚠️ **说话人只能是对方（${partnerName}）**。开场是对方先开口，所以这句话要像
+对方在向用户打招呼或抛出话题，而不是用户在向对方提问或请求。
+- ✗ 错误：「王总，下周团队聚餐，您看是定在周五晚上，还是周六中午？」—— 这是用户在向对方确认
+- ✓ 正确：「明晚部门聚餐定在老地方，你记得准时到。」—— 这是对方在通知用户
 注意：文案遵循 ABA 正向强化原则，零评判、具体、可执行。
 
 【emotion 请直接使用这个值】${expectedEmotion}
