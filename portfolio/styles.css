@@ -997,9 +997,6 @@ td .ok { color: var(--blue-deep); font-weight: 600; }
 }
 
 /* PPT strip */
-.ppt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
-.ppt-grid .shot { border-radius: var(--r-card); }
-
 /* ==========================================================================
    Links / CTA
    ========================================================================== */

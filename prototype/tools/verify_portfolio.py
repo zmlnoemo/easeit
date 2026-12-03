@@ -55,6 +55,23 @@ def main():
                 check("flow section exists", "flow" in sections)
                 check("feedback section exists", "feedback" in sections)
 
+                kickers = pg.evaluate(
+                    "Array.from(document.querySelectorAll('.kicker')).map(k=>k.textContent.trim())"
+                )
+                print("   kickers:", kickers)
+                check(
+                    "9 sections numbered 01-09 without gaps",
+                    len(kickers) == 9
+                    and [k.split(" / ")[0] for k in kickers]
+                    == ["01", "02", "03", "04", "05", "06", "07", "08", "09"],
+                    str(kickers),
+                )
+
+                ppt_refs = pg.evaluate(
+                    "document.documentElement.outerHTML.match(/assets\\/ppt|ppt-grid|答辩/g)"
+                )
+                check("no PPT section or assets", not ppt_refs, str(ppt_refs))
+
                 steps = pg.evaluate(
                     "Array.from(document.querySelectorAll('#flow .step')).map(s=>{"
                     "const i=s.querySelector('img');"
