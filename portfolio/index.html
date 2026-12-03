@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Easeit 易思 · 毕业设计作品集 | Unlock social, ease it!</title>
+<meta name="description" content="Easeit 易思 —— 面向轻度自闭谱系障碍（ASD）成人的日常必要社交模拟练习与沟通辅助工具。毕业设计作品集：产品定义、用户研究、高保真原型、AI 辅助实现与验证。">
+<meta name="theme-color" content="#FFF8D3">
+<meta property="og:title" content="Easeit 易思 · Unlock social, ease it!">
+<meta property="og:description" content="面向轻度 ASD 成人的社交模拟练习与沟通辅助工具 — 毕业设计作品集">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ============ SVG SPRITE ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-logo" viewBox="0 0 48 48">
+      <path d="M8 14C8 9.58172 11.5817 6 16 6H24V11.2C25.4 10.6 26.8 11.4 26.8 13C26.8 14.6 25.4 15.4 24 14.8V21H17.8C18.4 19.6 17.6 18.2 16 18.2C14.4 18.2 13.6 19.6 14.2 21H8V14Z" fill="#3081EC"/>
+      <path d="M24 6H34C38.4183 6 42 9.58172 42 14V21H35.8C36.4 19.6 35.6 18.2 34 18.2C32.4 18.2 31.6 19.6 32.2 21H24V14.8C25.4 15.4 26.8 14.6 26.8 13C26.8 11.4 25.4 10.6 24 11.2V6Z" fill="#F0E487"/>
+      <path d="M8 21H14.2C13.6 19.6 14.4 18.2 16 18.2C17.6 18.2 18.4 19.6 17.8 21H24V27.2C22.6 26.6 21.2 27.4 21.2 29C21.2 30.6 22.6 31.4 24 30.8V35H16.5L10.2 41.2C9.5 41.9 8.3 41.4 8.3 40.4V34.9C8.1 34.3 8 33.7 8 33V21Z" fill="#042E5A"/>
+      <path d="M24 21H32.2C31.6 19.6 32.4 18.2 34 18.2C35.6 18.2 36.4 19.6 35.8 21H42V29C42 32.3137 39.3137 35 36 35H24V30.8C22.6 31.4 21.2 30.6 21.2 29C21.2 27.4 22.6 26.6 24 27.2V21Z" fill="#CBE1FF"/>
+      <circle cx="17.5" cy="27.5" r="1.4" fill="#F0E487"/>
+      <circle cx="25" cy="27.5" r="1.4" fill="#042E5A"/>
+      <circle cx="32.5" cy="27.5" r="1.4" fill="#042E5A"/>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h13M13 6l6 6-6 6"/>
+    </symbol>
+    <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 4h6v6M20 4l-8 8M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>
+    </symbol>
+    <symbol id="i-zoom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M11 8v6M8 11h6"/>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-figma" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M8.5 2.5h3.5v7H8.5a3.5 3.5 0 1 1 0-7zM12 2.5h3.5a3.5 3.5 0 1 1 0 7H12v-7zM8.5 9.5H12v7H8.5a3.5 3.5 0 1 1 0-7zM12 9.5h3.5a3.5 3.5 0 1 1 0 7H12v-7zM8.5 16.5H12V20a3.5 3.5 0 1 1-3.5-3.5z"/>
+    </symbol>
+    <symbol id="i-github" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 1.8a10.2 10.2 0 0 0-3.23 19.89c.51.1.7-.22.7-.49v-1.9c-2.84.62-3.44-1.2-3.44-1.2-.47-1.19-1.14-1.5-1.14-1.5-.93-.64.07-.63.07-.63 1.03.07 1.57 1.06 1.57 1.06.91 1.57 2.4 1.12 2.99.86.09-.66.36-1.12.65-1.38-2.27-.26-4.65-1.13-4.65-5.04 0-1.11.4-2.02 1.05-2.74-.11-.26-.46-1.29.1-2.69 0 0 .86-.28 2.81 1.05a9.7 9.7 0 0 1 5.12 0c1.95-1.33 2.81-1.05 2.81-1.05.56 1.4.21 2.43.1 2.69.65.72 1.05 1.63 1.05 2.74 0 3.92-2.39 4.78-4.66 5.03.37.32.7.94.7 1.9v2.82c0 .27.18.6.7.49A10.2 10.2 0 0 0 12 1.8z"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 12.5l5 5L20 6.5"/>
+    </symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/>
+    </symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ============ NAV ============ -->
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="nav-brand" href="#top" aria-label="Easeit 易思 首页">
+      <svg aria-hidden="true"><use href="#i-logo"></use></svg>
+      <span>Easeit<span style="color:var(--label);font-weight:500"> 易思</span></span>
+      <span class="slogan">Unlock social, ease it!</span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#why">为什么</a>
+      <a href="#product">产品</a>
+      <a href="#features">功能</a>
+      <a href="#fidelity">还原度</a>
+      <a href="#tech">技术</a>
+      <a href="#ai">AI 开发</a>
+      <a href="#feedback">迭代</a>
+      <a class="nav-cta" href="https://121.4.18.225" target="_blank" rel="noopener noreferrer">在线体验</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow"><span class="dot" aria-hidden="true"></span>毕业设计作品集 · 2026</span>
+      <h1>
+        Easeit<span class="en">易思</span>
+      </h1>
+      <p class="hero-slogan">Unlock social, ease it!</p>
+      <p class="hero-byline">作者 · <span class="nm">zml</span></p>
+      <p class="hero-pos">
+        面向轻度自闭谱系障碍（ASD）成人的<strong>日常必要社交模拟练习与沟通辅助工具</strong>——把不可重来的一次次真实社交，拆成可以反复练习、量化追踪、复盘改进的闭环。
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://121.4.18.225" target="_blank" rel="noopener noreferrer">
+          <svg width="18" height="18" aria-hidden="true"><use href="#i-play"></use></svg>
+          打开在线体验
+        </a>
+        <a class="btn btn-secondary" href="https://www.figma.com/design/9z8fa1Ht7mp0IsjbuB2z5I/ASD%E4%BD%8E%E9%AB%98%E4%BF%9D%E7%9C%9F?node-id=4017-11241" target="_blank" rel="noopener noreferrer">
+          <svg width="18" height="18" aria-hidden="true"><use href="#i-figma"></use></svg>
+          查看高保真原型
+        </a>
+      </div>
+      <div class="hero-meta">
+        <span><svg width="15" height="15" aria-hidden="true"><use href="#i-phone"></use></svg>手机端体验更佳</span>
+        <span><svg width="15" height="15" aria-hidden="true"><use href="#i-check"></use></svg>已上线 HTTPS</span>
+        <span><svg width="15" height="15" aria-hidden="true"><use href="#i-github"></use></svg>代码开源</span>
+      </div>
+    </div>
+
+    <div class="hero-media">
+      <div class="device">
+        <div class="device-notch" aria-hidden="true"></div>
+        <div class="device-screen">
+          <img src="assets/img/app-home.png" width="480" height="1041"
+               alt="Easeit 易思 App 首页实机截图：顶部问候语与两个模式入口卡片（实战辅助、自定义训练），下方为多维度社交评分与复盘社交历史列表" loading="eager">
+        </div>
+        <span class="float-chip a"><span class="ic" aria-hidden="true">◆</span>三大阶段闭环</span>
+        <span class="float-chip b blue"><span class="ic" aria-hidden="true">▲</span>像素级还原设计稿</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2. 背景与动机 ============ -->
+<section class="section tint" id="why">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="kicker">01 / WHY</span>
+      <h2>为什么做这个：<br>儿童干预产品之外，<br>没人服务「轻度 ASD 成人」</h2>
+      <p>市面上大量自闭症干预产品面向的是<strong>儿童</strong>——由治疗师带着做结构化社交练习。但在真实生活里，一个轻度 ASD 成人每天面对的并不是"课堂练习"，而是<strong>不可推演、无法重来的一次次日常必要社交</strong>。</p>
+    </div>
+
+    <div class="grid g2" style="align-items:stretch">
+      <div class="quote reveal">
+        <blockquote>
+          无法对"我这句话会给对方带来什么感受"做出预期，只能依靠过往经验猜测。
+        </blockquote>
+        <p class="en-quote">Unable to anticipate how one's own words will be received — one can only guess from past experience.</p>
+        <cite>—— 全部产品设计围绕这一个能力缺口展开</cite>
+      </div>
+
+      <div class="reveal d1">
+        <div class="card" style="height:100%;border-radius:var(--r-panel)">
+          <h3>那些反复出现的社交困境</h3>
+          <ul style="margin:12px 0 0;padding-left:18px;color:var(--ink-muted);font-size:15.4px;line-height:1.85">
+            <li>和同事<strong>对项目排期</strong>，一句话没说清就得返工</li>
+            <li>听<strong>领导话里的暗示</strong>，反应慢半拍，事后才明白</li>
+            <li>在<strong>电梯里和新同事打招呼</strong>，不知道说什么才自然</li>
+            <li>朋友把话题<strong>引向炫耀</strong>，不知道怎么接才不尴尬</li>
+            <li>想表达自己感受时<strong>卡顿、焦虑</strong>，干脆退回沉默</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="formula reveal">
+      <div class="label">场景四要素模型 · SCENARIO MODEL</div>
+      <div class="eq">
+        场景 <span class="sep">=</span> <b>对话双方身份关系</b> <span class="sep">×</span> <b>对话人特点</b> <span class="sep">×</span> <b>社交主题</b> <span class="sep">×</span> <b>社交目的</b>
+      </div>
+      <div class="sub">
+        <span class="tag">关系：朋友 / 同学 / 同事 / 亲友 / 领导 / 更多</span>
+        <span class="tag">对话人：姓名与性格特点</span>
+        <span class="tag">社交主题：这场对话聊什么</span>
+        <span class="tag">社交目的：维系关系 / 表达情感 / 寻求帮助 / 解决冲突</span>
+      </div>
+    </div>
+
+    <div class="shot cap reveal" style="margin-top:26px">
+      <img src="assets/flow/flow-main.png" width="1500" height="647"
+           alt="整体流程设计稿的横向主流程带：从首页的模拟训练与实战辅助入口，向右依次展开自定义设置、模拟对话、评估报告、对话复盘、举一反三、聚焦训练与成长记录各页面"
+           loading="lazy">
+      <figcaption>整体流程主链路（横向）：首页入口 → 设置 → 模拟对话 → 评估报告 → 对话复盘 → 举一反三 → 成长记录</figcaption>
+    </div>
+
+    <div class="grid g2" style="margin-top:22px;align-items:center">
+      <div class="reveal">
+        <div class="card" style="border-radius:var(--r-panel);padding:clamp(22px,3vw,32px)">
+          <h3 style="font-size:1.2rem;margin-bottom:12px">模型贯穿全局，而不是一份穷举清单</h3>
+          <p style="margin-bottom:14px">
+            四要素模型让"场景"成为可自由组合的生成器，而不是几十条写死的剧本。它同时决定了三件事：
+          </p>
+          <ul style="margin:0;padding-left:18px;color:var(--ink-muted);font-size:15.2px">
+            <li><strong>模拟时</strong>——大模型据此扮演对方，带情绪推进对话</li>
+            <li><strong>复盘时</strong>——据此切换场景图与建议上下文</li>
+            <li><strong>标识统一</strong>——场景名固定为「身份-主题-目的」三段式，如 <code style="background:rgba(51,51,51,.06);padding:1px 6px;border-radius:5px;font-size:13px">同事-项目排期-寻求帮助</code>，便于快速定位与记忆强化</li>
+          </ul>
+        </div>
+      </div>
+      <div class="reveal d1">
+        <figure class="shot figwrap" data-zoom data-caption="整体流程设计稿全图：包含首页三个模式入口与全部页面的完整流程板">
+          <img src="assets/flow/overall-flow.png" width="820" height="1953"
+               alt="整体流程设计稿全图：纵向排列的完整流程板，顶部为首页入口，中部为模拟训练链路，底部为评估报告与成长记录" loading="lazy">
+          <figcaption>完整流程板 · 点击放大</figcaption>
+          <span class="zoom-hint" aria-hidden="true"><svg width="13" height="13"><use href="#i-zoom"></use></svg> 点击放大</span>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. 产品定位与设计原则 ============ -->
+<section class="section" id="product">
+  <div class="wrap">
+    <div class="section-head center reveal">
+      <span class="kicker">02 / PRODUCT</span>
+      <h2>把「社交」当作一场可以准备、可以应考、可以复盘的考试</h2>
+      <p>大模型在事前、事中、事后三个环节各承担一个明确角色——事前陪你演练，事中随身提示，事后量化复盘。</p>
+    </div>
+
+    <div class="stages">
+      <article class="stage reveal">
+        <div class="stage-no">01</div>
+        <h3>考前预习</h3>
+        <div class="stage-en">Easeit-asd · 模拟考</div>
+        <ul>
+          <li><strong>大模型角色扮演</strong>对方，带情绪推进对话并保持角色一致</li>
+          <li><strong>双引导开关</strong>：语义提示（引申意义）+ 内容提示（说什么 + 3 个关键词）</li>
+          <li><strong>语音交互</strong>：对方消息一键朗读（TTS），麦克风语音输入并实时显示转写</li>
+          <li><strong>5 个预设场景</strong>胶囊：打招呼搭讪 / 闲聊 / 分享近况 / 表达情绪 / 合作请求</li>
+        </ul>
+      </article>
+
+      <article class="stage reveal d1">
+        <div class="stage-no">02</div>
+        <h3>考中教习</h3>
+        <div class="stage-en">Easeit-ease it! · 正式考</div>
+        <ul>
+          <li><strong>真实麦克风监听</strong>：<code style="background:rgba(51,51,51,.06);padding:1px 5px;border-radius:4px;font-size:13px">getUserMedia</code> + AnalyserNode 实时音量波形</li>
+          <li><strong>3.5 秒静音自动提示</strong>——检测到卡壳就自动给出「对方意图 + 3 关键词」</li>
+          <li><strong>手动「模拟卡顿」</strong>按钮，随时主动求助</li>
+          <li>提示 <strong>8 秒自动消失</strong>，带倒计时与手动关闭</li>
+        </ul>
+      </article>
+
+      <article class="stage reveal d2">
+        <div class="stage-no">03</div>
+        <h3>考后复习</h3>
+        <div class="stage-en">Easeit-Ease it! · 错题考</div>
+        <ul>
+          <li><strong>SSIS 五维评估</strong>：主张 / 沟通 / 控制 / 合作 / 共情</li>
+          <li><strong>逐句复盘 + 原声回放</strong>，支持 0.5X / 1X / 2X 倍速</li>
+          <li><strong>举一反三</strong>：薄弱句带入聚焦训练，达标后自动消失</li>
+          <li><strong>成长记录</strong>：真实训练数据聚合的趋势与雷达</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="flowstrip reveal">
+      <div class="node accent">首页<span class="sm">Home</span></div>
+      <div class="arrow" aria-hidden="true"><svg><use href="#i-arrow"></use></svg></div>
+      <div class="node primary">模拟训练<span class="sm">考前预习</span></div>
+      <div class="arrow" aria-hidden="true"><svg><use href="#i-arrow"></use></svg></div>
+      <div class="node">评估报告<span class="sm">SSIS 五维</span></div>
+      <div class="arrow" aria-hidden="true"><svg><use href="#i-arrow"></use></svg></div>
+      <div class="node">对话复盘<span class="sm">逐句 + 原声</span></div>
+      <div class="arrow" aria-hidden="true"><svg><use href="#i-arrow"></use></svg></div>
+      <div class="node">举一反三<span class="sm">聚焦训练</span></div>
+      <div class="arrow" aria-hidden="true"><svg><use href="#i-arrow"></use></svg></div>
+      <div class="node accent">成长记录<span class="sm">趋势聚合</span></div>
+      <div class="loop">闭环：重新评估后，薄弱句达标即从训练列表中消失——复盘直接变成下一轮练习</div>
+    </div>
+
+    <div class="grid g4" style="margin-top:36px">
+      <div class="card reveal">
+        <div class="card-icon blue" aria-hidden="true">💛</div>
+        <h3>零评判文案</h3>
+        <p>不用「错误 / 不及格 / 你失败了」，一律改成「<strong>有提升空间</strong>」。评价的落点始终是下一次对话的可改进点，而不是对使用者的定性。</p>
+      </div>
+      <div class="card reveal d1">
+        <div class="card-icon" aria-hidden="true">🙂</div>
+        <h3>情绪可视化</h3>
+        <p>用小表情把对方情绪画出来，帮助建立「言外之意」的直觉——这正是产品要补的那块认知。</p>
+      </div>
+      <div class="card reveal d2">
+        <div class="card-icon" aria-hidden="true">🔠</div>
+        <h3>大字号 · 触控友好</h3>
+        <p>正文 17px 起，触控区不小于 44×44。认知负担高的时候，界面本身不该再添负担。</p>
+      </div>
+      <div class="card reveal d3">
+        <div class="card-icon" aria-hidden="true">♿</div>
+        <h3>无障碍适配</h3>
+        <p>开关用 <code style="background:rgba(51,51,51,.06);padding:1px 5px;border-radius:4px;font-size:12.5px">role="switch"</code> + <code style="background:rgba(51,51,51,.06);padding:1px 5px;border-radius:4px;font-size:12.5px">aria-checked</code>，提示浮层 <code style="background:rgba(51,51,51,.06);padding:1px 5px;border-radius:4px;font-size:12.5px">role="status"</code> + <code style="background:rgba(51,51,51,.06);padding:1px 5px;border-radius:4px;font-size:12.5px">aria-live</code>，焦点环始终可见。</p>
+      </div>
+    </div>
+
+    <div class="grid g2" style="margin-top:22px">
+      <div class="card reveal">
+        <h3>ABA 正向强化原则贯穿全程</h3>
+        <p style="margin-bottom:12px">行为分析的强化原理被翻译成了产品语言，而不是术语：</p>
+        <ul style="margin:0;padding-left:18px;color:var(--ink-muted);font-size:15.2px">
+          <li><strong>肯定标签云</strong>——一次训练给出 14–20 条具体肯定（"快速理解了领导的核心要求"）</li>
+          <li><strong>零评判标注</strong>——逐句标注为 ✓ 表现良好 / ⚠ 有提升空间 / ○ 普通</li>
+          <li><strong>达标即消失</strong>——薄弱句被攻克后自动移出训练列表，强化"我学会了"这件事</li>
+        </ul>
+      </div>
+      <div class="card reveal d1">
+        <h3>降级不阻断 · 会话本地持久化</h3>
+        <ul style="margin:0;padding-left:18px;color:var(--ink-muted);font-size:15.2px">
+          <li>场景、对话、报告、提示开关全部写入 <code style="background:rgba(51,51,51,.06);padding:1px 5px;border-radius:4px;font-size:13px">localStorage</code>，刷新不丢进度</li>
+          <li>后端不可达时<strong>自动回退演示数据</strong>，界面右上角标注「演示数据」，全流程仍可走通</li>
+          <li>麦克风数据<strong>只在本地处理</strong>，不上传服务器</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. 功能详解 ============ -->
+<section class="section tint" id="features">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="kicker">03 / FEATURES</span>
+      <h2>功能详解：从一场对话到一条成长曲线</h2>
+      <p>下面每张截图都是<strong>线上真实运行的应用</strong>，不是设计稿。</p>
+    </div>
+
+    <!-- 模拟训练 -->
+    <article class="feature reveal" style="margin-bottom:22px">
+      <div class="feature-text">
+        <h3><span class="n">01</span>模拟训练 · 双引导是「治本」的核心</h3>
+        <p>大模型扮演对方，带情绪推进对话并保持角色一致。用户随时可以打开两类提示：</p>
+        <ul>
+          <li><strong>🔍 语义提示</strong>——对方这句话的<strong>引申意义</strong>，也就是"他真正想表达什么"</li>
+          <li><strong>💬 内容提示</strong>——我该说什么方向的建议 + <strong>3 个关键词</strong>，点击即填入输入框</li>
+        </ul>
+        <p>界面明确告知代价：「开启内容/语义提示会影响总评分数」——<strong>是否使用由用户自己权衡</strong>，而不是被系统强制引导。</p>
+        <div class="note">语音交互：对方消息一键朗读（TTS）；麦克风语音输入，实时显示转写中文字并同步录音，用于赛后原声回放。</div>
+      </div>
+      <div class="feature-media">
+        <figure class="shot figwrap" data-zoom data-caption="模拟训练页：对方带情绪推进对话，右侧双提示开关与关键词建议">
+          <img src="assets/img/app-train.png" width="480" height="1041" alt="模拟训练页实机截图：对话气泡中对方消息带情绪表达，右侧有语义提示与内容提示开关，提示卡展示引申意义与三个关键词" loading="lazy">
+          <span class="zoom-hint" aria-hidden="true"><svg width="13" height="13"><use href="#i-zoom"></use></svg> 点击放大</span>
+        </figure>
+        <figure class="shot figwrap" data-zoom data-caption="自定义训练设置页：按场景四要素配置关系、对话人特点、社交主题与社交目的">
+          <img src="assets/img/app-setup.png" width="480" height="1041" alt="自定义训练设置页实机截图：身份关系、对话人特点、社交主题与社交目的四个配置项，以及预设场景胶囊" loading="lazy">
+          <span class="zoom-hint" aria-hidden="true"><svg width="13" height="13"><use href="#i-zoom"></use></svg> 点击放大</span>
+        </figure>
+      </div>
+    </article>
+
+    <!-- 实战辅助 -->
+    <article class="feature reverse reveal" style="margin-bottom:22px">
+      <div class="feature-text">
+        <h3><span class="n">02</span>实战辅助 · 真实对话里的随身教练</h3>
+        <p>这不是模拟对话，而是<strong>真实社交场景</strong>中的辅助：</p>
+        <ul>
+          <li><strong>真实麦克风监听</strong>：<code>getUserMedia</code> + AnalyserNode，实时音量波形</li>
+          <li><strong>3.5 秒静音自动提示</strong>——检测到用户卡壳，自动拉取「对方意图 + 3 关键词」</li>
+          <li><strong>12 秒冷却</strong>防刷屏；辅助开关可关闭自动提示，保留手动求助</li>
+          <li><strong>连续语音识别</strong> + 实时转写显示 + 模拟对方回复，让练习真正是对话而非沉默</li>
+        </ul>
+        <div class="note">隐私：麦克风数据只在本地处理，不上传服务器。</div>
+      </div>
+      <div class="feature-media">
+        <figure class="shot figwrap" data-zoom data-caption="实战辅助页：实时音量波形、聆听计时与自动弹出的提示卡">
+          <img src="assets/img/app-assist.png" width="480" height="1041" alt="实战辅助页实机截图：实时麦克风音量波形与聆听计时，下方为对方意图提示卡与三个关键词" loading="lazy">
+          <span class="zoom-hint" aria-hidden="true"><svg width="13" height="13"><use href="#i-zoom"></use></svg> 点击放大</span>
+        </figure>
+      </div>
+    </article>
+
+    <!-- 评估报告 -->
+    <article class="feature reveal" style="margin-bottom:22px">
+      <div class="feature-text">
+        <h3><span class="n">03</span>评估报告 · SSIS 五维结构化推理</h3>
+        <p>报告不是模板文案，而是大模型对整段对话的<strong>结构化推理结果</strong>：</p>
+        <ul>
+          <li><strong>一段话总结</strong>摘要</li>
+          <li><strong>五维雷达</strong>：主张 Assertion / 沟通 Communication / 控制 Control / 合作 Cooperation / 共情 Empathy</li>
+          <li><strong>沟通徽章</strong>：沟通维度换算成 <code>x.x/10</code></li>
+          <li><strong>肯定标签云</strong>：14–20 条具体肯定</li>
+          <li><strong>情绪轨迹</strong>、提示可信度提示、建议卡</li>
+        </ul>
+      </div>
+      <div class="feature-media">
+        <figure class="shot figwrap" data-zoom data-caption="评估报告页：SSIS 五维雷达 + 沟通得分 + 肯定标签云 + 情绪轨迹">
+          <img src="assets/img/app-report.png" width="480" height="1041" alt="评估报告页实机截图：五维雷达图显示主张沟通控制合作共情得分，下方为总结、沟通徽章、肯定标签云与情绪轨迹" loading="lazy">
+          <span class="zoom-hint" aria-hidden="true"><svg width="13" height="13"><use href="#i-zoom"></use></svg> 点击放大</span>
+        </figure>
+      </div>
+    </article>
+
+    <!-- 复盘 -->
+    <article class="feature reverse reveal" style="margin-bottom:22px">
+      <div class="feature-text">
+        <h3><span class="n">04</span>逐句复盘 · 能重听自己当时说了什么</h3>
+        <p>同一份数据的<strong>逐句视角</strong>：</p>
+        <ul>
+          <li>每句标注 <strong>✓ 表现良好 / ⚠ 有提升空间 / ○ 普通</strong></li>
+          <li>点击展开<strong>修改建议</strong>与所属维度</li>
+          <li><strong>重听原声</strong>——回放训练时录下的真实语音，支持 <strong>0.5X / 1X / 2X</strong> 倍速</li>
+          <li>顶部给出建议卡与示例句</li>
+        </ul>
+      </div>
+      <div class="feature-media">
+        <figure class="shot figwrap" data-zoom data-caption="对话复盘页：逐句标注与原声回放倍速">
+          <img src="assets/img/app-review.png" width="480" height="1041" alt="对话复盘页实机截图：逐句对话列表，右侧为表现良好与有提升空间标注，底部有原声回放与倍速控制" loading="lazy">
+          <span class="zoom-hint" aria-hidden="true"><svg width="13" height="13"><use href="#i-zoom"></use></svg> 点击放大</span>
+        </figure>
+        <figure class="shot figwrap" data-zoom data-caption="针对练习页：把薄弱句变成聚焦训练任务">
+          <img src="assets/img/app-practice.png" width="480" height="1041" alt="针对练习页实机截图：列出待改进的表达句子与建议，进入聚焦训练轮次" loading="lazy">
+          <span class="zoom-hint" aria-hidden="true"><svg width="13" height="13"><use href="#i-zoom"></use></svg> 点击放大</span>
+        </figure>
+      </div>
+    </article>
+
+    <!-- 成长记录 -->
+    <article class="feature reveal" style="margin-bottom:22px">
+      <div class="feature-text">
+        <h3><span class="n">05</span>成长记录 · 把"感觉变好了"变成看得见的数据</h3>
+        <p>来自后端聚合的<strong>真实训练记录</strong>，不是假数据：</p>
+        <ul>
+          <li>按<strong>关系</strong>筛选：全部 / 朋友 / 同事 / 领导 …</li>
+          <li>训练记录列表，展开可见总结、建议、情绪轨迹、五维得分</li>
+          <li><strong>再练一次这个场景</strong>——从记录直接回到训练</li>
+          <li>多维度社交评分趋势与柱状图</li>
+        </ul>
+        <div class="note">设计取舍：最初这一页用雷达图实现，但原设计稿其实是<strong>7 根柱子的纵向柱状图</strong>。自动化比对发现组件选错后，按提取到的 Figma 节点几何重建。</div>
+      </div>
+      <div class="feature-media">
+        <figure class="shot figwrap" data-zoom data-caption="成长记录页：真实训练数据聚合的评分柱状图与记录列表">
+          <img src="assets/img/app-records.png" width="480" height="1041" alt="成长记录页实机截图：顶部为多维度社交评分柱状图与平均分，下方为按关系筛选的训练记录列表" loading="lazy">
+          <span class="zoom-hint" aria-hidden="true"><svg width="13" height="13"><use href="#i-zoom"></use></svg> 点击放大</span>
+        </figure>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ============ 5. 高保真还原 ============ -->
+<section class="section" id="fidelity">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="kicker">04 / FIDELITY</span>
+      <h2>高保真还原：从"看着像"到"量得准"</h2>
+      <p>线上前端由 Figma 设计稿<strong>像素级还原</strong>而来——不是照着截图手搓，而是直接读取设计稿的节点几何。</p>
+    </div>
+
+    <div class="compare reveal">
+      <div class="side">
+        <div class="tagline"><svg width="15" height="15" style="color:var(--blue)" aria-hidden="true"><use href="#i-figma"></use></svg>Figma 设计稿（原始）</div>
+        <img src="assets/figma/figma-records.png" width="393" height="852" alt="Figma 设计稿中的成长记录页：黄色渐变背景上的多维度社交评分柱状图" loading="lazy">
+      </div>
+      <div class="side">
+        <div class="tagline"><svg width="15" height="15" style="color:var(--blue)" aria-hidden="true"><use href="#i-play"></use></svg>线上实现（运行中）</div>
+        <img src="assets/img/app-records.png" width="480" height="1041" alt="线上实现的成长记录页：同一版式与配色下的多维度社交评分柱状图" loading="lazy">
+      </div>
+    </div>
+
+    <div class="metrics reveal">
+      <div class="metric"><span class="v">23.4</span><span class="k">最终平均像素差（优化后）</span></div>
+      <div class="metric"><span class="v">15.3<small>%</small></span><span class="k">列表区域差异占比</span></div>
+      <div class="metric"><span class="v">35.6 → 23.4</span><span class="k">平均像素差改进轨迹</span></div>
+      <div class="metric"><span class="v">38<small>/38</small></span><span class="k">端到端旅程检查通过</span></div>
+    </div>
+
+    <div class="grid g2" style="margin-top:34px;align-items:start">
+      <div class="card reveal">
+        <div class="card-icon blue" aria-hidden="true">📐</div>
+        <h3>几何常量是"抽"出来的，不是"看"出来的</h3>
+        <p style="margin-bottom:12px">通过 Figma MCP 遍历节点树，读取每个图层的 <code>absoluteBoundingBox</code>、圆角、描边、填充色，生成一份<strong>规格常量表</strong>再写进代码：</p>
+        <ul style="margin:0;padding-left:18px;color:var(--ink-muted);font-size:15.2px">
+          <li>节点树 → 布局常量（位置 / 尺寸 / 间距 / 圆角）</li>
+          <li>样式变量（<code>#3081EC</code> / <code>#F0E487</code> / <code>#FFFDF2</code> …）与渐变角度</li>
+          <li>图表几何：柱状图的柱宽、间距、基线、标签基线偏移</li>
+        </ul>
+      </div>
+      <div class="card reveal d1">
+        <div class="card-icon" aria-hidden="true">⚖️</div>
+        <h3>诚实地说明：剩下的 ~23% 差异来自哪里</h3>
+        <p>像素差没有归零，主要不是"做得不够像"，而是<strong>内容不同</strong>：</p>
+        <ul style="margin:0;padding-left:18px;color:var(--ink-muted);font-size:15.2px">
+          <li>设计稿用的是<strong>示例文案与样例分数</strong>，线上是<strong>真实训练数据</strong>——文字长度一变，文本像素必然不同</li>
+          <li>底部 Tab 与入口卡的<strong>异形造型</strong>在实现中做了等价简化</li>
+          <li>首页背景渐变高度、报告页雷达几何仍有细微差别</li>
+        </ul>
+        <p style="margin-top:12px">在可量化的区域（列表行），差异从 <strong>50.4%</strong> 降到 <strong>15.3%</strong>。</p>
+      </div>
+    </div>
+
+    <div class="shot cap reveal" style="margin-top:26px">
+      <img src="assets/img/fidelity-side.png" width="900" height="956" alt="Figma 原稿与线上实现的并排对照图：左侧为设计稿页面，右侧为实现页面，逐区域标注像素差异" loading="lazy">
+      <figcaption>并排对照：左侧 Figma 原稿，右侧线上实现——差异集中在示例数据与文案，而非布局与配色</figcaption>
+    </div>
+
+    <h3 class="reveal" style="margin-top:40px">逐屏对照：四个核心页面的「设计稿 → 实现」</h3>
+    <p class="reveal" style="color:var(--ink-muted);margin:-4px 0 18px">左为 Figma 原始节点渲染，右为线上真实运行页面；同样的信息架构、同样的配色与栅格。</p>
+    <div class="vs-grid reveal">
+      <div class="vs">
+        <div class="pair">
+          <figure><img src="assets/figma/figma-home.png" width="393" height="852" alt="Figma 设计稿首页" loading="lazy"></figure>
+          <figure><img src="assets/img/app-home.png" width="480" height="1041" alt="线上实现的首页" loading="lazy"></figure>
+        </div>
+        <div class="cap">首页<em>Home</em></div>
+      </div>
+      <div class="vs">
+        <div class="pair">
+          <figure><img src="assets/figma/figma-train.png" width="393" height="852" alt="Figma 设计稿训练页" loading="lazy"></figure>
+          <figure><img src="assets/img/app-train.png" width="480" height="1041" alt="线上实现的训练页" loading="lazy"></figure>
+        </div>
+        <div class="cap">模拟训练<em>Train</em></div>
+      </div>
+      <div class="vs">
+        <div class="pair">
+          <figure><img src="assets/figma/figma-report.png" width="393" height="852" alt="Figma 设计稿报告页" loading="lazy"></figure>
+          <figure><img src="assets/img/app-report.png" width="480" height="1041" alt="线上实现的评估报告页" loading="lazy"></figure>
+        </div>
+        <div class="cap">评估报告<em>Report</em></div>
+      </div>
+      <div class="vs">
+        <div class="pair">
+          <figure><img src="assets/figma/figma-assist.png" width="393" height="852" alt="Figma 设计稿实战辅助页" loading="lazy"></figure>
+          <figure><img src="assets/img/app-assist.png" width="480" height="1041" alt="线上实现的实战辅助页" loading="lazy"></figure>
+        </div>
+        <div class="cap">实战辅助<em>Assist</em></div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ============ 6. 技术实现 ============ -->
+<section class="section tint" id="tech">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="kicker">05 / TECH</span>
+      <h2>技术实现</h2>
+      <p>一个面向真实用户使用的移动端 Web App：从前端交互到后端推理，从开发到上线部署。</p>
+    </div>
+
+    <div class="stack reveal" style="margin-bottom:30px">
+      <span class="chip blue">React 19</span>
+      <span class="chip blue">TypeScript</span>
+      <span class="chip blue">Vite</span>
+      <span class="chip blue">Tailwind CSS 4</span>
+      <span class="chip blue">Express</span>
+      <span class="chip">SiliconFlow LLM</span>
+      <span class="chip">localStorage 持久化</span>
+      <span class="chip">Web Speech API</span>
+      <span class="chip">Web Audio API</span>
+      <span class="chip">Caddy + Let's Encrypt</span>
+    </div>
+
+    <div class="grid g2" style="align-items:start">
+      <div class="card reveal">
+        <h3>架构</h3>
+        <div style="margin-top:12px;display:grid;gap:10px">
+          <div style="background:var(--grad-panel);border:1px solid var(--yellow);border-radius:var(--r-card);padding:14px 16px">
+            <strong style="font-size:14.5px">前端 · React 19 + Vite + Tailwind 4</strong>
+            <p style="font-size:14px;margin:4px 0 0;color:var(--ink-muted)">8 个页面：Home / Setup / Train / Report / Review / Practice / Records / Assist</p>
+          </div>
+          <div style="background:var(--grad-panel);border:1px solid var(--yellow);border-radius:var(--r-card);padding:14px 16px">
+            <strong style="font-size:14.5px">后端 · Express</strong>
+            <p style="font-size:14px;margin:4px 0 0;color:var(--ink-muted)">LLM 调用代理 / 训练记录 / 趋势聚合 / 场景化开场白</p>
+          </div>
+          <div style="background:var(--grad-panel);border:1px solid var(--yellow);border-radius:var(--r-card);padding:14px 16px">
+            <strong style="font-size:14.5px">模型 · SiliconFlow（OpenAI 兼容）</strong>
+            <p style="font-size:14px;margin:4px 0 0;color:var(--ink-muted)">角色扮演 / 实时辅助 / 报告生成使用不同模型与超时预算，失败时降级到备用模型</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card reveal d1">
+        <h3>从 AI Studio 到自建服务器</h3>
+        <p style="margin-bottom:12px">最初原型跑在 Google AI Studio 里——它方便，但不是一个产品该有的样子：密钥在浏览器侧、无法持久化用户数据、也没有部署形态。三步把它搬出去：</p>
+        <div class="flowstrip" style="margin:0;padding:16px">
+          <div class="node" style="min-width:0">AI Studio<span class="sm">原型验证</span></div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="node" style="min-width:0">自建 Node 服务<span class="sm">密钥转环境变量</span></div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="node" style="min-width:0">云服务器<span class="sm">数据持久化</span></div>
+        </div>
+        <div class="note" style="margin-top:14px">
+          <strong>供应商可替换</strong>——模型调用走 OpenAI 兼容协议，从 <code>@google/genai</code> 换成 SiliconFlow 只需要改 base URL 与模型名，业务代码零改动；密钥只从环境变量读取。
+        </div>
+      </div>
+    </div>
+
+    <div class="grid g3" style="margin-top:22px">
+      <div class="card reveal">
+        <div class="card-icon" aria-hidden="true">🗄️</div>
+        <h3>会话本地持久化</h3>
+        <p>场景、对话、报告、提示开关全部落 <code>localStorage</code>，刷新不丢进度；训练记录由后端聚合后再拉回前端渲染。</p>
+      </div>
+      <div class="card reveal d1">
+        <div class="card-icon" aria-hidden="true">🛡️</div>
+        <h3>降级不阻断</h3>
+        <p>后端不可达时自动回退演示数据，界面右上角标注「演示数据」徽标，全流程仍可走通——演示者不会卡在白屏上。</p>
+      </div>
+      <div class="card reveal d2">
+        <div class="card-icon" aria-hidden="true">🌐</div>
+        <h3>HTTPS 部署</h3>
+        <p>Caddy 反向代理并自动签发 Let's Encrypt <strong>IP 证书</strong>。这一步是必须的：浏览器的 <code>SpeechRecognition</code> 只在 HTTPS 或 localhost 下可用，否则麦克风会被浏览器直接拒绝。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. 我负责的部分 ============ -->
+<section class="section" id="mine">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="kicker">06 / CONTRIBUTION</span>
+      <h2>我负责的部分</h2>
+      <p>把工作诚实拆成两栏：<strong>我做的</strong>与<strong>AI 辅助完成的</strong>。</p>
+    </div>
+
+    <div class="split">
+      <div class="card mine reveal">
+        <div class="head">
+          <div class="card-icon blue" style="margin:0" aria-hidden="true">🙋</div>
+          <h3>我做的（产品 · 研究 · 设计 · 验收）</h3>
+        </div>
+        <ul>
+          <li><strong>产品概念与定位</strong>——从「轻度 ASD 成人面对不可重来的日常社交」这一洞察出发，确定"三段式备考闭环"的产品形态与命名</li>
+          <li><strong>需求定义与 PRD</strong>——撰写原始需求文档与验收标准（功能条目 F1–F5、评分体系、无障碍检查清单），也是 20 页答辩 PPT 的内容主体</li>
+          <li><strong>用户研究</strong>——对轻度 ASD 成人做访谈与匿名问卷，从真实描述里提炼出"无法预期对方感受"这一核心缺口</li>
+          <li><strong>Figma 高保真原型</strong>——完整设计稿（首页、训练、报告、复盘、成长记录、实战辅助），确立设计令牌与零评判文案原则</li>
+          <li><strong>项目推进与验收</strong>——拆解任务、编排优先级、逐条比对实现与设计稿，决定"哪里必须像、哪里可以等价简化"</li>
+        </ul>
+      </div>
+
+      <div class="card reveal d1">
+        <div class="head">
+          <div class="card-icon" aria-hidden="true">🤖</div>
+          <h3>AI 辅助完成的（工程实现）</h3>
+        </div>
+        <ul>
+          <li><strong>大部分前端与后端代码</strong>由 AI 生成——组件、页面、状态管理、接口路由</li>
+          <li><strong>Figma 节点树解析</strong>脚本，自动导出几何常量与样式变量</li>
+          <li><strong>视觉比对脚本</strong>：像素差测量、区域差异统计、并排对照图生成</li>
+          <li><strong>端到端旅程测试</strong>与 DOM 几何断言，以及无障碍审计脚本</li>
+          <li><strong>部署脚本</strong>：上传产物、远端安装、重启、健康检查</li>
+        </ul>
+        <div class="note" style="margin-top:14px">
+          一句话概括分工：<strong>AI 写了绝大部分代码，但规格、验收标准与视觉判断是人做的。</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8. AI 开发与验证 ============ -->
+<section class="section tint" id="ai">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="kicker">07 / AI-ASSISTED DEV & VERIFICATION</span>
+      <h2>如何使用 AI 完成开发与验证</h2>
+      <p>AI 在这个项目里不只写代码，还被当作<strong>一个不会疲倦的验收同事</strong>来用。</p>
+    </div>
+
+    <div class="vlist">
+      <div class="vitem reveal">
+        <div class="n">1</div>
+        <div>
+          <h4>从 Figma 节点树抽取精确几何常量</h4>
+          <p>不做"目测对齐"，而是遍历 Figma 节点树读取 <code>absoluteBoundingBox</code>、圆角、描边与填充，生成规格常量表。布局因此是<strong>推导出来的</strong>，不是猜出来的——这直接决定了后面像素差能收敛到 23% 而不是停在 35%。</p>
+        </div>
+      </div>
+      <div class="vitem reveal d1">
+        <div class="n">2</div>
+        <div>
+          <h4>由原型生成工程脚手架</h4>
+          <p>把抽取出的常量表与设计稿作为上下文，让 AI 生成页面结构、组件与状态机骨架，人再逐块审核与收紧接口契约。</p>
+        </div>
+      </div>
+      <div class="vitem reveal d2">
+        <div class="n">3</div>
+        <div>
+          <h4>产品内的大模型承担三个明确角色</h4>
+          <p>同一个模型在流程里换三种人格：<strong>事前</strong>扮演对方推进对话、<strong>事中</strong>在 3.5 秒卡壳时给出"对方意图 + 关键词"、<strong>事后</strong>做 SSIS 五维结构化评估并生成逐句建议。三者用不同的模型与超时预算，互不拖累。</p>
+        </div>
+      </div>
+      <div class="vitem reveal d3">
+        <div class="n">4</div>
+        <div>
+          <h4>用 AI 做视觉验收：像素差自动测量</h4>
+          <p>自动化截图比对把"看起来挺像"变成一个数字。列表行区域的平均像素差从 <strong>35.6（50.4%）</strong> 降到 <strong>23.4（15.3%）</strong>——每轮改动后都跑一遍，数字变差就回滚。</p>
+        </div>
+      </div>
+      <div class="vitem reveal">
+        <div class="n">5</div>
+        <div>
+          <h4>端到端旅程测试：38/38 检查通过</h4>
+          <p>完整跑通"首页 → 设置 → 训练 → 结束 → 报告 → 复盘 → 举一反三 → 成长记录"，每一步断言 DOM 几何、文本与状态。测试失败即定位到具体断点，而不是"感觉有点不对"。</p>
+        </div>
+      </div>
+      <div class="vitem reveal d1">
+        <div class="n">6</div>
+        <div>
+          <h4>测试真的找出了人眼会漏的 Bug</h4>
+          <p>两个真实缺陷都是自动化测试发现的，不是靠肉眼：<br>
+          ① <strong>记录行点击被拦截</strong>——12 行全部堆叠在同一位置，最上面一行吞掉了所有点击；<br>
+          ② <strong>缺失 32px 偏移</strong>——柱子标签基线没有按设计稿下移，视觉上"贴"在柱子上。<br>
+          这类问题人眼看截图只会觉得"哪里怪怪的"，脚本能精确指出差了多少像素、哪一行被盖住了。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid g2" style="margin-top:30px;align-items:center">
+      <div class="reveal">
+        <div class="shot cap">
+          <img src="assets/img/fidelity-rows.png" width="760" height="960" alt="列表区域的逐行像素差异对比：左侧为设计稿行，右侧为实现行，标注差异像素区域" loading="lazy">
+          <figcaption>列表行区域：Figma 原稿（上）与实现（下）的逐行比对</figcaption>
+        </div>
+      </div>
+      <div class="reveal d1">
+        <div class="card" style="border-radius:var(--r-panel)">
+          <h3>诚实的边界</h3>
+          <ul style="margin:0;padding-left:18px;color:var(--ink-muted);font-size:15.3px">
+            <li>AI 写了大部分代码，<strong>但"对不对"是人判断的</strong>——规格、验收标准、视觉品味都不在模型手里</li>
+            <li>自动化比对只能证明<strong>像素接近</strong>，不能证明<strong>对 ASD 用户好用</strong>——后者需要真实用户测试，这也是当前的已知限制</li>
+            <li>测试脚本本身也会写错，需要人工复核失败原因，避免"为了让测试通过而改测试"</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9. 用户反馈驱动的改进 ============ -->
+<section class="section" id="feedback">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="kicker">08 / CHANGELOG</span>
+      <h2>根据用户反馈做过的改进</h2>
+      <p>真实反馈驱动的迭代记录：问题 → 诊断 → 改动 → 验证结果。</p>
+    </div>
+
+    <div class="tablewrap reveal">
+      <table>
+        <caption class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Easeit 用户反馈迭代记录表</caption>
+        <thead>
+          <tr>
+            <th scope="col">问题</th>
+            <th scope="col">诊断</th>
+            <th scope="col">改动</th>
+            <th scope="col">验证结果</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>实战辅助「说话没反应」</td>
+            <td>麦克风音量按<strong>全频谱 RMS</strong>计算，值恒在 ~0.05，波形被压成一条 6px 的直线；同时 React 里有个 effect 每帧销毁并重建 interval</td>
+            <td>改为<strong>时域峰值幅度</strong> + 幂律压缩；把 interval 提到稳定引用上</td>
+            <td><span class="ok">波形实时跟随语音起伏</span></td>
+          </tr>
+          <tr>
+            <td>练习全程只有自己说话</td>
+            <td>缺少连续语音识别与对方回应，练习是"默剧"而非对话</td>
+            <td>加入<strong>连续 STT + 实时转写显示 + 模拟对方回复</strong></td>
+            <td><span class="ok">练习成为真正的对话</span></td>
+          </tr>
+          <tr>
+            <td>自定义训练「永远是太登对了这几句」</td>
+            <td>开场白被写死成演示台词；设置页从上一个场景继承<strong>过期的关系</strong>；两次串行 LLM 调用超出前端超时，回退到固定的 mock 题库</td>
+            <td>新增<strong>场景化开场白接口</strong>；两次调用<strong>合并为一次 JSON 调用</strong>；回退数据由场景派生</td>
+            <td><span class="ok">每个场景都有对应开场与回退</span></td>
+          </tr>
+          <tr>
+            <td>「成长记录那一页的 UI 显然有问题」</td>
+            <td>雷达图组件用错了——原设计稿是 <strong>7 根柱子的纵向柱状图</strong></td>
+            <td>按 Figma 节点几何（柱宽、间距、基线、标签偏移）<strong>重建</strong>柱状图</td>
+            <td><span class="ok">与设计稿同构</span></td>
+          </tr>
+          <tr>
+            <td>提示 1–3 秒就消失，读不完</td>
+            <td>原规格的自动消失时间对"正文 + 关键词"的信息量来说太短</td>
+            <td>放宽到 <strong>8 秒</strong>，并增加倒计时与手动关闭</td>
+            <td><span class="ok">保留了"不长期遮挡对方视线"的原意</span></td>
+          </tr>
+          <tr>
+            <td>记录行点不动</td>
+            <td>12 行全部堆叠在同一个位置，最上面一行吞掉了所有点击——<strong>自动化 e2e 发现</strong></td>
+            <td>修正行定位，让每行占据独立位置</td>
+            <td><span class="ok">38/38 端到端检查通过</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10. 答辩 PPT ============ -->
+<section class="section tint">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="kicker">09 / DEFENSE</span>
+      <h2>从答辩 PPT 到上线产品</h2>
+      <p>20 页答辩材料记录了从洞察到落地的完整推演，这里是其中最具代表性的几页。</p>
+    </div>
+    <div class="ppt-grid reveal">
+      <figure class="shot figwrap" data-zoom data-caption="答辩 PPT · 封面">
+        <img src="assets/ppt/ppt-01.png" width="1000" height="563" alt="答辩 PPT 封面页：Easeit 易思 项目标题与副标题" loading="lazy">
+        <span class="zoom-hint" aria-hidden="true"><svg width="13" height="13"><use href="#i-zoom"></use></svg> 点击放大</span>
+      </figure>
+      <figure class="shot figwrap" data-zoom data-caption="答辩 PPT · 背景与动机">
+        <img src="assets/ppt/ppt-02.png" width="1000" height="563" alt="答辩 PPT 背景与动机页：人群界定与核心能力缺口分析" loading="lazy">
+        <span class="zoom-hint" aria-hidden="true"><svg width="13" height="13"><use href="#i-zoom"></use></svg> 点击放大</span>
+      </figure>
+      <figure class="shot figwrap" data-zoom data-caption="答辩 PPT · 产品定位">
+        <img src="assets/ppt/ppt-04.png" width="1000" height="563" alt="答辩 PPT 产品定位页：产品目标与差异化说明" loading="lazy">
+        <span class="zoom-hint" aria-hidden="true"><svg width="13" height="13"><use href="#i-zoom"></use></svg> 点击放大</span>
+      </figure>
+      <figure class="shot figwrap" data-zoom data-caption="答辩 PPT · 场景四要素模型">
+        <img src="assets/ppt/ppt-06.png" width="1000" height="563" alt="答辩 PPT 场景模型页：身份关系、对话人特点、社交主题与社交目的四要素" loading="lazy">
+        <span class="zoom-hint" aria-hidden="true"><svg width="13" height="13"><use href="#i-zoom"></use></svg> 点击放大</span>
+      </figure>
+      <figure class="shot figwrap" data-zoom data-caption="答辩 PPT · 三大阶段">
+        <img src="assets/ppt/ppt-10.png" width="1000" height="563" alt="答辩 PPT 功能页：考前预习、考中教习、考后复习三段式结构" loading="lazy">
+        <span class="zoom-hint" aria-hidden="true"><svg width="13" height="13"><use href="#i-zoom"></use></svg> 点击放大</span>
+      </figure>
+      <figure class="shot figwrap" data-zoom data-caption="答辩 PPT · 用户研究">
+        <img src="assets/ppt/ppt-14.png" width="1000" height="563" alt="答辩 PPT 用户研究页：访谈与匿名问卷的发现整理" loading="lazy">
+        <span class="zoom-hint" aria-hidden="true"><svg width="13" height="13"><use href="#i-zoom"></use></svg> 点击放大</span>
+      </figure>
+      <figure class="shot figwrap" data-zoom data-caption="答辩 PPT · 高保真原型">
+        <img src="assets/ppt/ppt-16.png" width="1000" height="563" alt="答辩 PPT 原型页：Figma 高保真界面展示" loading="lazy">
+        <span class="zoom-hint" aria-hidden="true"><svg width="13" height="13"><use href="#i-zoom"></use></svg> 点击放大</span>
+      </figure>
+      <figure class="shot figwrap" data-zoom data-caption="答辩 PPT · 计划与展望">
+        <img src="assets/ppt/ppt-18.png" width="1000" height="563" alt="答辩 PPT 实施计划页：分阶段推进路线图" loading="lazy">
+        <span class="zoom-hint" aria-hidden="true"><svg width="13" height="13"><use href="#i-zoom"></use></svg> 点击放大</span>
+      </figure>
+      <figure class="shot figwrap" data-zoom data-caption="答辩 PPT · 致谢">
+        <img src="assets/ppt/ppt-20.png" width="1000" height="563" alt="答辩 PPT 结束页：项目总结与致谢" loading="lazy">
+        <span class="zoom-hint" aria-hidden="true"><svg width="13" height="13"><use href="#i-zoom"></use></svg> 点击放大</span>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 11. 成果与链接 ============ -->
+<section class="section" id="links">
+  <div class="wrap">
+    <div class="section-head center reveal">
+      <span class="kicker">10 / LINKS</span>
+      <h2>成果与链接</h2>
+      <p>所有成果均已公开可访问——欢迎直接上手试一遍。</p>
+    </div>
+
+    <div class="linkcards reveal">
+      <a class="linkcard blue" href="https://121.4.18.225" target="_blank" rel="noopener noreferrer">
+        <span class="ic" aria-hidden="true"><svg width="20" height="20"><use href="#i-play"></use></svg></span>
+        <h3>在线体验</h3>
+        <p>已上线的真实应用，支持 HTTPS 与语音功能，手机端体验更佳。</p>
+        <span class="url">https://121.4.18.225</span>
+      </a>
+      <a class="linkcard" href="https://www.figma.com/design/9z8fa1Ht7mp0IsjbuB2z5I/ASD%E4%BD%8E%E9%AB%98%E4%BF%9D%E7%9C%9F?node-id=4017-11241" target="_blank" rel="noopener noreferrer">
+        <span class="ic" aria-hidden="true"><svg width="20" height="20"><use href="#i-figma"></use></svg></span>
+        <h3>Figma 高保真原型</h3>
+        <p>完整设计稿与设计令牌，线上实现即由它像素级还原而来。</p>
+        <span class="url">figma.com/design/9z8fa1Ht7mp0IsjbuB2z5I</span>
+      </a>
+      <a class="linkcard" href="https://github.com/zmlnoemo/easeit" target="_blank" rel="noopener noreferrer">
+        <span class="ic" aria-hidden="true"><svg width="20" height="20"><use href="#i-github"></use></svg></span>
+        <h3>GitHub 源码</h3>
+        <p>前端、后端、视觉比对与端到端测试脚本，全部开源。</p>
+        <span class="url">github.com/zmlnoemo/easeit</span>
+      </a>
+    </div>
+
+    <h3 style="margin-top:46px;margin-bottom:6px;font-size:1.3rem">下一步</h3>
+    <p style="color:var(--ink-muted);margin:0 0 4px">已经知道自己做不到什么，以及接下来要补什么。</p>
+    <div class="next">
+      <div class="n reveal">
+        <div class="t">账号系统 <span class="badge">规划中</span></div>
+        <p>目前是单用户本地存储，需要账号体系才能真正支撑长期使用与跨设备同步。</p>
+      </div>
+      <div class="n reveal d1">
+        <div class="t">服务端多用户持久化 <span class="badge">规划中</span></div>
+        <p>把训练记录从 localStorage 迁到服务端数据库，支持跨设备与长期趋势追踪。</p>
+      </div>
+      <div class="n reveal d2">
+        <div class="t">Safari 语音验证 <span class="badge">待验证</span></div>
+        <p>语音识别目前只在 Chromium 上验证过，Safari 的 <code>SpeechRecognition</code> 行为仍待确认。</p>
+      </div>
+      <div class="n reveal d3">
+        <div class="t">PWA 离线可用 <span class="badge">规划中</span></div>
+        <p>当前离线只保证功能降级，不保证页面可加载；目标是做到断网也能打开并继续练习。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="wrap">
+    <svg class="logo" aria-hidden="true"><use href="#i-logo"></use></svg>
+    <div class="fname">Easeit 易思</div>
+    <div class="fslogan">Unlock social, ease it!</div>
+    <p class="fmeta">毕业设计作品集 · 2026 · 面向轻度自闭谱系障碍（ASD）成人的社交模拟练习与沟通辅助工具</p>
+    <p class="fauthor">作者 · <span class="nm">zml</span></p>
+    <div class="flinks">
+      <a href="https://121.4.18.225" target="_blank" rel="noopener noreferrer">在线体验</a>
+      <a href="https://www.figma.com/design/9z8fa1Ht7mp0IsjbuB2z5I/ASD%E4%BD%8E%E9%AB%98%E4%BF%9D%E7%9C%9F?node-id=4017-11241" target="_blank" rel="noopener noreferrer">Figma 原型</a>
+      <a href="https://github.com/zmlnoemo/easeit" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="#top">回到顶部</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ LIGHTBOX ============ -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大查看">
+  <button class="lb-close" type="button" aria-label="关闭">&times;</button>
+  <button class="lb-prev lb-nav" type="button" aria-label="上一张">&#8249;</button>
+  <button class="lb-next lb-nav" type="button" aria-label="下一张">&#8250;</button>
+  <div>
+    <img id="lb-img" src="" alt="">
+    <div class="lb-cap" id="lb-cap"></div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

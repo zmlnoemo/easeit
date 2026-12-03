@@ -1,0 +1,3 @@
+# Playwright 验证截图产物，不入库
+_shots/
+__pycache__/
