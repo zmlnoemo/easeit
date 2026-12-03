@@ -1008,6 +1008,11 @@ def main() -> int:
             print(f"录入失败：{e}")
             return 2
         print(f"已并入 {info['merged']} 个场景的人工评分 → {HUMAN_REVIEWS_FILE}")
+        # 录入是纯离线操作 —— 必须在这里返回。之前这里会 fall through 到
+        # 下面的机器车道，于是「收卷」命令会接着跑一次完整评测（4 个场景
+        # × 报告 + 稳定性���，要十几分钟，命令行看起来像是卡住了。
+        print_user_lane(summarize_user_lane([s["id"] for s in SCENARIOS]))
+        return 0
 
     if args.user_lane_only:
         ids = [s["id"] for s in SCENARIOS]
