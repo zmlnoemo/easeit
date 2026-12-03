@@ -224,7 +224,7 @@ easeit/
 ├── ease-code/                   # ease_code 交互流程移植版（React 19 + Vite + Express）
 │   ├── server.ts                #   Express 服务端：SiliconFlow API + 五个接口
 │   └── src/                     #   前端源码（沿用 ease_code 的交互流程）
-├── portfolio/                   # 毕业设计作品集单页（静态，无构建）
+├── portfolio/                   # 个人作品集单页（静态，无构建）
 ├── prototype/tools/              # 工程工具集（部署、e2e、视觉比对、Figma 抓取）
 ├── figma-ref/                    # Figma 权威参照：规格 ctx、截图、MANIFEST
 └── *.md                          # 项目文档（见下节）
@@ -322,7 +322,7 @@ npx tsx server.ts             # 默认 PORT=3000
 
 ## 九、作品集页
 
-毕业设计作品集单页（图文并茂，含高保真对照、AI 验证方法与反馈迭代记录）见 [`portfolio/index.html`](portfolio/index.html)，源码在 [`portfolio/`](portfolio/) 目录，无构建步骤，直接用浏览器打开即可预览。
+个人作品集单页（图文并茂，含高保真对照、AI 验证方法与反馈迭代记录）见 [`portfolio/index.html`](portfolio/index.html)，源码在 [`portfolio/`](portfolio/) 目录，无构建步骤，直接用浏览器打开即可预览。
 
 ---
 

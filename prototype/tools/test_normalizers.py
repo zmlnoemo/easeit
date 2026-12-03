@@ -22,7 +22,7 @@ TS_SERVER = ROOT / "ease-code" / "server.ts"
 TS_NODE = ROOT / "ease-code" / "node_modules" / ".bin" / "tsx"
 
 RUNNER_TS = r"""
-import { normalizeGuidance, normalizeFeedback, normalizeEmotion, normalizeStarters } from './norm_extract.ts';
+import { normalizeGuidance, normalizeFeedback, normalizeEmotion, normalizeEmotionLabel, normalizeStarters, capLine } from './norm_extract.ts';
 
 const CASES = JSON.parse(process.argv[2]);
 const out = CASES.map((c) => {
@@ -36,6 +36,10 @@ const out = CASES.map((c) => {
         return { value: normalizeEmotion(c.input) };
       case 'starters':
         return { value: normalizeStarters(c.input, c.fallback) };
+      case 'line':
+        return { value: capLine(c.input) };
+      case 'label':
+        return { value: normalizeEmotionLabel(c.input, c.key) };
       default:
         return { value: null };
     }
@@ -52,15 +56,18 @@ FUNCTIONS = [
     "function normalizeGuidance(",
     "function normalizeFeedback(",
     "function normalizeEmotion(",
+    "function normalizeEmotionLabel(",
     "function strArray(",
     "function str(",
     "function normalizeStarters(",
+    "function capLine(",
 ]
 
 # 依赖的模块级常量
 CONSTANTS = [
     "const EMOTION_KEYS = [",
     "const EMOTION_ALIASES: Record<string, string> = {",
+    "const EMOTION_LABEL_ZH: Record<string, string> = {",
 ]
 
 
@@ -121,6 +128,7 @@ def build_module(src: str) -> str:
     parts = [
         "const GUIDANCE_MAX_CHARS = 40;",
         "const FEEDBACK_MAX_CHARS = 40;",
+        "const LINE_MAX_CHARS = 60;",
     ]
     for sig in CONSTANTS:
         parts.append(grab_block(src, sig))
@@ -132,6 +140,8 @@ def build_module(src: str) -> str:
     out = out.replace("function normalizeFeedback(", "export function normalizeFeedback(")
     out = out.replace("function normalizeEmotion(", "export function normalizeEmotion(")
     out = out.replace("function normalizeStarters(", "export function normalizeStarters(")
+    out = out.replace("function capLine(", "export function capLine(")
+    out = out.replace("function normalizeEmotionLabel(", "export function normalizeEmotionLabel(")
     return out
 
 
@@ -177,12 +187,29 @@ EMOTION_CASES = [
     ("空值兜底", "", "neutral"),
 ]
 
+LINE_CASES = [
+    # (名称, 输入, 期望最大长度)
+    ("正常台词", "小林你好呀！我也很高兴认识你。", 60),
+    ("超长台词截断", "小林你好，我是盛今楠，也很高兴认识你。刚才我在想，新来的同学可能对社团还不熟悉，不过没关系的，我第一次来的时候也什么都不懂，慢慢来就好。", 60),
+    ("刚好在界内", "啊" * 60, 60),
+]
+
+LABEL_CASES = [
+    # (名称, 输入, emotionKey, 期望)
+    ("英文 key 映射", "proud", "proud", "欣喜炫耀"),
+    ("正常中文标签", "欣喜", "proud", "欣喜"),
+    ("过长描述回退", "友善、放松、略带", "neutral", "平静中性"),
+    ("含标点的描述回退", "开心，非常开心", "happy", "开心愉悦"),
+    ("超长回退", "这是一个非常长的情绪描述说明", "warm", "温和亲切"),
+]
+
 STARTERS_CASES = [
     # (名称, 输入, 期望条数)
     ("正常句子", ["这包真好看，哪家买的呀？", "挺特别的，多少钱？"], 2),
     ("长句也算句子", ["这包真好看，我在店里看到过同款，你觉得怎么样？"], 1),
     ("抽象标签全丢", ["积极肯定", "深入追问"], 0),
     ("混合场景", ["这包真好看，哪家买的呀？", "深入追问"], 2),
+    ("带括号举例剥掉", ["简单说明一下自己的练习经历（例如：\"是的，我平时在家会帮忙做饭。\"）"], 1),
 ]
 
 
@@ -285,6 +312,30 @@ def main() -> int:
             print(f"  FAIL {name:16} 期望 {expected} 条，实得 {len(val)} → {val}")
         else:
             print(f"  ok   {name:16} ({len(val)} 条) → {val}")
+
+    # ---- emotionLabel ----
+    payload = [{"kind": "label", "input": c[1], "key": c[2]} for c in LABEL_CASES]
+    results = run(payload)
+    print("\n-- normalizeEmotionLabel --")
+    for (name, src_text, key, want), r in zip(LABEL_CASES, results):
+        val = r.get("value", "")
+        if val != want:
+            failures += 1
+            print(f"  FAIL {name:16} want={want} got={val}")
+        else:
+            print(f"  ok   {name:16} → {val}")
+
+    # ---- capLine ----
+    payload = [{"kind": "line", "input": c[1]} for c in LINE_CASES]
+    results = run(payload)
+    print("\n-- capLine --")
+    for (name, src_text, max_len), r in zip(LINE_CASES, results):
+        val = r.get("value", "")
+        if len(val) > max_len:
+            failures += 1
+            print(f"  FAIL {name:16} 长度 {len(val)} > {max_len}")
+        else:
+            print(f"  ok   {name:16} ({len(val)} 字) → {val[:44]!r}")
 
     print("\n" + "=" * 70)
     if failures:

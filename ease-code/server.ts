@@ -87,6 +87,13 @@ const RETRYABLE_STATUS = new Set([408, 409, 425, 429, 500, 502, 503, 504]);
 const GUIDANCE_MAX_CHARS = 40;
 const FEEDBACK_MAX_CHARS = 40;
 
+/**
+ * Maximum length of the partner's spoken line. The chat bubble is sized for
+ * 1–3 short sentences; the regression run measured the model producing
+ * 88-character paragraphs, so the line gets trimmed here.
+ */
+const LINE_MAX_CHARS = 60;
+
 function isTransientError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err);
   return (
@@ -572,8 +579,17 @@ function normalizeEmotionLabel(raw: unknown, emotionKey: string): string {
   }
   // Pure ASCII => the model leaked an English phrase; fall back to the label.
   if (!/[一-鿿]/.test(s)) return EMOTION_LABEL_ZH[emotionKey] || '温和随和';
-  // Chinese label: keep it short.
-  return s.length > 8 ? s.slice(0, 8) : s;
+
+  // The schema asks for 2–5 Chinese characters. A longer phrase is either a
+  // compound description ("友善、放松、略带") or a sentence — neither belongs
+  // on a badge. Truncating produces a dangling fragment, so fall back to the
+  // canonical label for the emotion key instead.
+  if (s.length > 5) return EMOTION_LABEL_ZH[emotionKey] || '温和随和';
+
+  // Also reject descriptions that are really sentences rather than labels.
+  if (/[，。！？；、]/.test(s)) return EMOTION_LABEL_ZH[emotionKey] || '温和随和';
+
+  return s;
 }
 
 function strArray(value: unknown): string[] {
@@ -600,6 +616,21 @@ function stripMarkdown(text: string): string {
     .replace(/[【】\[\]（）()「」]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+/**
+ * Caps the partner's spoken line to the length the chat bubble is designed for.
+ *
+ * The schema asks for 1–3 natural sentences, but the model sometimes writes a
+ * paragraph (88 characters measured in the regression run). The bubble is
+ * sized for short lines, so anything longer has to be trimmed here rather
+ * than blowing up the layout.
+ */
+function capLine(text: string, max = LINE_MAX_CHARS): string {
+  const t = str(text, '');
+  if (!t) return '';
+  if (t.length <= max) return t;
+  return `${t.slice(0, max - 1)}…`;
 }
 
 /**
@@ -698,7 +729,25 @@ function normalizeStarters(raw: unknown, fallback: string[]): string[] {
   const list = strArray(raw);
   if (list.length === 0) return fallback;
 
-  const looksLikeLabels = list.every((item) => {
+  // Strip inline worked examples first — the model writes starters like
+  // 「简单说明一下自己的练习经历（例如："是的，我平时在家会帮忙做饭。"）」,
+  // where the actual sentence is buried inside the parenthetical. These
+  // starters are one-tap fills, so the parenthetical is noise. Same ordering
+  // constraint as normalizeGuidance(): remove the brackets before
+  // stripMarkdown() can delete them.
+  const cleaned = list
+    .map((item) => {
+      let t = item;
+      t = t.replace(/[（(][^（()）]*[）)]/g, '').trim();
+      t = t.replace(/[（(][^（()）]*[）)]/g, '').trim();
+      t = stripMarkdown(t).trim();
+      return t;
+    })
+    .filter((t) => t.length > 0);
+
+  if (cleaned.length === 0) return fallback;
+
+  const looksLikeLabels = cleaned.every((item) => {
     const t = item.trim();
     // A real starter line is a sentence, so it can be longer than 14 chars.
     // Only treat it as a label if it ALSO shows no sign of speech.
@@ -715,7 +764,7 @@ function normalizeStarters(raw: unknown, fallback: string[]): string[] {
   });
 
   if (looksLikeLabels) return fallback;
-  return list;
+  return cleaned;
 }
 
 function clampScore(value: unknown, min = 0, max = 10): number {
@@ -934,7 +983,7 @@ app.post('/api/simulate/start', async (req, res) => {
     });
 
     res.json({
-      partnerMessage: str(parsed.partnerMessage, '我们随便聊聊吧。'),
+      partnerMessage: capLine(str(parsed.partnerMessage, '我们随便聊聊吧。')),
       emotion: normalizeEmotion(parsed.emotion),
       emotionLabel: str(parsed.emotionLabel, '温和随和'),
       emotionCue: str(parsed.emotionCue, '语气平和地看着你'),
@@ -1083,7 +1132,7 @@ ${formattedHistory}
     // the partner appear to repeat the user.
     const repaired = repairPartnerMessage({
       partnerMessage: str(parsed.partnerMessage, ''),
-      whatToSay: str(parsed.whatToSay, ''),
+      whatToSay: normalizeGuidance(parsed.whatToSay, ''),
       userMessage,
       fallbackPartnerLine: '嗯，我明白你的意思了。',
     });
@@ -1094,7 +1143,7 @@ ${formattedHistory}
         parsed.userTurnFeedback,
         '这句回应很自然，可以继续延展一点细节。'
       ),
-      partnerMessage: repaired.partnerMessage,
+      partnerMessage: capLine(repaired.partnerMessage),
       emotion: normalizeEmotion(parsed.emotion),
       emotionLabel: str(parsed.emotionLabel, '温和随和'),
       emotionCue: str(parsed.emotionCue, '点点头，语气放松'),
