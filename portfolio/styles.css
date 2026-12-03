@@ -623,6 +623,132 @@ h1, h2, h3, h4 { line-height: 1.32; margin: 0; font-weight: 700; letter-spacing:
 }
 
 /* ==========================================================================
+   Feedback cards
+   ========================================================================== */
+.fb {
+  display: grid;
+  gap: 18px;
+}
+.fbitem {
+  background: #fff;
+  border: 1px solid var(--yellow);
+  border-radius: var(--r-panel);
+  padding: clamp(20px, 2.6vw, 30px);
+  box-shadow: var(--sh-soft);
+}
+.fbhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.fbwho { display: flex; align-items: center; gap: 12px; }
+.fbwho .avatar {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--grad-accent);
+  border: 1px solid var(--yellow-deep);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-num);
+  font-size: 15px;
+  color: var(--label);
+}
+.fbwho strong { display: block; font-size: 15.5px; }
+.fbmeta { display: block; font-size: 12.8px; color: var(--label); margin-top: 2px; }
+.fbkind {
+  font-size: 12.5px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: rgba(48, 129, 236, 0.1);
+  border: 1px solid rgba(48, 129, 236, 0.24);
+  color: var(--blue-deep, var(--blue));
+  white-space: nowrap;
+}
+.fbitem blockquote {
+  margin: 0 0 16px;
+  padding: 14px 18px;
+  background: var(--grad-panel);
+  border-left: 3px solid var(--yellow-deep);
+  border-radius: 0 var(--r-btn) var(--r-btn) 0;
+  font-size: 16px;
+  line-height: 1.72;
+  color: var(--ink);
+}
+.fbfix { display: grid; gap: 8px; }
+.fbfix p { margin: 0; font-size: 14.8px; color: var(--ink-muted); line-height: 1.78; }
+.fbfix p strong { color: var(--ink); }
+.fbfix .okline {
+  border-top: 1px dashed rgba(240, 228, 135, 0.9);
+  padding-top: 9px;
+}
+.fbfix .okline strong { color: var(--blue); }
+
+/* ==========================================================================
+   Flow — page-by-page walkthrough
+   ========================================================================== */
+.steps {
+  display: grid;
+  gap: clamp(22px, 3vw, 34px);
+}
+.step {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  gap: clamp(22px, 3.6vw, 48px);
+  align-items: center;
+  padding: clamp(22px, 3vw, 36px);
+  background: #fff;
+  border: 1px solid var(--yellow);
+  border-radius: var(--r-panel);
+  box-shadow: var(--sh-soft);
+}
+.step:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 260px); }
+.step:nth-child(even) .step-shot { order: 2; }
+.step-shot {
+  margin: 0;
+  position: relative;
+  border-radius: var(--r-card);
+  overflow: hidden;
+  border: 1px solid rgba(240, 228, 135, 0.8);
+  box-shadow: var(--sh-soft);
+  background: #fff;
+}
+.step-shot img { width: 100%; height: auto; display: block; }
+.step-text { min-width: 0; }
+.step-no {
+  font-family: var(--font-num);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: var(--blue);
+  background: rgba(48, 129, 236, 0.09);
+  border: 1px solid rgba(48, 129, 236, 0.22);
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+.step-text h3 { font-size: clamp(1.22rem, 2vw, 1.5rem); margin-bottom: 10px; }
+.step-text .lead { color: var(--ink-muted); font-size: 15.8px; margin: 0 0 14px; }
+.step-text ul { margin: 0 0 14px; padding-left: 18px; font-size: 15.2px; color: var(--ink-muted); }
+.step-text li { margin-bottom: 8px; }
+.step-text li strong { color: var(--ink); }
+.step-text .note { margin-top: 4px; }
+.loopbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: var(--grad-panel);
+  border: 1px solid var(--yellow);
+  border-radius: var(--r-btn);
+  padding: 14px 16px;
+}
+
+/* ==========================================================================
    Screenshots / media
    ========================================================================== */
 .shot {
@@ -1041,6 +1167,9 @@ td .ok { color: var(--blue-deep); font-weight: 600; }
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .feature, .feature.reverse { grid-template-columns: 1fr; }
   .feature.reverse .feature-media { order: 0; }
+  .step, .step:nth-child(even) { grid-template-columns: 1fr; }
+  .step:nth-child(even) .step-shot { order: 0; }
+  .step-shot { max-width: 260px; }
   .split { grid-template-columns: 1fr; }
   .nav-links a:not(.nav-cta) { display: none; }
 }
