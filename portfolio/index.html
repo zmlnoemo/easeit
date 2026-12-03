@@ -822,39 +822,180 @@
   <div class="wrap">
     <div class="section-head reveal">
       <span class="kicker">08 / FEEDBACK</span>
-      <h2>根据用户反馈做过的改进</h2>
-      <p>试用者提出的问题 → 定位原因 → 改了什么 → 改完之后的实际变化。每一条都是产品被真实使用后才暴露的问题。</p>
+      <h2>用户用完之后，我们改了模型的哪些输出</h2>
+      <p>产品上线不等于做完。真正的问题出现在用户第一次开口之后——他们看到的不是接口返回的 JSON，而是模型生成的那几句话。下面按<strong>改了什么</strong>归类，每一条都对应一次真实使用后的返工。</p>
     </div>
 
+    <!-- 分轨说明 -->
+    <div class="lanes reveal">
+      <div class="lane">
+        <span class="lane-tag">轨 A</span>
+        <h3>改模型的输出内容</h3>
+        <p>模型能返回合法 JSON，但对不上产品要的<strong>语气、长度、结构与分寸</strong>。这类问题不影响功能跑通，却直接决定用户愿不愿意继续用。</p>
+      </div>
+      <div class="lane">
+        <span class="lane-tag">轨 B</span>
+        <h3>改链路与体验</h3>
+        <p>模型没问题，是<strong>调用方式、超时策略与界面反馈</strong>让它变得不好用：等太久、看到罐头话、点不动、刷新就丢。</p>
+      </div>
+    </div>
+
+    <h3 class="sub reveal">轨 A · 改模型的输出内容</h3>
+
     <div class="fb">
-      <!-- 反馈 1 -->
+      <!-- A1 -->
       <article class="fbitem reveal">
         <div class="fbhead">
           <div class="fbwho">
-            <span class="avatar" aria-hidden="true">试</span>
+            <span class="avatar" aria-hidden="true">复读</span>
             <div>
-              <strong>轻度 ASD 成人用户</strong>
-              <span class="fbmeta">第 1 轮试用 · 模拟训练</span>
+              <strong>对方复读用户的话</strong>
+              <span class="fbmeta">模拟训练 · 对方台词生成</span>
             </div>
           </div>
-          <span class="fbkind">不会用</span>
+          <span class="fbkind">内容不对</span>
         </div>
-        <blockquote>「我点了麦克风说了话，页面一点反应都没有，一直是我自己在自言自语。」</blockquote>
+        <blockquote>「我刚说完一句，对面把我那句话原样又发了一遍。」</blockquote>
         <div class="fbfix">
-          <p><strong>原因</strong>：麦克风音量按全频谱 RMS 计算，数值恒在 0.05 左右，波形被压成一条几乎不动的直线，用户以为程序死了；同时有个 effect 每帧销毁并重建定时器。</p>
-          <p><strong>改动</strong>：改为时域峰值幅度 + 幂律压缩，波形跟着说话起伏；定时器提到稳定引用上。</p>
-          <p class="okline"><strong>变化</strong>：用户反馈"现在能看到自己在说话了，就知道该开口了"。</p>
+          <p><strong>现象</strong>：模型经常把用户的台词塞进<code>partnerMessage</code>，界面上看起来就是"对方在复读我"，应用像是坏了。</p>
+          <p><strong>改动</strong>：给两个字段算<strong>中文字符二元组重叠度</strong>——高于 0.6 且明显比另一个字段更像复读时，判定为字段装错，把真正的对方台词提上来，并重建一句引导语。</p>
+          <p class="okline"><strong>效果</strong>：对方的话不再重复用户的话；这一条后来直接写成了自动回归检查项。</p>
         </div>
       </article>
 
-      <!-- 反馈 2 -->
+      <!-- A2 -->
       <article class="fbitem reveal">
         <div class="fbhead">
           <div class="fbwho">
-            <span class="avatar" aria-hidden="true">伴</span>
+            <span class="avatar" aria-hidden="true">标签</span>
             <div>
-              <strong>陪伴者（家属）</strong>
-              <span class="fbmeta">第 1 轮试用 · 实战辅助</span>
+              <strong>建议写成抽象标签</strong>
+              <span class="fbmeta">模拟训练 · 双引导建议</span>
+            </div>
+          </div>
+          <span class="fbkind">没法用</span>
+        </div>
+        <blockquote>「提示给的是『积极肯定，深入追问』——我知道要问问题，但具体问什么，它没说。」</blockquote>
+        <div class="fbfix">
+          <p><strong>现象</strong>：模型把<code>whatToSay</code> 写成话题标签而不是一句能直接说出口的话。这条字段的用途是<strong>点击即填入输入框</strong>，抽象标签等于没写。</p>
+          <p><strong>改动</strong>：检测"标签感"——短、无语气词、无口语助词的词组整组丢弃并换回可用的默认建议；同时清掉 markdown 标记、只留第一句。</p>
+          <p class="okline"><strong>效果</strong>：提示从"道理"变成"能照着说的话"。</p>
+        </div>
+      </article>
+
+      <!-- A3 -->
+      <article class="fbitem reveal">
+        <div class="fbhead">
+          <div class="fbwho">
+            <span class="avatar" aria-hidden="true">超长</span>
+            <div>
+              <strong>建议里留着举例，撑爆提示卡</strong>
+              <span class="fbmeta">模拟训练 · 双引导建议</span>
+            </div>
+          </div>
+          <span class="fbkind">版式崩了</span>
+        </div>
+        <blockquote>「提示条里挤了一大段括号举例，一眼看不完。」</blockquote>
+        <div class="fbfix">
+          <p><strong>现象</strong>：模型爱写「选择一个具体细节（如五金、颜色、款式）进行称赞，并自然提出一个相关的小问题」——括号里的举例本该被剥掉，实际却留在了正文里，长度跑到 90 字。</p>
+          <p><strong>原因</strong>：剥括号的正则<strong>跑在剥 markdown 之后</strong>，而剥 markdown 会顺手把括号本身删掉，等轮到剥举例时括号已经不存在了，规则永远匹配不上。</p>
+          <p><strong>改动</strong>：把两步<strong>调换顺序</strong>——先按嵌套感知的正则剥掉括号举例，再剥 markdown；最后按 schema 要求的 15–40 字硬截断。</p>
+          <p class="okline"><strong>效果</strong>：提示长度回到规格内，括号里的举例不再漏进正文。</p>
+        </div>
+      </article>
+
+      <!-- A4 -->
+      <article class="fbitem reveal">
+        <div class="fbhead">
+          <div class="fbwho">
+            <span class="avatar" aria-hidden="true">误判</span>
+            <div>
+              <strong>正常句被当成标签丢掉</strong>
+              <span class="fbmeta">模拟训练 · 一键回复</span>
+            </div>
+          </div>
+          <span class="fbkind">改过头</span>
+        </div>
+        <blockquote>「点击下面的参考句，总是出现两句一样的通用话。」</blockquote>
+        <div class="fbfix">
+          <p><strong>现象</strong>：修完"抽象标签"问题后出现了反向问题——真实的一句「这包真好看，哪家买的呀？」里带逗号，被<strong>逗号规则</strong>判成标签，整组丢弃换回默认句。用户看到的是所有场景都给同一句兜底话。</p>
+          <p><strong>改动</strong>：标签标志只认顿号、斜杠、竖线（真正的枚举写法），逗号不算；长度上限从 14 字放宽到 20 字，让完整句子能通过。</p>
+          <p class="okline"><strong>效果</strong>：模型写的参考句被保留，只有真的抽象标签才替换——这条是自己写单测时抓出来的。</p>
+        </div>
+      </article>
+
+      <!-- A5 -->
+      <article class="fbitem reveal">
+        <div class="fbhead">
+          <div class="fbwho">
+            <span class="avatar" aria-hidden="true">乱码</span>
+            <div>
+              <strong>偶发乱码与复读文本</strong>
+              <span class="fbmeta">全链路 · 所有文本字段</span>
+            </div>
+          </div>
+          <span class="fbkind">偶发故障</span>
+        </div>
+        <blockquote>「有一次对方的头像旁边显示了一串问号和乱码。」</blockquote>
+        <div class="fbfix">
+          <p><strong>现象</strong>：模型偶尔返回结构完全合法、但内容是乱码的文本——UTF-8 被按 Latin-1 解码、U+FFFD 替换符、响应截断留下的控制字符，或者模型陷入复读循环。<strong>字段存在、类型正确，所以所有已有的守卫都放行了。</strong></p>
+          <p><strong>改动</strong>：新增文本健全性检查，逐条判定替换符、控制字符占比、乱码签名、单字符重复、短串循环、汉字占比——中文产品里"汉字够不够"是最强的信号；命中就<strong>只降级那个字段</strong>，用默认值继续，不让整轮失败。</p>
+          <p class="okline"><strong>效果</strong>：乱码不会上屏；两个后端各一份实现，并用同一套用例校验它们行为一致。</p>
+        </div>
+      </article>
+
+      <!-- A6 -->
+      <article class="fbitem reveal">
+        <div class="fbhead">
+          <div class="fbwho">
+            <span class="avatar" aria-hidden="true">刺眼</span>
+            <div>
+              <strong>报告里的评判性用词</strong>
+              <span class="fbmeta">评估报告 · 评分与文案</span>
+            </div>
+          </div>
+          <span class="fbkind">看着刺眼</span>
+        </div>
+        <blockquote>「报告上写着『不及格』『表现很差』，看着心里不舒服，干脆不想看了。」</blockquote>
+        <div class="fbfix">
+          <p><strong>现象</strong>：模型沿用通用评价语气。对普通用户是激励，对这个人群反而是压力。</p>
+          <p><strong>改动</strong>：全站改成<strong>零评判文案</strong>——用「有提升空间」替代「表现不好」，逐句标注改为 ✓ 表现良好 / ⚠ 有提升空间 / ○ 普通；同时给模型写死禁用词表，并在评测脚本里做机器校验。</p>
+          <p class="okline"><strong>效果</strong>：用户愿意点开报告了——"它说还有提升空间，我就知道该练哪句，而不是觉得自己很糟"。</p>
+        </div>
+      </article>
+    </div>
+
+    <h3 class="sub reveal">轨 B · 改链路与体验</h3>
+
+    <div class="fb">
+      <!-- B1 -->
+      <article class="fbitem reveal">
+        <div class="fbhead">
+          <div class="fbwho">
+            <span class="avatar" aria-hidden="true">罐头</span>
+            <div>
+              <strong>自定义训练永远是那几句</strong>
+              <span class="fbmeta">自定义训练 · 开场与回退</span>
+            </div>
+          </div>
+          <span class="fbkind">内容不对</span>
+        </div>
+        <blockquote>「我明明写的是跟同事谈排期，结果一进去对方说的话跟之前一模一样，还是那几句。」</blockquote>
+        <div class="fbfix">
+          <p><strong>原因</strong>：三个问题叠在一起——开场白被写死成演示台词；设置页从上一个场景继承了过期的关系设定；两次串行的大模型调用超出前端超时，回退到固定的题库。</p>
+          <p><strong>改动</strong>：新增按场景生成开场白的接口；两次调用合并为一次 JSON 调用；回退数据改为<strong>从当前场景派生</strong>，不再是与场景无关的罐头话。</p>
+          <p class="okline"><strong>效果</strong>：每个场景都有对应的开场与回退，用户反馈"现在我写什么，它就聊什么"。</p>
+        </div>
+      </article>
+
+      <!-- B2 -->
+      <article class="fbitem reveal">
+        <div class="fbhead">
+          <div class="fbwho">
+            <span class="avatar" aria-hidden="true">独白</span>
+            <div>
+              <strong>没有人回应，像自言自语</strong>
+              <span class="fbmeta">实战辅助 · 对话链路</span>
             </div>
           </div>
           <span class="fbkind">不像对话</span>
@@ -863,58 +1004,38 @@
         <div class="fbfix">
           <p><strong>原因</strong>：缺少连续语音识别与对方回应，整条链路是"我说—停顿—我说"的独白。</p>
           <p><strong>改动</strong>：加入连续语音识别、实时转写显示，以及对方的模拟回应。</p>
-          <p class="okline"><strong>变化</strong>：练习终于变成有来有回的两方对话，家属说"他现在会等对方说完再接话"。</p>
+          <p class="okline"><strong>效果</strong>：练习终于变成有来有回的两方对话，家属说"他现在会等对方说完再接话"。</p>
         </div>
       </article>
 
-      <!-- 反馈 3 -->
+      <!-- B3 -->
       <article class="fbitem reveal">
         <div class="fbhead">
           <div class="fbwho">
-            <span class="avatar" aria-hidden="true">用</span>
+            <span class="avatar" aria-hidden="true">静默</span>
             <div>
-              <strong>首次使用的成年用户</strong>
-              <span class="fbmeta">第 2 轮试用 · 自定义训练</span>
+              <strong>说了话页面没反应</strong>
+              <span class="fbmeta">实战辅助 · 麦克风</span>
             </div>
           </div>
-          <span class="fbkind">内容不对</span>
+          <span class="fbkind">不会用</span>
         </div>
-        <blockquote>「我明明写的是跟同事谈排期，结果一进去对方说的话跟之前一模一样，还是那几句。每次自定义都是这几句。」</blockquote>
+        <blockquote>「我点了麦克风说了话，页面一点反应都没有，一直是我自己在自言自语。」</blockquote>
         <div class="fbfix">
-          <p><strong>原因</strong>：开场白被写死成演示台词，设置页还从上一个场景继承了过期的关系设定；加上两次串行的大模型调用超出前端超时，回退到固定的题库——三个原因叠在一起。</p>
-          <p><strong>改动</strong>：新增按场景生成开场白的接口；两次调用合并为一次 JSON 调用；回退数据改为从当前场景派生。</p>
-          <p class="okline"><strong>变化</strong>：每个场景都有对应的开场与回退，用户反馈"现在我写什么，它就聊什么"。</p>
+          <p><strong>原因</strong>：麦克风音量按全频谱 RMS 计算，数值恒在 0.05 左右，波形被压成一条几乎不动的直线，用户以为程序死了；同时有个 effect 每帧销毁并重建定时器。</p>
+          <p><strong>改动</strong>：改为时域峰值幅度 + 幂律压缩，波形跟着说话起伏；定时器提到稳定引用上。</p>
+          <p class="okline"><strong>效果</strong>：用户反馈"现在能看到自己在说话了，就知道该开口了"。</p>
         </div>
       </article>
 
-      <!-- 反馈 4 -->
+      <!-- B4 -->
       <article class="fbitem reveal">
         <div class="fbhead">
           <div class="fbwho">
-            <span class="avatar" aria-hidden="true">看</span>
+            <span class="avatar" aria-hidden="true">闪</span>
             <div>
-              <strong>设计评审者</strong>
-              <span class="fbmeta">第 2 轮评审 · 成长记录页</span>
-            </div>
-          </div>
-          <span class="fbkind">视觉不对</span>
-        </div>
-        <blockquote>「成长记录那一页的 UI 显然有问题——跟我给的设计稿完全不一样。」</blockquote>
-        <div class="fbfix">
-          <p><strong>原因</strong>：用了雷达图组件，但原设计稿其实是 <strong>7 根柱子的纵向柱状图</strong>，带数值徽章、情绪图标与一条 Avg 参考虚线。</p>
-          <p><strong>改动</strong>：按 Figma 节点几何（柱宽、间距、基线、标签偏移、徽章尺寸）重建柱状图。</p>
-          <p class="okline"><strong>变化</strong>：与设计稿同构，评审一次通过。</p>
-        </div>
-      </article>
-
-      <!-- 反馈 5 -->
-      <article class="fbitem reveal">
-        <div class="fbhead">
-          <div class="fbwho">
-            <span class="avatar" aria-hidden="true">急</span>
-            <div>
-              <strong>实战场景用户</strong>
-              <span class="fbmeta">第 3 轮试用 · 实战辅助</span>
+              <strong>提示一闪而过，来不及读</strong>
+              <span class="fbmeta">实战辅助 · 提示停留</span>
             </div>
           </div>
           <span class="fbkind">来不及读</span>
@@ -923,18 +1044,18 @@
         <div class="fbfix">
           <p><strong>原因</strong>：原规格的自动消失时间（1–3 秒）对"正文 + 三个关键词"的信息量来说太短。</p>
           <p><strong>改动</strong>：放宽到 <strong>8 秒</strong>，并增加倒计时与手动关闭按钮。</p>
-          <p class="okline"><strong>变化</strong>：保留了"不长期遮挡对方视线"的原始意图，但用户终于能读完再走开。</p>
+          <p class="okline"><strong>效果</strong>：保留了"不长期遮挡对方视线"的原始意图，但用户终于能读完再走开。</p>
         </div>
       </article>
 
-      <!-- 反馈 6 -->
+      <!-- B5 -->
       <article class="fbitem reveal">
         <div class="fbhead">
           <div class="fbwho">
             <span class="avatar" aria-hidden="true">点</span>
             <div>
-              <strong>记录页用户</strong>
-              <span class="fbmeta">第 3 轮试用 · 成长记录页</span>
+              <strong>记录点不开</strong>
+              <span class="fbmeta">成长记录 · 行定位</span>
             </div>
           </div>
           <span class="fbkind">点不动</span>
@@ -943,38 +1064,18 @@
         <div class="fbfix">
           <p><strong>原因</strong>：12 行记录全部堆叠在同一个坐标上，最上面那一行吞掉了所有点击。</p>
           <p><strong>改动</strong>：修正行定位，让每一行占据独立位置；这一条是在自动化端到端测试里先复现出来的，随后才在界面上确认。</p>
-          <p class="okline"><strong>变化</strong>：每条记录都能独立展开，38/38 端到端检查通过。</p>
+          <p class="okline"><strong>效果</strong>：每条记录都能独立展开，端到端检查全绿。</p>
         </div>
       </article>
 
-      <!-- 反馈 7 -->
+      <!-- B6 -->
       <article class="fbitem reveal">
         <div class="fbhead">
           <div class="fbwho">
-            <span class="avatar" aria-hidden="true">判</span>
+            <span class="avatar" aria-hidden="true">丢</span>
             <div>
-              <strong>轻度 ASD 成人用户</strong>
-              <span class="fbmeta">第 4 轮试用 · 评估报告</span>
-            </div>
-          </div>
-          <span class="fbkind">看着刺眼</span>
-        </div>
-        <blockquote>「报告上写着『不及格』『表现很差』，看着心里不舒服，干脆不想看了。」</blockquote>
-        <div class="fbfix">
-          <p><strong>原因</strong>：文案沿用了通用的评价语气——对普通用户是激励，对这个人群反而是压力。</p>
-          <p><strong>改动</strong>：全站改成<strong>零评判文案</strong>：用「有提升空间」替代「表现不好」，逐句标注改为 ✓ 表现良好 / ⚠ 有提升空间 / ○ 普通。</p>
-          <p class="okline"><strong>变化</strong>：用户愿意点开报告了——"它说还有提升空间，我就知道该练哪句，而不是觉得自己很糟"。</p>
-        </div>
-      </article>
-
-      <!-- 反馈 8 -->
-      <article class="fbitem reveal">
-        <div class="fbhead">
-          <div class="fbwho">
-            <span class="avatar" aria-hidden="true">久</span>
-            <div>
-              <strong>长期使用用户</strong>
-              <span class="fbmeta">第 4 轮试用 · 全局</span>
+              <strong>刷新后刚才练的没了</strong>
+              <span class="fbmeta">全局 · 会话持久化</span>
             </div>
           </div>
           <span class="fbkind">容易丢</span>
@@ -983,20 +1084,41 @@
         <div class="fbfix">
           <p><strong>原因</strong>：对话与报告只存在内存里，切后台或刷新即丢失。</p>
           <p><strong>改动</strong>：场景、对话、报告、提示开关全部写入 <code>localStorage</code>；训练记录改由后端聚合后再拉回前端渲染。</p>
-          <p class="okline"><strong>变化</strong>：刷新不丢进度，用户可以分段练完再回来看复盘。</p>
+          <p class="okline"><strong>效果</strong>：刷新不丢进度，用户可以分段练完再回来看复盘。</p>
+        </div>
+      </article>
+
+      <!-- B7 -->
+      <article class="fbitem reveal">
+        <div class="fbhead">
+          <div class="fbwho">
+            <span class="avatar" aria-hidden="true">图</span>
+            <div>
+              <strong>成长记录页 UI 与设计稿不符</strong>
+              <span class="fbmeta">成长记录 · 图表</span>
+            </div>
+          </div>
+          <span class="fbkind">视觉不对</span>
+        </div>
+        <blockquote>「成长记录那一页的 UI 显然有问题——跟我给的设计稿完全不一样。」</blockquote>
+        <div class="fbfix">
+          <p><strong>原因</strong>：用了雷达图组件，但原设计稿其实是 <strong>7 根柱子的纵向柱状图</strong>，带数值徽章、情绪图标与一条 Avg 参考虚线。</p>
+          <p><strong>改动</strong>：按 Figma 节点几何（柱宽、间距、基线、标签偏移、徽章尺寸）重建柱状图。</p>
+          <p class="okline"><strong>效果</strong>：与设计稿同构，评审一次通过。</p>
         </div>
       </article>
     </div>
 
     <div class="card reveal" style="margin-top:30px;border-radius:var(--r-panel)">
-      <h3>反馈从哪来</h3>
+      <h3>怎么保证"改完真的好了"</h3>
       <p style="color:var(--ink-muted);margin-bottom:12px">
-        上面的反馈来自<strong>三个渠道</strong>：轻度 ASD 成人的一对一试用、陪伴者（家属）的旁观反馈，以及设计评审时的对照检查。
+        上面每一条改动都有对应的<strong>自动检查</strong>，不靠"应该好了"：
       </p>
       <ul style="margin:0;padding-left:18px;color:var(--ink-muted);font-size:15.3px">
-        <li><strong>用户原话优先</strong>——每条反馈都保留了试用者的原话，因为原话里往往藏着问题真正的原因</li>
-        <li><strong>零评判是底线</strong>——任何改动如果会让用户感到被评判，一律不做</li>
-        <li><strong>修完要复测</strong>——每条改动都有对应的验证方式，不靠"应该好了"</li>
+        <li><strong>内容约束</strong>写成评测项——复读检测、情绪枚举、建议长度、标签误判、乱码、零评判禁用词，全部自动判定</li>
+        <li><strong>改动本身</strong>配单测——两个后端的文本健全性检查用同一套用例校验行为一致；归一化层的每条规则各有正反用例</li>
+        <li><strong>链路</strong>由端到端旅程测试覆盖，跑真实模型并断言关键行为</li>
+        <li><strong>体验</strong>靠真实用户试用与旁观者反馈——机器判不了"像不像真人"，这一层只能由人给</li>
       </ul>
     </div>
   </div>
