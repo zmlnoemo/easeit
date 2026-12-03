@@ -15,8 +15,8 @@ import {
   SessionRecord,
   getScenarioKey,
 } from '../types';
+import { apiUrl, readJson, apiErrorMessage } from '../api';
 import { FigmaConversationBanner } from './BrandVisuals';
-import { apiUrl } from '../api';
 
 interface SimulationPracticeViewProps {
   scenario: ScenarioConfig;
@@ -100,9 +100,9 @@ export function SimulationPracticeView({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ scenario }),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || '无法开始模拟训练');
+      const { ok, status, data } = await readJson(res);
+      if (!ok) {
+        throw new Error(apiErrorMessage(status, data, '无法开始模拟训练'));
       }
 
       const firstTurn: ChatTurn = {
@@ -161,9 +161,9 @@ export function SimulationPracticeView({
           userMessage: content,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || '回应生成失败');
+      const { ok, status, data } = await readJson(res);
+      if (!ok) {
+        throw new Error(apiErrorMessage(status, data, '回应生成失败'));
       }
 
       const partnerTurn: ChatTurn = {
@@ -220,9 +220,12 @@ export function SimulationPracticeView({
           hintDurationSeconds: semanticHintEnabled || contentHintEnabled ? elapsedSeconds : 0,
         }),
       });
-      const report = await res.json();
-      if (!res.ok) {
-        throw new Error(report.error || '评估生成失败');
+      const { ok, status, data: report } = await readJson(res);
+      if (!ok) {
+        throw new Error(apiErrorMessage(status, report, '评估生成失败'));
+      }
+      if (!report) {
+        throw new Error('评估生成失败：服务返回了无法解析的内容。');
       }
 
       const now = new Date();

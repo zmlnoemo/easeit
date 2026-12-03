@@ -18,7 +18,7 @@ import {
   SessionRecord,
   getScenarioKey,
 } from '../types';
-import { apiUrl } from '../api';
+import { apiUrl, readJson, apiErrorMessage } from '../api';
 
 interface LiveAssistViewProps {
   scenario: ScenarioConfig;
@@ -164,9 +164,9 @@ export function LiveAssistView({
           contentHintEnabled,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || '实时提示生成失败');
+      const { ok, status, data } = await readJson(res);
+      if (!ok) {
+        throw new Error(apiErrorMessage(status, data, '实时提示生成失败'));
       }
 
       if (semanticHintEnabled) setEverUsedSemantic(true);
@@ -276,9 +276,12 @@ export function LiveAssistView({
           hintDurationSeconds,
         }),
       });
-      const report = await res.json();
-      if (!res.ok) {
-        throw new Error(report.error || '评估生成失败');
+      const { ok, status, data: report } = await readJson(res);
+      if (!ok) {
+        throw new Error(apiErrorMessage(status, report, '评估生成失败'));
+      }
+      if (!report) {
+        throw new Error('评估生成失败：服务返回了无法解析的内容。');
       }
 
       const now = new Date();
