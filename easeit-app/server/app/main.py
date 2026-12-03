@@ -163,6 +163,95 @@ async def _chat_once(
     return content or "", data.get("usage", {})
 
 
+# ---------------------------------------------------------------------------
+# 文本健全性检查（乱码 / 截断 / 复读）
+#
+# 与 ease-code/server.ts 的 isTextSane() 同源。模型可能返回**结构合法但语义
+# 损坏**的文本：UTF-8 被当成 Latin-1 解码的乱码、U+FFFD 替换符、被截断的
+# 响应带来的控制字符、或者陷入复读循环。其它守卫检查的是「形状」（字段在不在、
+# 情绪在不在枚举里），都抓不到这一类。
+#
+# 本产品的文案是中文，最强的信号是「这个串里到底有多少汉字」。正常中文散文
+# 夹杂少量英文和标点，CJK 占比远低于 40%；乱码则远高于它。
+# ---------------------------------------------------------------------------
+
+_MOJIBAKE_RE = re.compile(r"[ÃÂ][\x80-\xbf]|â€|ï¿½|ðŸ")
+_CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+_CJK_RE = re.compile(r"[\u4e00-\u9fff\u3400-\u4dbf]")
+_LATIN_RE = re.compile(r"[A-Za-z]")
+_DIGIT_RE = re.compile(r"[0-9]")
+_PUNCT_RE = re.compile(r"[\s\u3000-\u303f\uff00-\uffef,.;:!?'\"()\[\]{}<>/\\|@#$%^&*+=~\-]")
+
+
+def is_text_sane(text: Any) -> bool:
+    """判断模型产出的文本是否像一段真实内容。
+
+    返回 True 表示文本可用；False 表示乱码 / 截断 / 复读，应走降级。
+    """
+    if not isinstance(text, str):
+        return False
+    s = text.strip()
+    if not s:
+        return False  # 空串由调用方用默认值处理，不在这里判
+
+    # U+FFFD —— "我们没能解码出这个字符"的通用标记。
+    if "\ufffd" in s:
+        return False
+
+    # 控制字符占比过高 —— 响应被截断或混入二进制。
+    ctrl = _CONTROL_RE.findall(s)
+    if ctrl and len(ctrl) / len(s) > 0.2:
+        return False
+
+    # 经典乱码签名（UTF-8 被按 Latin-1 解码）。
+    if _MOJIBAKE_RE.search(s):
+        return False
+
+    # 单个字符重复很多次 —— 模型卡住了。
+    if re.search(r"(.)\1{4,}", s, re.DOTALL):
+        return False
+
+    # 短子串反复重复 —— 退化循环。
+    if re.search(r"(.{2,8}?)\1{4,}", s, re.DOTALL):
+        return False
+
+    # 中文占比检查。正常中文文本的汉字应占多数。
+    cjk = len(_CJK_RE.findall(s))
+    latin = len(_LATIN_RE.findall(s))
+    digits = len(_DIGIT_RE.findall(s))
+    punct = len(_PUNCT_RE.findall(s))
+    meaningful = cjk + latin + digits
+    if meaningful == 0:
+        return False  # 只有标点
+
+    # 纯数字不是内容（光秃秃的 "12345" 不是句子）。允许含英文字母，
+    # 但数字不带任何字母或汉字时不算内容。
+    if digits > 0 and cjk == 0 and latin == 0:
+        return False
+
+    # 中文太少 —— 大概率不是中文。短词（如「好的」）字符数不够让比例有意义，豁免。
+    if len(s) >= 8 and cjk / meaningful < 0.25:
+        return False
+
+    # 标点/空格占比过高 —— 不是内容。
+    if punct / len(s) > 0.6:
+        return False
+
+    return True
+
+
+def sane_str(value: Any, fallback: str = "") -> str:
+    """str() + 健全性闸门：缺失、类型错误、文本损坏时一律返回 fallback。"""
+    if isinstance(value, str):
+        t = value.strip()
+        if not t:
+            return fallback
+        return t if is_text_sane(t) else fallback
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return str(value)
+    return fallback
+
+
 def parse_json(text: str) -> Any:
     """宽容解析 LLM 返回的 JSON（容忍 ```json 包裹与前后杂句）。"""
     s = text.strip()
@@ -534,7 +623,7 @@ def normalize_dimension(item: dict[str, Any]) -> dict[str, Any] | None:
         score = max(0, min(100, int(item.get("score", 0))))
     except (TypeError, ValueError):
         score = 0
-    return {"key": key, "score": score, "text": str(item.get("text", "") or "")}
+    return {"key": key, "score": score, "text": sane_str(item.get("text"), "")}
 
 
 # --------------------------------------------------------------------------- 接口
@@ -598,18 +687,18 @@ async def reply(req: ReplyRequest) -> dict[str, Any]:
             fallback=MODEL_FALLBACK,
         )
         d = parse_json(text)
-        content = str(d.get("content") or "").strip().strip('"').strip()
+        content = sane_str(d.get("content"), "").strip('"').strip()
         if content:
-            mood = str(d.get("mood") or "平静")
-            imply = d.get("imply")
+            mood = sane_str(d.get("mood"), "平静")
+            imply = sane_str(d.get("imply"), "")
             kws = d.get("keywords") or []
             if not isinstance(kws, list):
                 kws = []
             return {
                 "content": content,
                 "mood": mood,
-                "imply": str(imply) if imply else None,
-                "keywords": [str(k) for k in kws][:4],
+                "imply": imply or None,
+                "keywords": [sane_str(k, "") for k in kws][:4],
                 "elapsed": round(time.time() - started, 2),
                 "usage": usage,
             }
@@ -626,7 +715,7 @@ async def reply(req: ReplyRequest) -> dict[str, Any]:
         timeout=TIMEOUT_ROLEPLAY,
         fallback=MODEL_FALLBACK,
     )
-    content = content.strip().strip('"').strip()
+    content = sane_str(content.strip().strip('"'), "")
 
     # 顺带产出情绪标注（F5.1）与引申意义，用一次轻量调用
     mood, imply, keywords = await _enrich(s, req.input, content)
@@ -674,15 +763,15 @@ async def opener(req: OpenerRequest) -> dict[str, Any]:
         fallback=MODEL_FALLBACK,
     )
     d = parse_json(text)
-    content = str(d.get("content") or "").strip().strip('"').strip()
+    content = sane_str(d.get("content"), "").strip('"').strip()
     if not content:
         raise HTTPException(status_code=502, detail="opener: empty content")
-    mood = str(d.get("mood") or "平静")
-    imply = d.get("imply")
+    mood = sane_str(d.get("mood"), "平静")
+    imply = sane_str(d.get("imply"), "")
     return {
         "content": content,
         "mood": mood,
-        "imply": str(imply) if imply else None,
+        "imply": imply or None,
         "elapsed": round(time.time() - started, 2),
         "usage": usage,
     }
@@ -761,8 +850,8 @@ async def assist(req: AssistRequest) -> dict[str, Any]:
     if not isinstance(kws, list):
         kws = []
     return {
-        "meaning": str(d.get("meaning") or "对方在等你的回应"),
-        "keywords": [str(k) for k in kws][:4],
+        "meaning": sane_str(d.get("meaning"), "对方在等你的回应"),
+        "keywords": [sane_str(k, "") for k in kws][:4],
         "elapsed": round(time.time() - started, 2),
     }
 
@@ -804,7 +893,7 @@ async def report(req: ReportRequest) -> dict[str, Any]:
                 {
                     "key": str(item.get("key", "")),
                     "score": max(0, min(100, int(item.get("score", 0)))),
-                    "text": str(item.get("text", "")),
+                    "text": sane_str(item.get("text"), "本维度表现平稳自然。"),
                 }
             )
         except (TypeError, ValueError):
@@ -829,9 +918,9 @@ async def report(req: ReportRequest) -> dict[str, Any]:
             {"key": "cooperation", "score": total, "text": "本场对话中的合作表现。"},
             {"key": "empathy", "score": total, "text": "本场对话中的共情表现。"},
         ]
-    if not d.get("summary"):
+    if not sane_str(d.get("summary"), ""):
         d["summary"] = "这场对话已完成评估，以下是各维度表现与下一步建议。"
-    if not d.get("advice"):
+    if not sane_str(d.get("advice"), ""):
         d["advice"] = "下次可以先简短回应对方的邀请，再自然过渡到你想聊的话题。"
 
     # 逐句复盘标注：seq 与对话顺序一一对应，前端按 seq 回填到每条消息。
@@ -870,9 +959,9 @@ async def report(req: ReportRequest) -> dict[str, Any]:
     praise: list[str] = []
     for item in d.get("praise", []) or []:
         if isinstance(item, dict):
-            text = str(item.get("text", "") or "").strip()
+            text = sane_str(item.get("text"), "").strip()
         else:
-            text = str(item).strip()
+            text = sane_str(item, "").strip()
         if text:
             praise.append(text)
     praise = praise[:20]
@@ -889,15 +978,15 @@ async def report(req: ReportRequest) -> dict[str, Any]:
         norm = normalize_dimension({"key": key})
         if not norm:
             continue
-        text = str(item.get("text", "") or "").strip()
+        text = sane_str(item.get("text"), "").strip()
         if text:
             dim_praise[norm["key"]] = text
 
     return {
         "total": total,
-        "summary": str(d.get("summary", "")),
+        "summary": sane_str(d.get("summary"), ""),
         "dimensions": dims,
-        "advice": str(d.get("advice", "")),
+        "advice": sane_str(d.get("advice"), ""),
         "utterances": [{"seq": k, **v} for k, v in sorted(per_utt.items())],
         "praise": praise,
         "dimension_praise": dim_praise,
@@ -944,7 +1033,7 @@ async def report_detail(req: ReportRequest) -> dict[str, Any]:
     for item in d.get("highlights", []) or []:
         if not isinstance(item, dict):
             continue
-        text_ = str(item.get("text", "") or "").strip()
+        text_ = sane_str(item.get("text"), "").strip()
         if not text_:
             continue
         norm = normalize_dimension({"key": str(item.get("key", "") or "")})
@@ -960,17 +1049,17 @@ async def report_detail(req: ReportRequest) -> dict[str, Any]:
             continue
         norm = normalize_dimension({"key": str(item.get("key", "") or "")})
         if norm:
-            txt = str(item.get("text", "") or "").strip()
+            txt = sane_str(item.get("text"), "").strip()
             if txt:
                 summaries[norm["key"]] = txt
 
-    overall = str(d.get("summary", "") or "").strip()
+    overall = sane_str(d.get("summary"), "").strip()
     if not overall:
         overall = "这场对话已完成评估。"
 
     return {
         "summary": overall,
-        "advice": str(d.get("advice", "") or ""),
+        "advice": sane_str(d.get("advice"), ""),
         "dimensions": [
             {
                 "key": k,

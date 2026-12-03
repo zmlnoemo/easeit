@@ -78,6 +78,15 @@ class UpstreamError extends Error {
 
 const RETRYABLE_STATUS = new Set([408, 409, 425, 429, 500, 502, 503, 504]);
 
+// Length limits for the two free-text fields the UI renders in fixed-height
+// chips. The JSON Schemas ask for:
+//   whatToSay          15–40 个汉字
+//   userTurnFeedback   最多 40 个字，一句话
+// These constants are the single source of truth for both the normalizers
+// below and the regression checks in prototype/tools/eval_llm.py.
+const GUIDANCE_MAX_CHARS = 40;
+const FEEDBACK_MAX_CHARS = 40;
+
 function isTransientError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err);
   return (
@@ -451,6 +460,83 @@ function normalizeEmotion(raw: unknown): string {
   return 'neutral';
 }
 
+/**
+ * Sanity check for model-produced text.
+ *
+ * A model can return text that is structurally valid but semantically broken:
+ * mojibake (UTF-8 decoded as Latin-1), U+FFFD replacement characters, control
+ * characters from a truncated response, or a repeating loop. Every other
+ * guard in this file checks *shape* (does the field exist, is the emotion in
+ * the enum, does the partner echo the user) — none of them catch this.
+ *
+ * The text in this app is Chinese, so the strongest signal is "how much of
+ * this string is actually CJK". Normal Chinese prose with occasional English
+ * and punctuation sits well below 40%; mojibake sits far above it.
+ *
+ * Returns `true` when the text looks like real content.
+ */
+export function isTextSane(text: unknown): boolean {
+  if (typeof text !== 'string') return false;
+  const s = text.trim();
+  if (!s) return false; // empty is handled by the caller (fallback), not here
+
+  // U+FFFD — the universal "we could not decode this" marker.
+  if (s.includes('\uFFFD')) return false;
+
+  // Control characters (excluding tab/newline) — a truncated or binary body.
+  // eslint-disable-next-line no-control-regex
+  const controlChars = s.match(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g);
+  if (controlChars && controlChars.length / s.length > 0.2) return false;
+
+  // Mojibake / latin-1 mis-decode: classic signatures.
+  if (/Ã[-¿]|Â[-¿]|â€|ï¿½|ðŸ/.test(s)) return false;
+
+  // A single character repeated many times — the model got stuck.
+  if (/(.)\1{4,}/s.test(s)) return false;
+
+  // The same short substring repeated over and over — a degenerate loop.
+  const loopMatch = s.match(/(.{2,8}?)\1{4,}/s);
+  if (loopMatch) return false;
+
+  // Chinese-dominance check. This app is Chinese-language; a healthy string
+  // is mostly CJK with punctuation and the occasional latin word.
+  const cjk = (s.match(/[\u4e00-\u9fff\u3400-\u4dbf]/g) || []).length;
+  const latin = (s.match(/[A-Za-z]/g) || []).length;
+  const digits = (s.match(/[0-9]/g) || []).length;
+  const punct = (s.match(/[\s\u3000-\u303f\uff00-\uffef,.;:!?'"()\[\]{}<>/\\|@#$%^&*+=~-]/g) || []).length;
+
+  const meaningful = cjk + latin + digits;
+  if (meaningful === 0) return false; // punctuation only
+
+  // Digits alone are not content (a bare "12345" is not a sentence). Latin
+  // words are allowed, but a run of digits with no letters or Chinese is not.
+  if (digits > 0 && cjk === 0 && latin === 0) return false;
+
+  // Too little Chinese relative to the rest → probably not Chinese at all.
+  // Very short strings (a keyword like "好的") are exempt: they have too few
+  // characters for the ratio to mean anything.
+  if (s.length >= 8 && cjk / meaningful < 0.25) return false;
+
+  // A string that is overwhelmingly punctuation/space is not content.
+  if (punct / s.length > 0.6) return false;
+
+  return true;
+}
+
+/**
+ * `str()` with a sanity gate: returns the fallback whenever the model output
+ * is missing, of the wrong type, or textually broken.
+ */
+function strSane(value: unknown, fallback = ''): string {
+  if (typeof value === 'string') {
+    const t = value.trim();
+    if (!t) return fallback;
+    return isTextSane(t) ? t : fallback;
+  }
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+  return fallback;
+}
+
 function str(value: unknown, fallback = ''): string {
   if (typeof value === 'string') return value.trim() || fallback;
   if (typeof value === 'number' && Number.isFinite(value)) return String(value);
@@ -526,7 +612,14 @@ function stripMarkdown(text: string): string {
  * result is unusable we fall back to a neutral, non-judgemental line.
  */
 function normalizeFeedback(raw: unknown, fallback: string): string {
-  const text = stripMarkdown(str(raw, ''));
+  let text = str(raw, '');
+  if (!text) return fallback;
+
+  // Remove inline worked examples before stripMarkdown() removes the brackets
+  // themselves — same ordering constraint as normalizeGuidance().
+  text = text.replace(/[（(][^（()）]*[）)]/g, '').trim();
+
+  text = stripMarkdown(text);
   if (!text) return fallback;
 
   // Take only the first sentence/line.
@@ -540,8 +633,8 @@ function normalizeFeedback(raw: unknown, fallback: string): string {
     first = first.slice(colonIdx + 1).trim();
   }
 
-  if (first.length > 60) {
-    first = `${first.slice(0, 57)}…`;
+  if (first.length > FEEDBACK_MAX_CHARS) {
+    first = `${first.slice(0, FEEDBACK_MAX_CHARS - 1)}…`;
   }
   return first || fallback;
 }
@@ -555,7 +648,25 @@ function normalizeFeedback(raw: unknown, fallback: string): string {
  * the worked examples and any second paragraph.
  */
 function normalizeGuidance(raw: unknown, fallback: string): string {
-  const text = stripMarkdown(str(raw, ''));
+  let text = str(raw, '');
+  if (!text) return fallback;
+
+  // Strip inline worked examples FIRST, while the brackets are still intact.
+  //
+  // Order matters: stripMarkdown() removes （） as part of its markdown cleanup,
+  // so if we called it first the parentheses would already be gone and the
+  // example text would survive as plain prose — which is exactly the bug this
+  // function is supposed to prevent ("选择一个具体细节（如五金、颜色、款式）
+  // 进行称赞" kept its 45-character tail).
+  //
+  // The content between the brackets may itself contain brackets and quotes,
+  // so a flat [^）)]* class is not enough — it stops at the first inner
+  // bracket and leaves the remainder of the example attached. We match
+  // repeatedly instead, which peels off nested examples one layer at a time.
+  text = text.replace(/[（(][^（()）]*[）)]/g, '').trim();
+  text = text.replace(/[（(][^（()）]*[）)]/g, '').trim();
+
+  text = stripMarkdown(text);
   if (!text) return fallback;
 
   let line = text.split(/(?<=[。！？!?])\s*/).filter(Boolean)[0] ?? text;
@@ -567,13 +678,13 @@ function normalizeGuidance(raw: unknown, fallback: string): string {
     line = line.slice(colonIdx + 1).trim();
   }
 
-  // Remove inline worked examples "（如"…"）".
-  line = line.replace(/[（(]\s*如[^）)]*[）)]/g, '').trim();
-  // Remove trailing enumeration examples.
-  line = line.replace(/[（(][^）)]*[）)]/g, '').trim();
   line = line.replace(/\s+/g, ' ').trim();
 
-  if (line.length > 45) line = `${line.slice(0, 42)}…`;
+  // The schema asks for 15–40 Chinese characters. Truncate to the spec rather
+  // than letting an over-long line blow up the fixed-height hint chip.
+  if (line.length > GUIDANCE_MAX_CHARS) {
+    line = `${line.slice(0, GUIDANCE_MAX_CHARS - 1)}…`;
+  }
   return line || fallback;
 }
 
@@ -589,12 +700,18 @@ function normalizeStarters(raw: unknown, fallback: string[]): string[] {
 
   const looksLikeLabels = list.every((item) => {
     const t = item.trim();
-    if (t.length > 14) return false;
-    // Labels are short noun phrases, often with a slash or a "关于/关于…" stem.
-    if (/[、,，/／|]/.test(t)) return true;
+    // A real starter line is a sentence, so it can be longer than 14 chars.
+    // Only treat it as a label if it ALSO shows no sign of speech.
+    if (t.length > 20) return false;
+    // Labels are short noun phrases. A slash or pipe is a strong signal
+    // ("积极肯定/深入追问"). A comma is NOT — natural sentences use commas
+    // ("这包真好看，哪家买的呀？"), so it must not count as a label marker.
+    if (/[、/／|]/.test(t)) return true;
     if (/^(关于|有关|针对|围绕|主题)/.test(t)) return true;
     // A real starter line almost always contains a spoken-particle or verb.
-    return !/[吗呢吧啊呀哦嗯谢请说说想要打算]/.test(t);
+    if (/[吗呢吧啊呀哦嗯谢请说说想要打算]/.test(t)) return false;
+    // No speech marker at all → it's a bare label like "积极肯定".
+    return true;
   });
 
   if (looksLikeLabels) return fallback;
