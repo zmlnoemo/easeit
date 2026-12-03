@@ -111,6 +111,17 @@ const FEEDBACK_MAX_CHARS = 40;
  */
 const LINE_MAX_CHARS = 60;
 
+/**
+ * Generic starters used when the model's own starters are unusable. These are
+ * *sayable lines*, not guidance — the UI renders them as one-tap buttons that
+ * fill the reply box, so "先肯定对方，再问一个具体细节" (an instruction) would
+ * land in the input as something the user never said.
+ */
+const STARTER_FALLBACK = [
+  '听起来挺不错的，具体是怎么样的？',
+  '那你当时是什么感觉？',
+];
+
 export function isTransientError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err);
   return (
@@ -969,6 +980,14 @@ export function normalizeStarters(raw: unknown, fallback: string[]): string[] {
     // ("这包真好看，哪家买的呀？"), so it must not count as a label marker.
     if (/[、/／|]/.test(t)) return true;
     if (/^(关于|有关|针对|围绕|主题)/.test(t)) return true;
+    // Guidance phrasing — see the per-item filter for the full rationale.
+    if (
+      /^(?:先|然后|接着|再|顺便|不妨|尝试|试着|询问|追问|回应|表示|回答|分享|表达|确认|提醒)/u.test(
+        t
+      )
+    ) {
+      return true;
+    }
     // A real starter line almost always contains a spoken-particle or verb.
     if (/[吗呢吧啊呀哦嗯谢请说说想要打算]/.test(t)) return false;
     // Question marks and pauses are just as strong a signal as a particle.
@@ -1022,6 +1041,23 @@ export function normalizeStarters(raw: unknown, fallback: string[]): string[] {
   // can say. Drop those individually and keep the usable sentences.
   const usable = withText.filter((item) => {
     const t = item.trim();
+
+    // A strong sayable signal wins outright: "先恭喜你们！" and
+    // "具体是哪些地方不一样？" are real lines even though they start with a
+    // directive word.
+    if (/[？?！!]$/.test(t)) return true;
+
+    // Guidance phrasing: the model describing what the user *could* do
+    // instead of a line the user *would* say. These start with an action
+    // word ("先…再…", "询问…", "回应…") and never read as spoken words.
+    if (
+      /^(?:先|然后|接着|再|顺便|不妨|尝试|试着|询问|追问|回应|表示|回答|分享|表达|确认|提醒)/u.test(
+        t
+      )
+    ) {
+      return false;
+    }
+
     if (t.length > 20) return true;
     // Enumeration ("积极肯定/深入追问") and topic stems are never speakable.
     if (/[、/／|]/.test(t)) return false;
@@ -1039,7 +1075,7 @@ export function normalizeStarters(raw: unknown, fallback: string[]): string[] {
     // sentence. A trailing "。" does NOT: "询问具体的分次方案。" is an
     // imperative topic, not something anyone would say out loud. Treating
     // "。" as a speech marker let those through as one-tap reply buttons.
-    if (/[？?！!，,；;]/.test(t)) return true;
+    if (/[，,；;]/.test(t)) return true;
     // Two or more words without any of the above is still most likely a
     // topic. Keep the conservative behaviour for those.
     return false;
@@ -1306,10 +1342,7 @@ app.post('/api/simulate/start', async (req, res) => {
         parsed.whatToSay,
         '先回应对方抛出的内容，再加入一点自己的感受。'
       ),
-      suggestedStarters: normalizeStarters(parsed.suggestedStarters, [
-        '先肯定对方，再问一个具体细节',
-        '分享自己的相关经历，然后自然收尾',
-      ]),
+      suggestedStarters: normalizeStarters(parsed.suggestedStarters, STARTER_FALLBACK),
       subtext: str(parsed.subtext, '对方希望得到你的回应与认可。'),
     });
   } catch (error) {
@@ -1467,10 +1500,7 @@ ${formattedHistory}
       emotionCue: str(parsed.emotionCue, '点点头，语气放松'),
       whatToSay:
         repaired.whatToSay || '顺着对方的话补充你自己的感受或细节。',
-      suggestedStarters: normalizeStarters(parsed.suggestedStarters, [
-        '先肯定对方，再问一个具体细节',
-        '分享自己的相关经历，然后自然收尾',
-      ]),
+      suggestedStarters: normalizeStarters(parsed.suggestedStarters, STARTER_FALLBACK),
       subtext: str(parsed.subtext, '对方想确认你是否理解他的心情。'),
     });
   } catch (error) {
