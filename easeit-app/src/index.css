@@ -2,6 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Figma 原稿用的数字字体（Poetsen One），用于记录页分数与气泡数值 */
+@font-face {
+  font-family: 'PoetsenOne';
+  src: url('/records/poetsen-one.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 @layer base {
   :root {
     --easeit-primary: #3081ec;

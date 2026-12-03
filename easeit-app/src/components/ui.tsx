@@ -5,10 +5,11 @@
 import type { ReactNode } from 'react'
 
 /* ------------------------------------------------------------------ 状态栏 */
-export function StatusBar({ dark = false }: { dark?: boolean }) {
+export function StatusBar({ dark = false, h = 44 }: { dark?: boolean; h?: number }) {
   return (
     <div
       className={`status-bar ${dark ? 'text-white' : 'text-ink'}`}
+      style={{ height: h }}
       aria-hidden="true"
     >
       <span>9:41</span>

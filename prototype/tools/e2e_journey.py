@@ -6,6 +6,7 @@
 用法: python3 e2e_journey.py [base_url]
 """
 import json
+import os
 import sys
 import time
 
@@ -24,6 +25,9 @@ def check(name, ok, detail=""):
 def run():
     with sync_playwright() as p:
         browser = p.chromium.launch(
+            # 优先用系统 Chrome：本机 playwright 的 chromium 二进制可能被清理，
+            # 没有它时回退到 channel="chrome"。
+            channel=os.environ.get("EASEIT_BROWSER_CHANNEL") or None,
             args=[
                 "--use-fake-ui-for-media-stream",
                 "--use-fake-device-for-media-stream",
