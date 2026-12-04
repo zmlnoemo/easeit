@@ -729,6 +729,19 @@ export function normalizeEmotionLabel(raw: unknown, emotionKey: string): string 
   return s;
 }
 
+/**
+ * The assist prompt asks for 2–3 keywords of 2–4 characters each. The hint
+ * card has a fixed height and the whole point of this endpoint is a 1–3 second
+ * glance, so an over-long keyword breaks the layout. Truncate rather than
+ * drop: a slightly-long keyword is still useful, a missing one is not.
+ */
+function normalizeHintKeywords(value: unknown): string[] {
+  return strArray(value)
+    .map((k) => capLine(k, 6))
+    .filter((k) => k.length > 0)
+    .slice(0, 3);
+}
+
 function strArray(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   return value
@@ -1606,9 +1619,9 @@ ${
     });
 
     res.json({
-      partnerIntent: str(parsed.partnerIntent),
-      keywords: strArray(parsed.keywords),
-      quickLine: str(parsed.quickLine),
+      partnerIntent: capLine(str(parsed.partnerIntent), 20),
+      keywords: normalizeHintKeywords(parsed.keywords),
+      quickLine: capLine(str(parsed.quickLine), 16),
     });
   } catch (error) {
     const formatted = formatReadableError(error, '实时辅助异常');
@@ -1635,6 +1648,7 @@ const EVALUATE_SCHEMA: ResponseSchema = {
           properties: {
             key: {
               type: 'string',
+              enum: ['Communication', 'Cooperation', 'Assertion', 'Control', 'Empathy'],
               description:
                 'Communication | Cooperation | Assertion | Control | Empathy 之一（英文首字母大写）',
             },
@@ -1659,7 +1673,7 @@ const EVALUATE_SCHEMA: ResponseSchema = {
           properties: {
             turnId: { type: 'string', description: '该句在对话实录中的 turn id，原样回填。' },
             originalText: { type: 'string', description: '用户说出的原话。' },
-            rating: { type: 'string', description: 'good 或 improvable' },
+            rating: { type: 'string', enum: ['good', 'improvable'], description: 'good 或 improvable' },
             reason: { type: 'string', description: '温柔的解析。' },
             suggestedRevision: { type: 'string', description: '自然改写示例。' },
           },
@@ -1713,6 +1727,20 @@ const DIMENSION_ORDER = [
   'Control',
   'Empathy',
 ];
+
+/**
+ * The evaluate prompt asks the model to start actionableAdvice with "建议："
+ * (PRD 5.5 / Figma report copy). Models sometimes drop that prefix, and the
+ * frontend renders the string verbatim — so a bare sentence would appear in
+ * the report without the label the design calls for. Normalise it here
+ * instead of trusting the model to comply.
+ */
+function ensureAdvicePrefix(text: string): string {
+  const t = text.trim();
+  if (!t) return '建议：下次可以在回应时多加入一句自己的感受，让对话更有温度。';
+  if (t.startsWith('建议：') || t.startsWith('建议:')) return t;
+  return `建议：${t}`;
+}
 
 function normalizeDimensionKey(raw: unknown): string | null {
   const s = String(raw ?? '').trim();
@@ -1819,7 +1847,10 @@ ${formattedTranscript}
         score,
         description: str(rec?.description, '本维度表现平稳自然。'),
         bullets: bullets.length > 0 ? bullets : [str(rec?.description, '表达清晰，内容积极')],
-        checked: typeof rec?.checked === 'boolean' ? rec.checked : score >= 7,
+        // 达标判定以 score 为准，不信任模型给的 checked。
+        // 模型与后端各判一次会不一致（模型可能给 6.8 分却标 checked: true），
+        // 而达标阈值 7.0 是产品定义（PRD 5.4），必须由服务端统一裁定。
+        checked: score >= 7,
       };
     });
 
@@ -1860,9 +1891,11 @@ ${formattedTranscript}
         parsed.narrativeSummary,
         '这场对话完成了自然的寒暄与回应，整体表达清晰、礼貌得体。'
       ),
-      actionableAdvice: str(
-        parsed.actionableAdvice,
-        '建议：下次可以在回应时多加入一句自己的感受，让对话更有温度。'
+      actionableAdvice: ensureAdvicePrefix(
+        str(
+          parsed.actionableAdvice,
+          '下次可以在回应时多加入一句自己的感受，让对话更有温度。'
+        )
       ),
       dimensions,
       sentenceReviews,

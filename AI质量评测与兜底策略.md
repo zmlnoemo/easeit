@@ -384,7 +384,23 @@ function clampScore(value: unknown, min = 0, max = 10): number {
 
 #### L7 · 达标判定的一致性
 
-schema 里 `checked` 是模型自己给的布尔值，但判定标准是 `>= 7.0`。**模型和后端各判一次会不一致**，所以前端用 `score >= 7` 重新判定，不信任模型给的 `checked`。
+schema 里 `checked` 是模型自己给的布尔值，但判定标准是 `>= 7.0`。**模型和后端各判一次会不一致**（模型可能给 6.8 分却标 `checked: true`），而 7.0 这个阈值是产品定义（PRD 5.4），必须由服务端统一裁定。
+
+**2026-12-04 修正**：此前文档写的是「前端用 `score >= 7` 重新判定」，但实际代码里
+**前后端都没有重算** —— `ease-code/server.ts` 是
+`typeof rec?.checked === 'boolean' ? rec.checked : score >= 7`（模型给了就信模型），
+而 `ease-code/src/` 里根本没有消费 `.checked` 的地方（只有 `types.ts` 的类型定义和
+mock 数据）。
+
+现改为**服务端按分数重算**，不再透传模型的 `checked`：
+
+```typescript
+// 达标判定以 score 为准，不信任模型给的 checked。
+checked: score >= 7,
+```
+
+上线实测：`[('Communication', 7.5, True), ('Assertion', 4, False), ('Control', 3.5, False)]`
+—— `checked` 与 `score >= 7` 完全一致。
 
 #### 关键指标：报告链路延迟
 
