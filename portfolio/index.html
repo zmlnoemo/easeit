@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Easeit 易思 · 个人作品集 | Unlock social, ease it!</title>
-<meta name="description" content="Easeit 易思 —— 面向轻度自闭谱系障碍（ASD）成人的日常必要社交模拟练习与沟通辅助工具。个人作品集：产品定义、用户研究、高保真原型、AI 辅助实现与验证。">
+<meta name="description" content="Easeit 易思 —— 面向轻度自闭谱系障碍（ASD）成人的日常必要社交模拟练习与沟通辅助工具。个人作品集：产品定义、需求场景模型、高保真原型、AI 辅助实现与验证。">
 <meta name="theme-color" content="#FFF8D3">
 <meta property="og:title" content="Easeit 易思 · Unlock social, ease it!">
 <meta property="og:description" content="面向轻度 ASD 成人的社交模拟练习与沟通辅助工具 — 个人作品集">
@@ -167,6 +167,23 @@
         <span class="tag">社交主题：这场对话聊什么</span>
         <span class="tag">社交目的：维系关系 / 表达情感 / 寻求帮助 / 解决冲突</span>
       </div>
+    </div>
+
+    <!-- 证据边界：说清楚哪些是查证的、哪些是假设 -->
+    <div class="card reveal" style="margin-top:22px;border-radius:var(--r-panel);border-left:4px solid var(--yellow-deep)">
+      <h3 style="font-size:1.1rem;margin-bottom:10px">关于这些痛点的证据边界</h3>
+      <p style="margin:0 0 10px;color:var(--ink-muted);font-size:14.8px;line-height:1.75">
+        上面这五条困境与那句核心缺口，来自<strong>对轻度 ASD 成人社交困难的一般性理解与场景推演</strong>，
+        以及自闭症科普领域公开访谈内容（如「孤独岛屿」等访谈节目）提供的定性观察。
+        <strong>本项目没有做过可复现的原始用户访谈与问卷统计</strong>，仓库里也没有留存逐字稿或样本数据。
+      </p>
+      <p style="margin:0;color:var(--ink-muted);font-size:14.8px;line-height:1.75">
+        这意味着：<strong>产品形态（把社交拆成可练的片段）与场景分类方式是站得住的，
+        但「哪一类困难最痛、最该优先解」缺少一手数据支撑</strong>。
+        把它讲清楚，比把假设写成结论更有用 —— 也正因如此，
+        产品把<strong>评分维度</strong>做成了多维可调的（SSIS 五维 + 成长曲线），
+        让真实用户的反馈能反过来修正场景优先级，而不是把判断写死在代码里。
+      </p>
     </div>
 
     <div class="grid g2" style="margin-top:22px;align-items:center">
@@ -714,7 +731,7 @@
         <ul>
           <li><strong>产品概念与定位</strong>——从「轻度 ASD 成人面对不可重来的日常社交」这一洞察出发，确定"三段式备考闭环"的产品形态与命名</li>
           <li><strong>需求定义与 PRD</strong>——撰写原始需求文档与验收标准（功能条目 F1–F5、评分体系、无障碍检查清单）</li>
-          <li><strong>用户研究</strong>——对轻度 ASD 成人做访谈与匿名问卷，从真实描述里提炼出"无法预期对方感受"这一核心缺口</li>
+          <li><strong>需求定义与场景模型</strong>——把「无法预期对方感受」这一核心缺口拆成<strong>场景四要素</strong>（关系 × 对方特点 × 主题 × 目的），并确定「三段式备考闭环」的产品形态</li>
           <li><strong>Figma 高保真原型</strong>——完整设计稿（首页、训练、报告、复盘、成长记录、实战辅助），确立设计令牌与零评判文案原则</li>
           <li><strong>项目推进与验收</strong>——拆解任务、编排优先级、逐条比对实现与设计稿，决定"哪里必须像、哪里可以等价简化"</li>
         </ul>
