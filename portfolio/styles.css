@@ -1046,6 +1046,131 @@ td .ok { color: var(--blue-deep); font-weight: 600; }
 
 /* PPT strip */
 /* ==========================================================================
+   08 · 人工评审量表
+   ========================================================================== */
+.rubric {
+  background: var(--grad-panel);
+  border: 1px solid var(--yellow);
+  border-radius: var(--r-panel);
+  padding: clamp(22px, 3vw, 36px);
+  box-shadow: var(--sh-soft);
+  margin-bottom: clamp(28px, 3.6vw, 44px);
+}
+.rubric-head { margin-bottom: 22px; }
+.rubric-tag {
+  display: inline-block;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 3px 12px;
+  border-radius: var(--r-pill);
+  background: var(--grad-accent);
+  border: 1px solid var(--yellow-deep);
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+.rubric-head h3 { margin: 0 0 6px; font-size: clamp(1.16rem, 1.6vw, 1.34rem); }
+.rubric-head p { margin: 0; color: var(--ink-muted); font-size: 14.8px; }
+
+.rubric-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 12px;
+  counter-reset: none;
+}
+.rubric-list li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  background: #fff;
+  border: 1px solid var(--yellow);
+  border-radius: var(--r-card);
+  padding: 16px 18px;
+}
+.rubric-list .rn {
+  font-family: var(--font-num);
+  font-size: 19px;
+  color: var(--blue-deep);
+  background: rgba(203, 225, 255, .45);
+  border-radius: 12px;
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+  flex: none;
+}
+.rubric-list h4 {
+  margin: 0 0 5px;
+  font-size: 1rem;
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.rubric-list h4 em {
+  font-style: normal;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  color: var(--label);
+  background: rgba(51, 51, 51, .05);
+  border: 1px solid rgba(51, 51, 51, .09);
+  border-radius: 5px;
+  padding: 1px 7px;
+}
+.rubric-list p { margin: 0; font-size: 14.2px; color: var(--ink-muted); line-height: 1.62; }
+
+.rubric-note {
+  margin: 20px 0 0;
+  font-size: 14.4px;
+  line-height: 1.7;
+  color: var(--ink-muted);
+  background: var(--cream);
+  border-left: 4px solid var(--yellow-deep);
+  border-radius: 0 var(--r-btn) var(--r-btn) 0;
+  padding: 14px 18px;
+}
+.rubric-note strong { color: var(--ink); }
+
+/* 结果两条车道 */
+.lane-ok { border-color: var(--blue-soft); }
+.lane-pending { border-color: var(--yellow-deep); }
+.ticks { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 9px; }
+.ticks li {
+  position: relative;
+  padding-left: 24px;
+  font-size: 14.4px;
+  color: var(--ink-muted);
+  line-height: 1.62;
+}
+.ticks li::before {
+  content: '';
+  position: absolute;
+  left: 0; top: .52em;
+  width: 12px; height: 7px;
+  border-left: 2.5px solid var(--blue);
+  border-bottom: 2.5px solid var(--blue);
+  transform: rotate(-45deg);
+}
+.ticks li strong { color: var(--blue-dark); }
+.lane-foot {
+  margin: 14px 0 0;
+  font-size: 13.2px;
+  color: var(--label);
+  line-height: 1.6;
+  word-break: break-all;
+}
+.lane-foot code {
+  background: rgba(51, 51, 51, .06);
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 12.4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--blue-dark);
+}
+
+/* ==========================================================================
    Links / CTA
    ========================================================================== */
 .linkcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }

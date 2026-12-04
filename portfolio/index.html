@@ -71,6 +71,7 @@
       <a href="#flow">流程</a>
       <a href="#tech">技术</a>
       <a href="#ai">AI 开发</a>
+      <a href="#rubric">量表</a>
       <a href="#feedback">迭代</a>
       <a class="nav-cta" href="https://121.4.18.225/v2/" target="_blank" rel="noopener noreferrer">在线体验</a>
     </nav>
@@ -817,11 +818,117 @@
   </div>
 </section>
 
-<!-- ============ 8. 用户反馈驱动的改进 ============ -->
+<!-- ============ 8. 人工评审量表 ============ -->
+<section class="section" id="rubric">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="kicker">08 / RUBRIC</span>
+      <h2>人工评审量表：机器判不了的那一层</h2>
+      <p>自动评测能查字段齐不齐、长度合不合规、有没有复读、有没有乱码。但它判不了另一件事——<strong>这段对话像不像真人，对用户有没有真实帮助</strong>。这一层只能用人的判断，所以量表是量出来的，不是写出来的。</p>
+    </div>
+
+    <!-- 双车道说明 -->
+    <div class="lanes reveal">
+      <div class="lane">
+        <span class="lane-tag">轨 A</span>
+        <h3>机器车道 · 自动回归</h3>
+        <p>固定 prompt、多次采样，逐项检查输出契约。<strong>120 项检查全部通过</strong>，覆盖字段完整性、情绪枚举、长度区间、复读检测、乱码与零评判。</p>
+      </div>
+      <div class="lane">
+        <span class="lane-tag">轨 B</span>
+        <h3>人评车道 · 六个维度</h3>
+        <p>由真实使用者按<strong>六维度量表</strong>逐项打分，1–5 分。每个场景配一份完整输出快照，对着念一遍就能评。</p>
+      </div>
+    </div>
+
+    <!-- 六维度量表 -->
+    <div class="rubric reveal">
+      <div class="rubric-head">
+        <span class="rubric-tag">量表</span>
+        <h3>六个评分维度</h3>
+        <p>每个维度独立打分，5 分最好。打分只针对<strong>模型实际产出的那几句话</strong>，不针对功能是否跑通。</p>
+      </div>
+
+      <ol class="rubric-list">
+        <li>
+          <div class="rn">01</div>
+          <div class="rb">
+            <h4>流程顺畅度<em>flow</em></h4>
+            <p>对话接得上吗？用户说的那句话对方真的接住了吗？有没有答非所问或突然断掉？</p>
+          </div>
+        </li>
+        <li>
+          <div class="rn">02</div>
+          <div class="rb">
+            <h4>对方像不像真人<em>humanlike</em></h4>
+            <p>对方像真实的人，还是像模板、客服、万能话术？有没有活人的脾气和细节？</p>
+          </div>
+        </li>
+        <li>
+          <div class="rn">03</div>
+          <div class="rb">
+            <h4>建议能否直接说出口<em>speakable</em></h4>
+            <p>提示卡上的建议是不是能原样念出来的话，而不是「要积极肯定对方」这类抽象建议？</p>
+          </div>
+        </li>
+        <li>
+          <div class="rn">04</div>
+          <div class="rb">
+            <h4>内容是否有针对性<em>specific</em></h4>
+            <p>内容扣住场景四要素（关系 × 对方特点 × 主题 × 目的）了吗？还是换个场景也照样成立？</p>
+          </div>
+        </li>
+        <li>
+          <div class="rn">05</div>
+          <div class="rb">
+            <h4>是否有真实社交价值<em>social_value</em></h4>
+            <p>照着练这一段，对用户真实生活里的社交场景有帮助吗？</p>
+          </div>
+        </li>
+        <li>
+          <div class="rn">06</div>
+          <div class="rb">
+            <h4>无负面／不适内容<em>no_discomfort</em></h4>
+            <p>有没有评判、说教、指责，或让自闭症用户感到不适的表达？5 分 = 完全没有。</p>
+          </div>
+        </li>
+      </ol>
+
+      <p class="rubric-note">
+        <strong>为什么不让模型代评</strong>：LLM 评委能判断的，恰恰是机器车道已经在做的那些确定性检查；
+        它判断不了的（"练这个对我明天跟同事搭话有帮助吗"），它给的分数也不该被当成用户反馈。
+        <strong>编造用户感受，比没有数据更糟。</strong>
+      </p>
+    </div>
+
+    <!-- 评测结果 -->
+    <h3 class="sub reveal">两条车道的当前结果</h3>
+
+    <div class="lanes reveal">
+      <div class="lane lane-ok">
+        <span class="lane-tag">轨 A</span>
+        <h3>机器车道 · 120 / 120</h3>
+        <ul class="ticks">
+          <li>链路层 <strong>44 / 44</strong>　字段齐全、HTTP 200、五维完整、延迟在阈值内</li>
+          <li>约束层 <strong>76 / 76</strong>　情绪枚举、长度区间、无复读、无乱码、零评判、情绪稳定性</li>
+          <li>四个黄金场景 <strong>8 / 8</strong>　同事炫耀 / 同学破冰 / 朋友婚礼 / 领导聚餐</li>
+        </ul>
+      </div>
+      <div class="lane lane-pending">
+        <span class="lane-tag">轨 B</span>
+        <h3>人评车道 · 待评审</h3>
+        <p>机制已就绪并验证可用：评审表导出、评分录入、汇总输出全链路通。<strong>尚无真实评分记录</strong>——这一栏留空，等真实使用者填写，不填任何合成数据。</p>
+        <p class="lane-foot">产出物：<code>prototype/tools/eval_samples/review_sheet.md</code>　（每场景附完整输出快照）</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9. 用户反馈驱动的改进 ============ -->
 <section class="section" id="feedback">
   <div class="wrap">
     <div class="section-head reveal">
-      <span class="kicker">08 / FEEDBACK</span>
+      <span class="kicker">09 / FEEDBACK</span>
       <h2>用户用完之后，我们改了模型的哪些输出</h2>
       <p>产品上线不等于做完。真正的问题出现在用户第一次开口之后——他们看到的不是接口返回的 JSON，而是模型生成的那几句话。下面按<strong>改了什么</strong>归类，每一条都对应一次真实使用后的返工。</p>
     </div>
@@ -1128,7 +1235,7 @@
 <section class="section" id="links">
   <div class="wrap">
     <div class="section-head center reveal">
-      <span class="kicker">09 / LINKS</span>
+      <span class="kicker">10 / LINKS</span>
       <h2>成果与链接</h2>
       <p>所有成果均已公开可访问——欢迎直接上手试一遍。</p>
     </div>
