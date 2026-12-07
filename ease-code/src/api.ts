@@ -57,3 +57,34 @@ export function apiErrorMessage(status: number, data: any, fallback: string): st
   }
   return fallback;
 }
+
+/**
+ * Opaque per-device identifier.
+ *
+ * The server namespaces records by this id, so the history follows the
+ * *browser* rather than the person — there is no account system in this
+ * product, and the id carries no name, no email, nothing personal.
+ *
+ * It is a random 128-bit value generated once and kept in localStorage. If
+ * the user clears site data a new id is minted and the old rows simply
+ * become unreachable — which is the intended behaviour for a privacy-first
+ * local-first product.
+ */
+const DEVICE_ID_KEY = 'easeit_device_id';
+
+export function getDeviceId(): string {
+  try {
+    const existing = localStorage.getItem(DEVICE_ID_KEY);
+    if (existing && /^[A-Za-z0-9_-]{8,64}$/.test(existing)) return existing;
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    const id = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+    localStorage.setItem(DEVICE_ID_KEY, id);
+    return id;
+  } catch {
+    // Private-mode browsers can refuse localStorage. A per-session id is
+    // still better than none: it keeps this tab's uploads together.
+    return 'ephemeral-' + Math.random().toString(36).slice(2, 18);
+  }
+}
+

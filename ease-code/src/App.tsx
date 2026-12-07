@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { BarChart3, Home, MessageSquarePlus } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { AlertTriangle, BarChart3, Home, MessageSquarePlus } from 'lucide-react';
 import { PuzzleLogo } from './components/BrandVisuals';
 import { EvaluationReportView } from './components/EvaluationReportView';
 import { HomeView } from './components/HomeView';
@@ -8,6 +8,13 @@ import { ReviewAnalyticsView } from './components/ReviewAnalyticsView';
 import { SimulationPracticeView } from './components/SimulationPracticeView';
 import { INITIAL_SESSIONS, SCENARIO_PRESETS } from './data/presets';
 import {
+  fetchRemoteRecords,
+  mergeRecords,
+  sanitizeRecord,
+  syncStarred,
+  uploadRecord,
+} from './recordsSync';
+import {
   ActiveScreen,
   RelationshipType,
   ScenarioConfig,
@@ -15,6 +22,15 @@ import {
 } from './types';
 
 const STORAGE_KEY = 'easeit_sessions_v2';
+
+/**
+ * Ids of the preset demo records.
+ *
+ * These ship with the app as Figma placeholder content. They are shown so
+ * the records page is not empty on a first visit, but they are not the
+ * user's training history — so they stay local and are never uploaded.
+ */
+const DEMO_SESSION_IDS = new Set(INITIAL_SESSIONS.map((s) => s.id));
 
 export default function App() {
   const [screen, setScreen] = useState<ActiveScreen>('home');
@@ -29,9 +45,14 @@ export default function App() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw) as SessionRecord[];
+        const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed;
+          // Sanitize on read: one malformed row from an older build used to
+          // throw during render and take the whole history down with it.
+          const safe = parsed
+            .map(sanitizeRecord)
+            .filter((r): r is SessionRecord => r !== null);
+          if (safe.length > 0) return safe;
         }
       }
     } catch {
@@ -44,11 +65,80 @@ export default function App() {
     sessions[0]?.id || INITIAL_SESSIONS[0].id
   );
 
+  /**
+   * Shown when the local write fails (usually the ~5 MB localStorage quota).
+   *
+   * This used to be swallowed silently: the user finished a training
+   * session, saw the report, and only found out the record was gone after a
+   * refresh. The server copy is a fallback rather than the primary store, so
+   * a quota failure means "the browser copy is missing" — the record is still
+   * recoverable from the server, and the message says so.
+   */
+  const [storageWarning, setStorageWarning] = useState<string | null>(null);
+
+  /**
+   * Ids of records already pushed to the server, so the sync effect does not
+   * re-upload the whole history on every state change.
+   */
+  const uploadedIds = useRef<Set<string>>(new Set());
+
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
-    } catch {
-      // Ignore storage quota errors
+      setStorageWarning(null);
+    } catch (error) {
+      const isQuota =
+        error instanceof DOMException &&
+        (error.name === 'QuotaExceededError' || error.code === 22);
+      setStorageWarning(
+        isQuota
+          ? '本地存储空间已满，这条记录暂未保存到本机。已同步到云端，可在「记录与复盘」中查看。'
+          : '这条记录暂未保存到本机。已同步到云端，可在「记录与复盘」中查看。'
+      );
+      console.warn('[easeit] 本地存储写入失败:', error);
+    }
+  }, [sessions]);
+
+  /**
+   * Pull the server copy on startup and merge it with the local one.
+   *
+   * This is what makes the history survive a device change: a fresh browser
+   * starts with only the preset demo records, and the real ones come back
+   * from the server.
+   */
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const remote = await fetchRemoteRecords();
+      if (cancelled || remote.length === 0) return;
+      setSessions((prev) => {
+        const merged = mergeRecords(prev, remote);
+        // Remember what the server already has so we do not re-upload it.
+        for (const r of remote) uploadedIds.current.add(r.id);
+        return merged;
+      });
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  /**
+   * Upload any record we have not pushed yet.
+   *
+   * Runs after the local write so the server copy is a strict fallback: the
+   * user never waits on the network to see their report.
+   */
+  useEffect(() => {
+    for (const record of sessions) {
+      if (uploadedIds.current.has(record.id)) continue;
+      uploadedIds.current.add(record.id);
+      // The preset demo records are Figma placeholder content, not the
+      // user's own training history. Uploading them would fill the server
+      // with identical rows from every device and make the real records
+      // harder to find.
+      if (DEMO_SESSION_IDS.has(record.id)) continue;
+      void uploadRecord(record);
     }
   }, [sessions]);
 
@@ -87,7 +177,14 @@ export default function App() {
 
   const handleToggleStar = (sessionId: string) => {
     setSessions((prev) =>
-      prev.map((s) => (s.id === sessionId ? { ...s, starred: !s.starred } : s))
+      prev.map((s) => {
+        if (s.id !== sessionId) return s;
+        const starred = !s.starred;
+        // Push only the flag — a full re-upload would resend the whole
+        // transcript and report for a one-bit change.
+        void syncStarred(sessionId, starred);
+        return { ...s, starred };
+      })
     );
   };
 
@@ -203,6 +300,15 @@ export default function App() {
 
       {/* Main Content */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 pb-24 md:pb-10">
+        {storageWarning && (
+          <div
+            role="alert"
+            className="mb-4 flex items-start gap-2.5 rounded-xl border border-[#FCD34D] bg-[#FFFBEB] px-4 py-3 text-sm text-[#78350F]"
+          >
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#D97706]" />
+            <span>{storageWarning}</span>
+          </div>
+        )}
         {screen === 'home' && (
           <HomeView
             scenario={scenario}

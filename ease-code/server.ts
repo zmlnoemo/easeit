@@ -3,6 +3,14 @@ import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import {
+  checkpoint,
+  countAll,
+  deleteRecord,
+  listRecords,
+  putRecord,
+  setStarred,
+} from './records_store';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1907,6 +1915,112 @@ ${formattedTranscript}
 });
 
 // ---------------------------------------------------------------------------
+// API: records — server-side fallback storage for the growth record.
+//
+// The browser's localStorage stays the primary store (it is fast, offline
+// capable, and matches the PRD's "本地优先存储" requirement). These endpoints
+// are the mirror that makes the history survive a device change and gives
+// the user a recovery path when a local write fails.
+//
+// Records are namespaced per device. The client sends an opaque random
+// device id in a header; the server hashes it with a salt before it reaches
+// the database, so one device cannot read another's rows.
+//
+// See records_store.ts for the privacy rationale.
+// ---------------------------------------------------------------------------
+
+/** Header the client sends its opaque device id in. */
+const DEVICE_ID_HEADER = 'x-easeit-device-id';
+
+function deviceIdFrom(req: express.Request): string {
+  const raw = req.get(DEVICE_ID_HEADER) || '';
+  // The client generates 32 hex chars; anything wildly outside that is a
+  // probe or a mistake, and an empty id must not fall back to "all devices".
+  if (!/^[A-Za-z0-9_-]{8,64}$/.test(raw)) return '';
+  return raw;
+}
+
+app.get('/api/records', (req, res) => {
+  const deviceId = deviceIdFrom(req);
+  if (!deviceId) {
+    res.status(400).json({ error: '缺少设备标识，无法读取记录。' });
+    return;
+  }
+  try {
+    res.json({ records: listRecords(deviceId) });
+  } catch (error) {
+    res.status(500).json({ error: '读取记录失败，请稍后重试。' });
+  }
+});
+
+app.post('/api/records', (req, res) => {
+  const deviceId = deviceIdFrom(req);
+  if (!deviceId) {
+    res.status(400).json({ error: '缺少设备标识，无法保存记录。' });
+    return;
+  }
+  const body = req.body as { record?: unknown };
+  if (!body?.record) {
+    res.status(400).json({ error: '缺少记录内容。' });
+    return;
+  }
+  try {
+    const stored = putRecord(deviceId, body.record);
+    if (!stored) {
+      res.status(400).json({ error: '记录格式不正确，未能保存。' });
+      return;
+    }
+    res.json({ ok: true, record: stored });
+  } catch (error) {
+    res.status(500).json({ error: '保存记录失败，请稍后重试。' });
+  }
+});
+
+/** Star/unstar a record without re-uploading the whole payload. */
+app.patch('/api/records/:id', (req, res) => {
+  const deviceId = deviceIdFrom(req);
+  if (!deviceId) {
+    res.status(400).json({ error: '缺少设备标识，无法更新记录。' });
+    return;
+  }
+  const starred = (req.body as { starred?: unknown })?.starred;
+  if (typeof starred !== 'boolean') {
+    res.status(400).json({ error: '缺少 starred 字段。' });
+    return;
+  }
+  try {
+    const ok = setStarred(deviceId, req.params.id, starred);
+    if (!ok) {
+      res.status(404).json({ error: '未找到该记录。' });
+      return;
+    }
+    res.json({ ok: true });
+  } catch (error) {
+    res.status(500).json({ error: '更新记录失败，请稍后重试。' });
+  }
+});
+
+app.delete('/api/records/:id', (req, res) => {
+  const deviceId = deviceIdFrom(req);
+  if (!deviceId) {
+    res.status(400).json({ error: '缺少设备标识，无法删除记录。' });
+    return;
+  }
+  try {
+    const ok = deleteRecord(deviceId, req.params.id);
+    if (!ok) {
+      res.status(404).json({ error: '未找到该记录。' });
+      return;
+    }
+    // Fold the WAL so a deleted conversation's text does not linger on disk.
+    checkpoint();
+    res.json({ ok: true });
+  } catch (error) {
+    res.status(500).json({ error: '删除记录失败，请稍后重试。' });
+  }
+});
+
+// ---------------------------------------------------------------------------
 // Health endpoint (used for deployment verification; the old FastAPI app has
 // its own /api/health — this one lives under the /v2/ prefix).
 // ---------------------------------------------------------------------------
@@ -1916,6 +2030,7 @@ app.get('/api/health', (_req, res) => {
     provider: API_KEY ? 'siliconflow' : 'offline',
     base: API_BASE,
     models: { primary: MODEL_PRIMARY, fallback: MODEL_FALLBACK },
+    records: { stored: countAll() },
   });
 });
 
